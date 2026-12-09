@@ -136,17 +136,17 @@ jobs:
             rust-target: x86_64-pc-windows-msvc
             python-version: '3.9'
 
-          - os: macos-14
+          - os: macos-15
             arch: arm64
             rust-target: aarch64-apple-darwin
             macos-target: '11.0'
-            python-version: '3.9'
+            python-version: '3.12'
 
-          - os: macos-14
+          - os: macos-15-intel
             arch: x64
             rust-target: x86_64-apple-darwin
             macos-target: '10.15'
-            python-version: '3.9'
+            python-version: '3.12'
 
     steps:
       - uses: actions/checkout@v5
