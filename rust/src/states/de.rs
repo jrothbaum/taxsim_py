@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{dividend_adjustment, law_year_is_exact, unemployment_total};
@@ -128,7 +130,7 @@ impl DeParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &DeParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &DeParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let sep = i.sepret();
@@ -317,6 +319,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &DeParams) -> f64 {
         chcr = chcr.min(cap);
     }
     // ---- personal exemption credit (1996+) ----
+    let pecred = p.pecred.map_or(0.0, |per_unit| {
+        let aged_60 = (i.page >= 60.0) as u8 as f64 + (i.sage >= 60.0) as u8 as f64;
+        (de_num + aged_60) * per_unit
+    });
+    // The reported credits are the child care credit before any spouse limit plus the personal credit.
+    let credit = chcr + pecred;
     if unified {
         // Combined separate returns: each spouse's tax is cut by that spouse's personal credits,
         // dependents going first to the husband until his tax is used up.
@@ -335,29 +343,42 @@ pub fn tax(i: &Inp, f: &Fed, p: &DeParams) -> f64 {
         let joint_after = (stat - credit_total).max(0.0);
         let combined = if sepcmb { joint_after.min(tax_h + tax_w) } else { joint_after };
         statax = if is_joint_relief { combined } else { joint_after };
-        let chcr_limited = if sepcmb { chcr.min(tax_h).min(tax_w) } else { chcr };
-        statax = (statax - chcr_limited).max(0.0);
+        if sepcmb {
+            chcr = chcr.min(tax_h).min(tax_w);
+        }
+        statax = (statax - chcr).max(0.0);
     } else {
-        let pecred = p.pecred.map_or(0.0, |per_unit| {
-            let aged_60 = (i.page >= 60.0) as u8 as f64 + (i.sage >= 60.0) as u8 as f64;
-            (de_num + aged_60) * per_unit
-        });
-        statax = (statax - (chcr + pecred)).max(0.0);
+        statax = (statax - credit).max(0.0);
     }
 
     // ---- EITC (2006+) ----
+    let mut earncr = 0.0;
     match &p.eitc {
         Eitc::Either { refundable, nonrefundable } => {
             let refundable_amt = refundable * f.eitc.max(0.0);
             let nonrefundable_amt = nonrefundable * f.eitc.max(0.0);
             let use_refundable = refundable_amt > statax;
-            let earncr = if use_refundable { refundable_amt } else { nonrefundable_amt };
+            earncr = if use_refundable { refundable_amt } else { nonrefundable_amt };
             statax = if use_refundable { statax - earncr } else { (statax - earncr).max(0.0) };
         }
         Eitc::NonRefundable(share) => {
-            statax = (statax - share * f.eitc.max(0.0)).max(0.0);
+            earncr = share * f.eitc.max(0.0);
+            statax = (statax - earncr).max(0.0);
         }
         Eitc::None => {}
     }
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits: credit + earncr,
+        rate: p.table.rate(if is_joint_relief { taxinw } else { taxinc }),
+        ..Default::default()
+    }
+    .record(t);
     statax * 1.0
 }

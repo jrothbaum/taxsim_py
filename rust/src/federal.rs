@@ -6,6 +6,7 @@ use std::path::Path;
 
 use serde_yaml::Value;
 
+use crate::analytic_rate::{self, AnalyticParams};
 use crate::common::Brackets;
 use crate::params::{self, brackets, get, load, num, status_at, status_direct, Fs, YearParams};
 use crate::payroll::{payroll, Payroll, PayrollInputs, PayrollParams};
@@ -345,6 +346,8 @@ pub struct FedParams {
     stimulus: Option<StimulusRebate>,
     telephone: Option<Telephone>,
     div_adjustment: f64,
+    /// The analytic marginal rate's constants, for the years it is modeled (through 2000).
+    analytic: Option<AnalyticParams>,
 }
 
 pub fn read_eitc(root: &Path, year: i64) -> Result<[[Option<EitcRow>; 4]; 4], String> {
@@ -746,6 +749,7 @@ impl FedParams {
             stimulus,
             telephone,
             div_adjustment: num(get(&adj_doc, "household_income_dividend_adjustment")?)?,
+            analytic: if year <= 2000 { Some(AnalyticParams::load(root, year)?) } else { None },
         })
     }
 }
@@ -809,6 +813,8 @@ pub struct Fed {
     pub federal_elder: f64,
     pub personal_exemptions: f64,
     pub exemption_phaseout: f64,
+    /// The 1988-1990 surtax that phases out the personal exemptions.
+    pub exemption_surtax: f64,
     pub senior_deduction: f64,
     pub qbi_deduction: f64,
     pub se_adjustment: f64,
@@ -823,6 +829,8 @@ pub struct Fed {
     pub taxable_social_security: f64,
     pub earned_income: f64,
     pub regular_tax: f64,
+    /// TAXSIM's analytic federal marginal rate in percent (`comnew(72)`), which piggyback states report.
+    pub source_rate: f64,
     pub fiitax: f64,
     /// Recovery rebate credit (2020-2021).
     pub cares: f64,
@@ -988,9 +996,12 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
     let mut itemized_deduction = salt_capped + i.mortgage + char_cash;
     let itemized_before_limit = itemized_deduction;
     let mut deduction_phaseout = 0.0;
+    // The limitation grows with income (the 80% cap does not bind).
+    let mut pease_binding = false;
     if let Some(pz) = &p.pease {
         let dlim1 = pz.reduction_rate * (agi - pz.threshold[fsi]).max(0.0);
         let dlim2 = pz.cap_rate * itemized_deduction.max(0.0);
+        pease_binding = dlim1 > 0.0 && dlim1 < dlim2;
         deduction_phaseout = dlim1.min(dlim2) * pz.phasedown_share;
         itemized_deduction -= deduction_phaseout;
     }
@@ -1109,9 +1120,11 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
     let mut regular_tax = plain_ordinary_tax.min(tax_expr + preferential);
     // The schedule tax is the regular tax before the 1988-1996 surtaxes (ordinary rates from 1991).
     let schedule_tax = if year <= 1990 { regular_tax } else { plain_ordinary_tax };
-    if let Some(es) = &p.exemption_surtax {
-        regular_tax += (es.rate * (taxable_income - es.threshold[fsi]).max(0.0)).min(es.cap_share * amex);
-    }
+    let exemption_surtax = match &p.exemption_surtax {
+        Some(es) => (es.rate * (taxable_income - es.threshold[fsi]).max(0.0)).min(es.cap_share * amex),
+        None => 0.0,
+    };
+    regular_tax += exemption_surtax;
     if let Some(b) = &p.bubble_surtax {
         regular_tax += (b.rate * (taxable_income - b.threshold[fsi]).max(0.0)).min(b.cap[fsi]);
     }
@@ -1394,6 +1407,103 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
         - telephone_excise_credit
         + niit;
 
+    let source_rate = match &p.analytic {
+        Some(a) => {
+            // Social Security benefits phasing into AGI, and the derivative of AGI with respect to income.
+            let ss = &p.ss;
+            let (first, second) = (ss.first_rate, ss.second_rate.unwrap_or(0.0));
+            let xlin9 = (provisional - ss.base[fsi]).max(0.0);
+            let width = ss.width[fsi];
+            let (mut pssa, mut pssa1, mut pssa2);
+            if ss.second_rate.is_none() {
+                pssa = benefits > xlin9 && xlin9 > 0.0;
+                pssa1 = false;
+                pssa2 = pssa;
+            } else {
+                let xlin11 = (xlin9 - width).max(0.0);
+                let xlin13 = first * xlin9.min(width);
+                let xlin14 = xlin13.min(first * benefits);
+                pssa = taxable_ss > 0.0 && second * benefits > xlin14 + second * xlin11;
+                pssa1 = pssa && xlin9 > width;
+                pssa2 = pssa && xlin9 < width && xlin13 < first * benefits;
+            }
+            pssa = pssa && benefits > 0.0;
+            pssa1 = pssa1 && benefits > 0.0;
+            pssa2 = pssa2 && benefits > 0.0;
+            let dagidw = 1.0 + second * f64::from(u8::from(pssa1)) + first * f64::from(u8::from(pssa2));
+            // Exemptions phasing out, within TAXSIM's range above the threshold.
+            let pexem = match p.exemption.as_ref().and_then(|e| e.phaseout.as_ref()) {
+                Some(ph) => {
+                    amex > 0.0 && amex_base - amex > 0.0 && agi - ph.threshold[fsi] <= a.exemption_phaseout_range / sepret
+                }
+                None => false,
+            };
+            // The exemption surtax adds its rate until it reaches its cap; at the cap a phasing-out exemption lowers it.
+            let rxmp = match &p.exemption_surtax {
+                Some(es) => {
+                    let threshold = es.threshold[fsi];
+                    let tax3 = a.surtax_rate * (taxable_income - threshold);
+                    let pep_slope = a.exemption_phaseout_rate * amex_base / (a.exemption_phaseout_step / sepret);
+                    if taxable_income <= threshold {
+                        0.0
+                    } else if tax3 < a.exemption_surtax_cap_share * amex {
+                        a.surtax_rate * dagidw
+                    } else if pexem {
+                        -a.exemption_surtax_cap_share * pep_slope * dagidw
+                    } else {
+                        0.0
+                    }
+                }
+                None => 0.0,
+            };
+            let rsave = match &p.bubble_surtax {
+                Some(bs) => {
+                    let tax2 = a.surtax_rate * (taxable_income - bs.threshold[fsi]);
+                    if taxable_income > bs.threshold[fsi] && tax2 <= bs.cap[fsi] { a.surtax_rate * dagidw } else { 0.0 }
+                }
+                None => 0.0,
+            };
+            let phaout = p.amt.phaseout_rate * (amt_income - p.amt.phaseout_threshold[fsi]).max(0.0);
+            let r = analytic_rate::Law87 {
+                year,
+                sepret,
+                separate: fs == Fs::Separate,
+                dependent,
+                itemizes,
+                ltcg: i.ltcg,
+                stcg: i.stcg,
+                ltg,
+                agi,
+                taxable_income,
+                earned_income,
+                dagidw,
+                pssa,
+                pssa1,
+                pded: pease_binding,
+                pexem,
+                exemptions_base: amex_base,
+                rsave,
+                rxmp,
+                eitc_row: row.map(|r| (r.rate_in, r.max_credit, r.phaseout_start, r.rate_out)),
+                eitc_income: phaseout_income,
+                eitc,
+                ccc_expense,
+                ccc_uncapped: ccc_amount.max(0.0),
+                elder_excess: if aged > 0.0 { excess_agi } else { 0.0 },
+                federal_elder: elderly_raw,
+                tax_before_credits,
+                ctc: combined_after,
+                ctc_phasing: agi > t.phaseout_threshold[fsi],
+                odc,
+                amt: amt_tax,
+                alminc: amt_base,
+                amt_phasing: exemption_after > 0.0 && phaout > 0.0,
+            };
+            analytic_rate::law87(&r, table, a)
+        }
+        None => 100.0 * table.rate(ordinary_income),
+    };
+
     Fed {
         itemizes,
         ded,
@@ -1420,6 +1530,7 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
         federal_elder: elderly_raw,
         personal_exemptions: amex,
         exemption_phaseout: amex_base - amex,
+        exemption_surtax,
         senior_deduction: senior,
         qbi_deduction: qbi_ded,
         se_adjustment,
@@ -1433,6 +1544,7 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
         taxable_social_security: taxable_ss,
         earned_income,
         regular_tax,
+        source_rate,
         fiitax,
         cares,
         eitc,

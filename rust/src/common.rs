@@ -37,16 +37,18 @@ impl Inputs {
 
 /// Output columns, in the order given by `names`.
 pub struct Outputs {
-    names: &'static [&'static str],
+    names: Vec<String>,
     data: Vec<Vec<f64>>,
 }
 
 impl Outputs {
-    pub fn new(names: &'static [&'static str], len: usize) -> Self {
-        Self { names, data: names.iter().map(|_| Vec::with_capacity(len)).collect() }
+    pub fn new(names: Vec<String>, len: usize) -> Self {
+        let data = names.iter().map(|_| Vec::with_capacity(len)).collect();
+        Self { names, data }
     }
 
-    pub fn push_row(&mut self, row: &[f64]) {
+    /// Append one row, its values in column order.
+    pub fn push_row<'a>(&mut self, row: impl IntoIterator<Item = &'a f64>) {
         for (column, value) in self.data.iter_mut().zip(row) {
             column.push(*value);
         }
@@ -58,14 +60,14 @@ impl Outputs {
             .names
             .iter()
             .zip(self.data)
-            .map(|(n, v)| Series::new((*n).into(), v))
+            .map(|(n, v)| Series::new(n.as_str().into(), v))
             .collect();
         Ok(StructChunked::from_series(name.into(), len, fields.iter())?.into_series())
     }
 }
 
-pub fn struct_output(names: &[&str]) -> PolarsResult<Field> {
-    let fields = names.iter().map(|n| Field::new((*n).into(), DataType::Float64)).collect();
+pub fn struct_output(names: &[String]) -> PolarsResult<Field> {
+    let fields = names.iter().map(|n| Field::new(n.as_str().into(), DataType::Float64)).collect();
     Ok(Field::new("taxsim".into(), DataType::Struct(fields)))
 }
 
@@ -97,8 +99,13 @@ impl Brackets {
         self.base[i] + self.rates[i] * (income - self.starts[i]).max(0.0)
     }
 
-    #[allow(dead_code)] // the marginal rate in the state detail outputs
+    /// The rate of the bracket containing `income`.
     pub fn rate(&self, income: f64) -> f64 {
         self.rates[self.index(income)]
+    }
+
+    /// The threshold of bracket `index`, or 1e29 past the last bracket.
+    pub fn start(&self, index: usize) -> f64 {
+        self.starts.get(index).copied().unwrap_or(1.0e29)
     }
 }

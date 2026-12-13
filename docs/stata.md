@@ -144,7 +144,7 @@ display fiitax        // 16700.04
 |:--|:--|
 | `replace` | Merge the results into the data in memory, replacing existing output variables. |
 | `saving(filename)` | Write the results to a file. The extension sets the type: `.dta` (with labels), `.parquet`, `.csv`, `.tsv`, `.arrow`, `.ndjson` or `.sav`. Add `, replace` to overwrite. |
-| `full` | Also return the detailed federal and state worksheets, `v10` to `v45`. |
+| `full` | Also return the detailed federal and state worksheets, `v10` to `v45`, and the qualified business income deduction, `qbid`. |
 | `secondary`, `wages`, `interest`, `long`, `mortgage` | Which income or deduction the marginal rates `frate` and `srate` are for. The default is the primary earner's wages. |
 | `backwards_compatible` | Reproduce TAXSIM's own calculation, errors included. See below. |
 | `missing_to_zero` | Treat missing input values as 0. |

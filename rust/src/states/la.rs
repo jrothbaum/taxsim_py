@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, Fs, YearParams};
 use crate::states::law_year_is_exact;
@@ -184,7 +186,7 @@ impl LaParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &LaParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &LaParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let sep = i.sepret();
@@ -257,7 +259,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &LaParams) -> f64 {
 
     // ---- combined standard deduction and exemption ----
     let mut exemption_credit = 0.0;
-    match &p.combined {
+    let la_exemp = match &p.combined {
         Combined::Standard { single, hoh, joint } => {
             let stxmp = if fs == Fs::Single || fs == Fs::Separate {
                 *single
@@ -267,6 +269,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &LaParams) -> f64 {
                 *joint
             };
             la_taxinc = (la_taxinc - stxmp).max(0.0);
+            stxmp
         }
         Combined::Combined { one, two, additional } => {
             let mut stxmp = if la_txp == 2.0 { *two } else { *one };
@@ -280,14 +283,28 @@ pub fn tax(i: &Inp, f: &Fed, p: &LaParams) -> f64 {
                 }
                 None => la_taxinc = (la_taxinc - stxmp).max(0.0),
             }
+            stxmp
         }
-    }
+    };
 
     // ---- tax ----
     let dep = p.dependent.as_ref();
     let xmpd = dep.map_or(0.0, |d| d.amount);
     // Dependents and taxpayers 65 or older each count toward the reduction.
     let dependents = if dep.is_some() { i.depx + aged } else { 0.0 };
+    let rate = match &p.schedule {
+        Schedule::Flat(rate) => *rate,
+        Schedule::One(table) => table.rate(la_taxinc),
+        Schedule::ByStatus { single, married, hoh, .. } => {
+            if is_single_or_sep {
+                single.rate(la_taxinc)
+            } else if fs == Fs::Joint {
+                married.rate(la_taxinc)
+            } else {
+                hoh.rate(la_taxinc)
+            }
+        }
+    };
     let mut statax = match &p.schedule {
         Schedule::Flat(rate) => rate * la_taxinc,
         Schedule::One(table) => table.tax(la_taxinc),
@@ -360,5 +377,16 @@ pub fn tax(i: &Inp, f: &Fed, p: &LaParams) -> f64 {
     statax = (statax - credit).max(0.0);
     let earncr = p.eitc_share.map_or(0.0, |share| share * f.eitc);
     statax = statax - earncr - chcref;
+    Detail {
+        agi: la_agi,
+        exemptions: la_exemp,
+        taxable_income: la_taxinc,
+        child_care_credit: chcr + chcref,
+        eic: earncr,
+        credits: credit + earncr + chcref,
+        rate,
+        ..Default::default()
+    }
+    .record(t);
     statax * 1.0
 }

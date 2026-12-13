@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, Fs, YearParams};
 use crate::states::{dividend_adjustment, federal_exemption_count, household_income, law_year_is_exact, Interp};
@@ -263,6 +265,16 @@ impl RiParams {
     }
 }
 
+fn schedule_rate(t: &Tables, income: f64, is_single: bool, is_hoh: bool, sep: f64) -> f64 {
+    if is_single {
+        t.single.rate(income)
+    } else if is_hoh {
+        t.hoh.rate(income)
+    } else {
+        t.married.rate(income * sep)
+    }
+}
+
 fn schedule_tax(t: &Tables, income: f64, is_single: bool, is_hoh: bool, sep: f64) -> f64 {
     if is_single {
         t.single.tax(income)
@@ -277,7 +289,7 @@ fn amt_rate_tax(income: f64, sep: f64, r: &AmtRates) -> f64 {
     if income < r.breakpoint / sep { r.low * income } else { (r.high * income - r.backout / sep).max(0.0) }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &RiParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &RiParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_single = fs == Fs::Single;
@@ -318,6 +330,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &RiParams) -> f64 {
     let (taxbc, fed_ccc) = if y <= 1986 { (f.pre87.taxbc, f.federal_chcr) } else { (f.regular_tax, f.federal_chcr) };
 
     let (mut tax25, mut tax50) = (0.0, 0.0);
+    let mut detail = Detail { agi, ..Detail::default() };
     let mut statax = match &p.law {
         Law::Federal(share) => {
             let mut fedtax = taxbc - fed_ccc;
@@ -327,6 +340,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &RiParams) -> f64 {
             if y >= 1986 {
                 fedtax -= eitc;
             }
+            detail.rate = share * f.source_rate / 100.0;
             share * fedtax.max(0.0)
         }
         Law::Schedule(e) => {
@@ -343,8 +357,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &RiParams) -> f64 {
                     stded = stded.min(dependent_limit);
                 }
                 let deduc = stded.max(f.itemized_deduction.max(0.0));
+                detail.standard_deduction = stded;
+                detail.itemized_deductions = f.itemized_deduction.max(0.0);
                 (agi - deduc - f.personal_exemptions).max(0.0)
             };
+            detail.taxable_income = taxinc;
+            detail.rate = schedule_rate(&e.tables, taxinc, is_single, is_hoh, sep);
             let mut statax = schedule_tax(&e.tables, taxinc, is_single, is_hoh, sep);
             if let Some(c) = &e.capital_gains {
                 let taxnon = (taxinc - ltg).max(0.0);
@@ -356,6 +374,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &RiParams) -> f64 {
                     tax25 = c.low_rate * taxy25;
                     tax50 = c.high_rate * taxy50;
                     statax = (stanon + tax25 + tax50).min(statax);
+                    detail.rate = schedule_rate(&e.tables, taxnon, is_single, is_hoh, sep);
                 }
             }
             statax
@@ -386,6 +405,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &RiParams) -> f64 {
             };
             let taxinc = (agi - stded * factor / sep - exemp * factor).max(0.0);
             let _ = l.index;
+            detail.standard_deduction = stded * factor;
+            detail.exemptions = exemp * factor;
+            detail.taxable_income = taxinc;
+            detail.rate = l.table.rate(taxinc);
             l.table.tax(taxinc)
         }
     };
@@ -427,17 +450,28 @@ pub fn tax(i: &Inp, f: &Fed, p: &RiParams) -> f64 {
     let pcred = if aged > 0.0 && frac > 0.0 { (ptax - frac * hh).max(0.0).min(p.relief_max) } else { 0.0 };
 
     // ---- credits ----
+    let mut earncr = 0.0;
     if let Some(share) = p.child_care_share {
         let chcr = share * fed_ccc.min(taxbc.max(0.0));
         statax = (statax - chcr).max(0.0);
+        detail.child_care_credit = chcr;
     }
-    if let Law::Federal(_) = p.law {
+    if let Law::Federal(share) = p.law {
         statax = (statax - pcred).max(0.0);
+        if y >= 1986 {
+            // Reported only: a share of the federal EITC, limited by federal tax.
+            let mut fed = taxbc - fed_ccc;
+            if y >= 1987 {
+                fed -= f.federal_elder;
+            }
+            earncr = share * eitc.min(fed.max(0.0));
+        }
     }
     if let Some(share) = p.eitc_share {
-        statax = (statax - pcred - share * eitc).max(0.0);
+        earncr = share * eitc;
+        statax = (statax - pcred - earncr).max(0.0);
     } else if let Some(refundable) = p.eitc_refundable {
-        let earncr = match p.eitc_nonrefundable {
+        earncr = match p.eitc_nonrefundable {
             Some(share) => {
                 let nonrefundable = statax.min(share * eitc);
                 nonrefundable + refundable * (share * eitc - nonrefundable)
@@ -447,5 +481,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &RiParams) -> f64 {
         statax -= earncr;
         statax -= pcred;
     }
+    detail.property_credit = pcred;
+    detail.eic = earncr;
+    detail.credits = pcred + earncr;
+    detail.record(t);
     statax * 1.0
 }

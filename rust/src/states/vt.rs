@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, Fs, YearParams};
 use crate::states::{dividend_adjustment, federal_exemption_count, household_income, law_year_is_exact, unemployment_total, Interp, Socsec};
@@ -211,7 +213,7 @@ impl VtParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &VtParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &VtParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_single = fs == Fs::Single;
@@ -236,15 +238,16 @@ pub fn tax(i: &Inp, f: &Fed, p: &VtParams) -> f64 {
     // ---- taxable income and tax ----
     let taxinc;
     let mut statax;
+    let mut detail = Detail { agi: fed_agi, ..Detail::default() };
     if let Some(federal_share) = p.federal_share {
         let mut t = regtax + almtax - fed_ccc;
         if y >= 1987 {
             t -= f.federal_elder;
         }
         taxinc = t.max(0.0);
-        statax = match &p.federal_brackets {
-            Some(b) => b.tax(taxinc),
-            None => federal_share * taxinc,
+        (statax, detail.rate) = match &p.federal_brackets {
+            Some(b) => (b.tax(taxinc), b.rate(taxinc)),
+            None => (federal_share * taxinc, federal_share * f.source_rate / 100.0),
         };
     } else {
         let tables = p.tables.as_ref().expect("brackets exist when there is no federal tax share");
@@ -289,14 +292,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &VtParams) -> f64 {
             };
             stded += c.aged_addition * aged;
             t = (agi - exemps * c.exemption_amount - stded).max(0.0);
+            detail.agi = agi;
+            detail.exemptions = exemps * c.exemption_amount;
+            detail.standard_deduction = stded;
         }
         taxinc = t;
-        statax = if is_single {
-            tables.single.tax(taxinc)
+        (statax, detail.rate) = if is_single {
+            (tables.single.tax(taxinc), tables.single.rate(taxinc))
         } else if is_hoh {
-            tables.hoh.tax(taxinc)
+            (tables.hoh.tax(taxinc), tables.hoh.rate(taxinc))
         } else {
-            tables.married.tax(taxinc * sep) / sep
+            (tables.married.tax(taxinc * sep) / sep, tables.married.rate(taxinc * sep))
         };
         if let Some((share, agi_threshold)) = p.minimum_tax {
             if fed_agi > agi_threshold {
@@ -400,6 +406,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &VtParams) -> f64 {
     };
     if let Some(rate) = p.child_care_full_refundable_rate {
         chcref = rate * fed_ccc;
+        chcr = 0.0;
     }
     let ctc = match &p.child_tax_credit {
         Some(c) => {
@@ -412,5 +419,11 @@ pub fn tax(i: &Inp, f: &Fed, p: &VtParams) -> f64 {
         None => 0.0,
     };
     statax = statax - pcred - earncr - telcr - chcref - ctc;
+    detail.taxable_income = taxinc;
+    detail.property_credit = pcred;
+    detail.child_care_credit = if chcref > 0.0 { chcref } else { chcr };
+    detail.eic = earncr;
+    detail.credits = lowcr + studcr + pcred + telcr + earncr + chcr + chcref + contr + ctc;
+    detail.record(t);
     statax * 1.0
 }

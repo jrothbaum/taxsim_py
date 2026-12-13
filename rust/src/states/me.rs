@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, status_direct, Fs, YearParams};
 use crate::states::{
@@ -458,7 +460,7 @@ impl MeParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &MeParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &MeParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -673,6 +675,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MeParams) -> f64 {
     statax = (statax - credit).max(0.0);
 
     // ---- property tax credit (1977-1988), for taxpayers 65 or older ----
+    let mut property_credit = 0.0;
     if let Some(o) = &p.old_property {
         let aged_any = aged.clamp(0.0, 1.0);
         let ptax = i.proptax.max(o.rent_share * i.rentpaid);
@@ -696,7 +699,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &MeParams) -> f64 {
             };
             pcred = if me_txp == 2.0 { lookup(&t.two) } else { lookup(&t.one) };
         }
-        statax = (statax - pcred * aged_any).max(0.0);
+        property_credit = pcred * aged_any;
+        statax = (statax - property_credit).max(0.0);
     }
 
     // ---- EITC ----
@@ -843,5 +847,18 @@ pub fn tax(i: &Inp, f: &Fed, p: &MeParams) -> f64 {
     if p.eitc_rate.is_some() && p.eitc_refundable {
         statax -= earncr;
     }
+    Detail {
+        agi: me_agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: me_taxinc,
+        property_credit,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits: credit + property_credit + earncr + chcrr + ptfc + stfc + dep_refundable,
+        rate: p.table.rate(tinc / p.aif),
+    }
+    .record(t);
     statax
 }

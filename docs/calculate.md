@@ -88,7 +88,7 @@ Marginal rates cost extra calculations, so leave `mtr` off when you do not need 
   with descriptive names, such as `federal_taxable_income` and
   `state_adjusted_gross_income`. See [Outputs](outputs.md).
 - `taxsim_names=True` renames only those worksheet columns to TAXSIM's labels
-  (`credits`, `v10` to `v45`, `staxbc`).
+  (`credits`, `v10` to `v45`, `staxbc`, and this package's `qbid`).
 - `keep_intermediate=True` also returns every intermediate federal and state column,
   for auditing.
 
@@ -111,8 +111,8 @@ differences is in [Statutory corrections](statutory_corrections.md).
 
 | `engine` | Behavior |
 |:--|:--|
-| `"rust"` (default) | The compiled calculator, built into the platform wheels. About 4 to 8 times faster than Python, and it streams, so large files run in far less memory. Statutory mode only: it raises an error for taxsim mode, `idtl=2` and `keep_intermediate`, and for a state or year it has no law for (states from 1977, federal from 1960). It never falls back to Python. |
-| `"python"` | The slower, pure-Python implementation. It is the only engine for taxsim mode and detailed output, and the one to use on a platform without the compiled calculator. Always eager. |
+| `"rust"` (default) | The compiled calculator, built into the platform wheels. About 4 to 8 times faster than Python, and it streams, so large files run in far less memory. Statutory mode only: it raises an error for taxsim mode and `keep_intermediate`, and for a state or year it has no law for (states from 1977, federal from 1960). It never falls back to Python. |
+| `"python"` | The slower, pure-Python implementation. It is the only engine for taxsim mode and `keep_intermediate`, and the one to use on a platform without the compiled calculator. Always eager. |
 
 Both engines give the same statutory-mode results, to floating-point round-off. Set the
 default for a whole session with the `TAXSIM_PY_ENGINE` environment variable (`rust` or

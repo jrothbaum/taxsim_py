@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{federal_exemption_count, law_year_is_exact, pre1987_gross_itemized};
@@ -204,7 +206,7 @@ impl UtParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &UtParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &UtParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_hoh = fs == Fs::Hoh;
@@ -289,10 +291,22 @@ pub fn tax(i: &Inp, f: &Fed, p: &UtParams) -> f64 {
             if let Some(rate) = g.single_rate_alternative {
                 statax = statax.min(rate * agi.max(0.0));
             }
+            let mut credits = 0.0;
             if let Some(c) = &g.small_tax_credit {
-                let credits = if statax <= c.tax_limit { (c.rate * statax).max(0.0).min(c.cap) } else { 0.0 };
+                credits = if statax <= c.tax_limit { (c.rate * statax).max(0.0).min(c.cap) } else { 0.0 };
                 statax = (statax - credits).max(0.0);
             }
+            Detail {
+                agi,
+                exemptions: exemp,
+                standard_deduction: stded,
+                itemized_deductions: xitded,
+                taxable_income: taxinc,
+                credits,
+                rate: if married_table { g.married.rate(taxinc) } else { g.single.rate(taxinc) },
+                ..Detail::default()
+            }
+            .record(t);
             statax * 1.0
         }
         Law::Flat(g) => {
@@ -352,6 +366,15 @@ pub fn tax(i: &Inp, f: &Fed, p: &UtParams) -> f64 {
                 None => 0.0,
             };
             let after = (statax - credit - retcrd - ctc - earned_income_credit).max(0.0);
+            Detail {
+                agi,
+                exemptions: exemp,
+                taxable_income: taxinc,
+                credits: credit + retcrd + ctc + earned_income_credit,
+                rate: g.rate,
+                ..Detail::default()
+            }
+            .record(t);
             match g.exempt_floor {
                 Some(floor) if agi < floor[fs as usize] => 0.0,
                 _ => after,

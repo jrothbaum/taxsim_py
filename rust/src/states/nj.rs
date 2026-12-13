@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, Fs, YearParams};
 use crate::payroll::round_half_even;
@@ -18,6 +20,13 @@ impl Schedule {
         match self {
             Self::One(b) => b.tax(income),
             Self::ByStatus { single, married } => if uses_married { married.tax(income) } else { single.tax(income) },
+        }
+    }
+
+    fn rate(&self, income: f64, uses_married: bool) -> f64 {
+        match self {
+            Self::One(b) => b.rate(income),
+            Self::ByStatus { single, married } => if uses_married { married.rate(income) } else { single.rate(income) },
         }
     }
 }
@@ -261,7 +270,7 @@ fn homestead_rebate(h: &Homestead, y: i64, agi: f64, ptax: f64, i: &Inp, married
     (if aged > 0.0 { aged_rebate } else { under65 }) / sep
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &NjParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &NjParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -334,6 +343,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &NjParams) -> f64 {
         }
     }
     let mut statax = p.schedule.tax(taxinc, uses_married);
+    let mut rate = if no_tax { 0.0 } else { p.schedule.rate(taxinc, uses_married) };
+    let mut reported_exemp = if no_tax { 0.0 } else { exemp };
     if no_tax {
         statax = 0.0;
         taxinc = 0.0;
@@ -375,6 +386,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &NjParams) -> f64 {
             statax = statpr;
             taxinc = income_pr;
         }
+        if eligible {
+            rate = p.schedule.rate(income_pr, uses_married);
+            reported_exemp = exemp;
+        }
     }
     statax = (statax - rescr - pcred).max(0.0) - rebate;
 
@@ -404,5 +419,16 @@ pub fn tax(i: &Inp, f: &Fed, p: &NjParams) -> f64 {
     if let Some(ctc) = &p.child_tax_credit {
         statax -= ctc.rate(taxinc - 0.005) * i.dep6;
     }
+    Detail {
+        agi,
+        exemptions: reported_exemp,
+        taxable_income: taxinc,
+        property_credit: pcred,
+        eic: earncr,
+        credits: rescr + pcred + earncr + rebate,
+        rate,
+        ..Detail::default()
+    }
+    .record(t);
     statax * 1.0
 }

@@ -4,6 +4,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, Fs, YearParams};
 use crate::states::law_year_is_exact;
@@ -130,7 +132,7 @@ impl WvParams {
 }
 
 /// West Virginia income tax (`siitax`) for one household.
-pub fn tax(i: &Inp, f: &Fed, p: &WvParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &WvParams, t: &mut Trace) -> f64 {
     let is_joint = i.fs() == Fs::Joint;
     let sep = i.sepret();
     let txp = i.taxpayer_count();
@@ -186,16 +188,16 @@ pub fn tax(i: &Inp, f: &Fed, p: &WvParams) -> f64 {
     let agi = (agi - oldded).max(0.0);
 
     // Deductions (none from 1987): a share of AGI or the federal itemized deductions less state income tax.
-    let deduc = match p.standard_deduction_share {
+    let (stded, xitded) = match p.standard_deduction_share {
         Some((rate, cap)) => {
             let stded = (rate * agi).min(cap);
             let gross = f.ded + i.proptax + i.otheritem + i.mortgage + i.charity_cash;
             let gross = (gross - f.ded).max(0.0);
-            let xitded = if f.pre87.itemizes { gross } else { 0.0 };
-            stded.max(xitded)
+            (stded, if f.pre87.itemizes { gross } else { 0.0 })
         }
-        None => 0.0,
+        None => (0.0, 0.0),
     };
+    let deduc = stded.max(xitded);
     let mut exemp = exemps * p.exemption;
     if let (Some(e), true) = (p.dependent_filer_exemption, dependent_filer) {
         exemp = e;
@@ -208,6 +210,14 @@ pub fn tax(i: &Inp, f: &Fed, p: &WvParams) -> f64 {
         }
     }
 
+    let rate = if y <= 1986 {
+        match &p.head_of_household_table {
+            Some(hoh) if i.fs() == Fs::Hoh => hoh.rate(taxinc),
+            _ => if is_joint { p.table.rate(taxinc / 2.0) } else { p.table.rate(taxinc) },
+        }
+    } else {
+        p.table.rate(taxinc * sep)
+    };
     let mut statax = if y <= 1986 {
         // Joint returns use the table on half their income, doubled.
         let split = if is_joint { 2.0 * p.table.tax(taxinc / 2.0) } else { p.table.tax(taxinc) };
@@ -224,6 +234,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &WvParams) -> f64 {
         }
     }
 
+    let mut credits = 0.0;
+    let mut reported_pcred = 0.0;
     if let Some(fam) = &p.family {
         let nexemp = exemps.floor();
         // First tier whose upper bound (1..7, then unbounded) is at least `nexemp`.
@@ -244,6 +256,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &WvParams) -> f64 {
             famcrd = 0.0;
         }
         statax = (statax - famcrd).max(0.0);
+        credits += famcrd;
     }
     if let Some(pr) = &p.property {
         let pagi = pr.base + depx * pr.per_person + if is_joint { pr.per_person } else { 0.0 };
@@ -253,6 +266,20 @@ pub fn tax(i: &Inp, f: &Fed, p: &WvParams) -> f64 {
             pcred = 0.0;
         }
         statax -= pcred;
+        credits += pcred;
+        reported_pcred = pcred;
     }
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        property_credit: reported_pcred,
+        credits,
+        rate,
+        ..Detail::default()
+    }
+    .record(t);
     statax
 }

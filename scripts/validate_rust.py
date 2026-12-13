@@ -2,7 +2,7 @@
 
 For every state and law year the compiled calculator accepts (statutory mode), run both
 engines on the state's validation cases for that year plus seeded random households (with
-marginal rates) and require the same results. Prints the combinations that match, the ones
+marginal rates and the detailed outputs) and require the same results. Prints the combinations that match, the ones
 that do not (exit status 1) and the ones the compiled calculator has no law for. Nothing is
 saved: `calculate_taxes` uses the compiled calculator whenever it is asked to.
 
@@ -65,7 +65,7 @@ def test_frame(module: str, state: int, year: int, rows: int) -> pl.DataFrame:
 
 def run(engine: str, frame: pl.DataFrame) -> pl.DataFrame:
     os.environ["TAXSIM_PY_ENGINE"] = engine
-    return calculate_taxes(frame, calculation_mode=MODE, mtr=MARGINAL_INPUT)
+    return calculate_taxes(frame, calculation_mode=MODE, mtr=MARGINAL_INPUT, idtl=2)
 
 
 def describe_mismatch(expected: pl.DataFrame, found: pl.DataFrame) -> str:

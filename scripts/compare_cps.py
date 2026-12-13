@@ -113,6 +113,7 @@ def known_divergences() -> dict[str, pl.Expr]:
             & pl.any_horizontal(
                 pl.col(f"{c}_differs")
                 for c in (*FEDERAL_DETAIL_COLUMNS, *STATE_DETAIL_COLUMNS)
+                if c != "qbid"
             )
         ),
     }
@@ -149,7 +150,8 @@ def main() -> None:
     )
 
     mtr = 85 if args.mtr else None
-    compared = ["fiitax", "siitax", "fica", *FEDERAL_DETAIL_COLUMNS, *STATE_DETAIL_COLUMNS]
+    # TAXSIM does not print the qualified business income deduction.
+    compared = ["fiitax", "siitax", "fica", *(c for c in FEDERAL_DETAIL_COLUMNS if c != "qbid"), *STATE_DETAIL_COLUMNS]
     if args.mtr:
         compared += ["frate", "srate"]
 

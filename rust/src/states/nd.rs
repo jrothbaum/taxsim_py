@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, Fs, YearParams};
 use crate::states::{dividend_adjustment, dividend_exclusion_addback, federal_exemption_count, law_year_is_exact, pre1987_gross_itemized};
@@ -148,7 +150,7 @@ fn federal_tax_deduction(y: i64, f: &Fed) -> f64 {
     (pretax - credit - earncr + almtax).max(0.0)
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &NdParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &NdParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_single = fs == Fs::Single;
@@ -164,6 +166,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NdParams) -> f64 {
     let fded = if y <= 2000 { federal_tax_deduction(y, f) } else { 0.0 };
 
     let (taxinc, mut statax);
+    let mut detail = Detail::default();
     if y <= 1986 {
         // ---- AGI ----
         let mut agi = fed_agi;
@@ -197,17 +200,21 @@ pub fn tax(i: &Inp, f: &Fed, p: &NdParams) -> f64 {
         let deduc = (if fed_itemizes { xitded } else { stded.max(xitded) }) + fded;
         let exemp = exemps * p.exemption_amount.unwrap_or(0.0) + addex;
         taxinc = (agi - deduc - exemp).max(0.0);
-        statax = match &p.schedule {
-            Schedule::One(t) => t.tax(taxinc),
-            Schedule::ByStatus { .. } => 0.0,
+        (statax, detail.rate) = match &p.schedule {
+            Schedule::One(table) => (table.tax(taxinc), table.rate(taxinc)),
+            Schedule::ByStatus { .. } => (0.0, 0.0),
         };
+        detail.agi = agi;
+        detail.exemptions = exemp;
+        detail.standard_deduction = stded;
+        detail.itemized_deductions = xitded;
     } else if y <= 2000 {
         // State income tax deducted federally is added back for itemizers.
         let addback = if f.itemizes { f.ded } else { 0.0 };
         taxinc = (f.taxable_income + addback - fded - addex).max(0.0);
-        statax = match &p.schedule {
-            Schedule::One(t) => t.tax(taxinc),
-            Schedule::ByStatus { .. } => 0.0,
+        (statax, detail.rate) = match &p.schedule {
+            Schedule::One(table) => (table.tax(taxinc), table.rate(taxinc)),
+            Schedule::ByStatus { .. } => (0.0, 0.0),
         };
     } else {
         let (gshort, glong) = (i.stcg, i.ltcg);
@@ -221,7 +228,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NdParams) -> f64 {
         };
         let cgexc = p.capital_gain_exclusion * cgltg.max(0.0);
         let qdiv = p.qualified_dividend_exclusion * (i.dividends + p.dividend_adjustment);
-        let mut t = (f.taxable_income - cgexc - qdiv).max(0.0);
+        let mut taxable = (f.taxable_income - cgexc - qdiv).max(0.0);
         // Taxable Social Security is subtracted (2019-2020 only up to an AGI limit).
         if y >= 2019 {
             let mut ss_taxable = f.taxable_social_security;
@@ -230,20 +237,20 @@ pub fn tax(i: &Inp, f: &Fed, p: &NdParams) -> f64 {
                     ss_taxable = 0.0;
                 }
             }
-            t = (t - ss_taxable).max(0.0);
+            taxable = (taxable - ss_taxable).max(0.0);
         }
-        taxinc = t;
-        statax = match &p.schedule {
+        taxinc = taxable;
+        (statax, detail.rate) = match &p.schedule {
             Schedule::ByStatus { single, hoh, married } => {
                 if is_single {
-                    single.tax(taxinc)
+                    (single.tax(taxinc), single.rate(taxinc))
                 } else if is_hoh {
-                    hoh.tax(taxinc)
+                    (hoh.tax(taxinc), hoh.rate(taxinc))
                 } else {
-                    married.tax(taxinc * sep) / sep
+                    (married.tax(taxinc * sep) / sep, married.rate(taxinc * sep))
                 }
             }
-            Schedule::One(_) => 0.0,
+            Schedule::One(_) => (0.0, 0.0),
         };
     }
 
@@ -251,16 +258,21 @@ pub fn tax(i: &Inp, f: &Fed, p: &NdParams) -> f64 {
     if let Some((rate, share, cap)) = p.contribution_credit {
         let contcr = (rate * i.charity_cash).min(share * statax).min(cap);
         statax = (statax - contcr).max(0.0);
+        detail.credits += contcr;
     }
 
     // ---- short form: a share of federal tax before credits (1981-2000) ----
     if let Some(s) = &p.short_form {
         let fedtax = if y <= 1986 { f.pre87.taxbc } else { f.regular_tax };
         let short_tax = s.rate * fedtax;
+        if short_tax < statax {
+            detail.rate = s.rate * f.source_rate / 100.0;
+        }
         statax = statax.min(short_tax);
         if let Some(energy) = s.energy_credit {
             let credit = statax.max(0.0).min(energy);
             statax = (statax - credit).max(0.0);
+            detail.credits += credit;
         }
     }
 
@@ -282,11 +294,15 @@ pub fn tax(i: &Inp, f: &Fed, p: &NdParams) -> f64 {
             crdmar = 0.0;
         }
         statax = (statax - crdmar).max(0.0);
+        detail.credits += crdmar;
     }
 
     // ---- tax relief credit 2021 ----
     if let Some(credit) = p.relief_credit {
         statax = (statax - credit * txp).max(0.0);
+        detail.credits += credit * txp;
     }
+    detail.taxable_income = taxinc;
+    detail.record(t);
     statax * 1.0
 }

@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{federal_exemption_count, law_year_is_exact};
@@ -221,7 +223,7 @@ fn additional_tax(dagi: f64, bounds: &[f64; 4], rates: &[f64; 3]) -> (f64, f64) 
     (schedule.tax(dagi), capped)
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &NeParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &NeParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_single = fs == Fs::Single;
@@ -248,8 +250,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &NeParams) -> f64 {
 
     let (taxbc, almtax, fed_ccc) = if y <= 1986 { (f.pre87.taxbc, f.pre87.almtax, f.federal_chcr) } else { (f.regular_tax, f.amt, f.federal_chcr) };
     let mut statax;
+    let mut detail = Detail::default();
     if y <= 1986 {
         statax = p.federal_tax_share.unwrap_or(0.0) * f.pre87.pretax.max(0.0);
+        detail.rate = p.federal_tax_share.unwrap_or(0.0) * f.source_rate / 100.0;
     } else {
         let tables = p.tables.as_ref().expect("brackets from 1987");
         // ---- deductions ----
@@ -293,6 +297,11 @@ pub fn tax(i: &Inp, f: &Fed, p: &NeParams) -> f64 {
         let deduc = if y == 1987 { (fed_itemized - salt_ded - stded).max(0.0) } else { xitded.max(stded) };
         let exemp = if y <= 1992 { federal_exemption_count(y, i) * p.exemption } else { 0.0 };
         let taxinc = (ne_agi - exemp - deduc).max(0.0);
+        detail.agi = ne_agi;
+        detail.exemptions = exemp;
+        detail.standard_deduction = stded;
+        detail.itemized_deductions = xitded;
+        detail.taxable_income = taxinc;
 
         // ---- tax ----
         if y <= 1992 {
@@ -301,12 +310,14 @@ pub fn tax(i: &Inp, f: &Fed, p: &NeParams) -> f64 {
                 income = (taxinc - zero[fs as usize]).max(0.0);
             }
             statax = tables.by_status[fs as usize].tax(income);
+            detail.rate = tables.by_status[fs as usize].rate(income);
         } else {
             let taxy = if is_sep { 2.0 * taxinc } else { taxinc };
             let dagi = if is_sep { 2.0 * fed_agi } else { fed_agi };
             let table = &tables.by_status[fs as usize];
             statax = table.tax(taxy) / sep;
             let rt = table.rate(taxy);
+            detail.rate = rt;
             if let Some(a) = &p.additional {
                 let table_index = match fs {
                     Fs::Single => 0,
@@ -369,5 +380,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &NeParams) -> f64 {
         }
         None => 0.0,
     };
+    detail.child_care_credit = if chcref > 0.0 { chcref } else { chcr };
+    detail.eic = earncr;
+    detail.credits = credit + chcref + earncr + ctc;
+    detail.record(t);
     (statax - chcref - earncr - ctc) * 1.0
 }

@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{
@@ -257,7 +259,7 @@ fn multiplier(taxinc: f64, rows: &[(f64, f64)], divisor: f64) -> f64 {
     out
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &NcParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &NcParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_single = fs == Fs::Single;
@@ -303,6 +305,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams) -> f64 {
     let mut statax;
     let ch;
     let mut early_split = (0.0, 0.0);
+    let mut detail = Detail::default();
     if let Some(e) = &p.early {
         let look = |income: f64| e.brackets.tax(income.max(0.0));
         let ag = agi.max(0.0);
@@ -356,8 +359,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams) -> f64 {
             single_tax = (single_tax - step_down(agi_s, rows)).max(0.0);
             staxh = (staxh - step_down(yh, rows)).max(0.0);
             staxw = (staxw - step_down(yw, rows)).max(0.0);
+            detail.credits = if is_joint { step_down(yh, rows) + step_down(yw, rows) } else { step_down(agi_s, rows) };
         }
         statax = if is_joint { staxh + staxw } else { single_tax };
+        // Joint returns report no standard deduction or exemptions and the average of the spouses' rates.
+        let rate = |income: f64| e.brackets.rate(income.max(0.0));
+        detail.agi = if is_joint { agi } else { agi_s };
+        detail.standard_deduction = if is_joint { 0.0 } else { stded };
+        detail.itemized_deductions = xitded;
+        detail.exemptions = if is_joint { 0.0 } else { exemp };
+        detail.taxable_income = if is_joint { taxyh + taxyw } else { single_taxinc };
+        detail.rate = if is_joint { (rate(taxyh) + rate(taxyw)) / 2.0 } else { rate(single_taxinc) };
         early_split = (staxh, staxw);
     } else {
         // ---- standard deduction ----
@@ -375,14 +387,14 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams) -> f64 {
         let fed_deduc = f.itemized_deduction;
         let fed_zbr = if fed_itemizes { 0.0 } else { f.standard_deduction };
         // ---- deduction difference from federal (through 2011) or deduction (2012+) ----
-        let deduc = if y <= 2011 {
-            if fed_itemizes { salt.min((fed_deduc - stded).max(0.0)) } else { (fed_zbr - stded).max(0.0) }
+        let (deduc, xitded) = if y <= 2011 {
+            (if fed_itemizes { salt.min((fed_deduc - stded).max(0.0)) } else { (fed_zbr - stded).max(0.0) }, 0.0)
         } else if y <= 2013 {
-            if fed_itemizes { fed_deduc - salt.min((fed_deduc - stded).max(0.0)) } else { stded }
+            (if fed_itemizes { fed_deduc - salt.min((fed_deduc - stded).max(0.0)) } else { stded }, 0.0)
         } else {
             let cap = p.mortgage_cap.unwrap_or(0.0);
             let xitded = cap.min(i.mortgage + i.proptax) + i.charity_cash;
-            stded.max(xitded)
+            (stded.max(xitded), xitded)
         };
 
         // ---- exemptions ----
@@ -411,6 +423,19 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams) -> f64 {
             }
         };
         let deduc_total = deduc + exemp;
+        // Reported AGI nets taxable Social Security and the pension deduction.
+        detail.agi = fed_agi - ss_taxable - pension_deduction;
+        if let Some(addback) = p.charity_addback {
+            detail.agi += nc_ui - f.taxable_unemployment + if fed_itemizes { 0.0 } else { i.charity_cash.min(addback) };
+        }
+        detail.standard_deduction = stded;
+        (detail.itemized_deductions, detail.exemptions) = if y <= 2011 {
+            (if fed_itemizes { deduc } else { 0.0 }, f.personal_exemptions - exemp)
+        } else if y <= 2013 {
+            (if fed_itemizes { deduc } else { 0.0 }, exemp)
+        } else {
+            (xitded, 0.0)
+        };
 
         // ---- taxable income ----
         let fed_taxable = fed_agi - if fed_itemizes { fed_deduc } else { fed_zbr } - f.personal_exemptions;
@@ -437,6 +462,14 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams) -> f64 {
         if let Some(per_child) = per_child {
             taxinc = (taxinc - per_child * i.dep17).max(0.0);
         }
+
+        detail.taxable_income = taxinc;
+        detail.rate = match &p.tables {
+            None => 0.0,
+            Some(tb) => {
+                if is_single { tb.single.rate(taxinc) } else if is_hoh { tb.hoh.rate(taxinc) } else { tb.married.rate(taxinc * sep) }
+            }
+        };
 
         // ---- tax ----
         statax = match &p.tables {
@@ -468,6 +501,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams) -> f64 {
         }
     };
     statax = (statax - chcr).max(0.0);
+    detail.child_care_credit = chcr;
+    detail.credits += chcr;
     if y <= 1988 {
         // Joint returns: the credit comes off the larger spouse's tax.
         let (staxh, staxw) = early_split;
@@ -494,17 +529,22 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams) -> f64 {
             }
         };
         statax = (statax - chld).max(0.0);
+        detail.credits += chld;
     }
 
     // ---- charitable credit for federal non-itemizers 1997-2013 ----
     if let Some((rate, floor_share)) = p.charity_credit {
         let contr = if f.itemizes { 0.0 } else { (i.charity_cash - floor_share * fed_agi).max(0.0) * rate };
         statax = (statax - contr).max(0.0);
+        detail.credits += contr;
     }
 
     // ---- earned income credit 2008-2013 (refundable) ----
     if let Some(rate) = p.eitc_rate {
-        statax -= rate * f.eitc;
+        detail.eic = rate * f.eitc;
+        detail.credits += detail.eic;
+        statax -= detail.eic;
     }
+    detail.record(t);
     statax
 }

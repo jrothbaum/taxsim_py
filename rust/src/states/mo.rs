@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{dividend_adjustment, household_income, law_year_is_exact, Socsec};
@@ -176,7 +178,7 @@ impl MoParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &MoParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &MoParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -368,5 +370,22 @@ pub fn tax(i: &Inp, f: &Fed, p: &MoParams) -> f64 {
         let wftc = if eligible { (c.matching * f.eitc).min(statax.max(0.0)) } else { 0.0 };
         statax -= wftc;
     }
+    let mut detail_stded = fed_zbr;
+    if y == 2023 && (fs == Fs::Single || is_hoh) {
+        // A stale aged adjustment TAXSIM still applies to the reported deduction.
+        detail_stded = (detail_stded - 100.0 * aged).max(0.0);
+    }
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: detail_stded,
+        itemized_deductions: if fed_itemizes { xitded } else { 0.0 },
+        taxable_income: taxinc,
+        property_credit: pcred,
+        credits: pcred,
+        rate: if is_joint && agi > 0.0 { p.table.rate(taxw) } else { p.table.rate(taxinc) },
+        ..Detail::default()
+    }
+    .record(t);
     statax * 1.0
 }

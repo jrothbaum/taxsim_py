@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{get, load, num, Fs, YearParams};
 use crate::states::{dividend_adjustment, dividend_exclusion_addback, law_year_is_exact};
@@ -60,7 +62,7 @@ impl IlParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &IlParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &IlParams, t: &mut Trace) -> f64 {
     let y = p.year;
     // The federal exemption count: taxpayers and dependents (none for a dependent filer from 1987), plus the aged before 1987.
     let exemps = if y <= 1986 {
@@ -129,5 +131,16 @@ pub fn tax(i: &Inp, f: &Fed, p: &IlParams) -> f64 {
         Some(rate) if i.dep13 > 0.0 => rate * il_eitc,
         _ => 0.0,
     };
+    Detail {
+        agi: il_agi,
+        exemptions: exemption,
+        taxable_income: taxinc,
+        property_credit,
+        eic: il_eitc,
+        credits: property_credit + il_eitc,
+        rate: p.rate,
+        ..Default::default()
+    }
+    .record(t);
     (tax_after_property_credit - il_eitc - ctc) * 1.0
 }

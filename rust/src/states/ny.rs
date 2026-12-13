@@ -5,6 +5,8 @@ use std::path::Path;
 use serde_yaml::Value;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{read_eitc, EitcRow, Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, status_direct, Fs, YearParams};
 use crate::payroll::round_half_even;
@@ -618,7 +620,7 @@ fn eitc_for(e: &Eitc2020, law: &EitcLaw, age_law: i64, i: &Inp, f: &Fed, fs: Fs,
     if filer_ok && age_ok { credit } else { 0.0 }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &NyParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_single = fs == Fs::Single;
@@ -823,7 +825,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams) -> f64 {
     statax = (statax - hcred).max(0.0);
 
     let chcrbc = if y >= 1987 { f.ccc_uncapped } else { f.federal_chcr };
-    let _chcr = match &p.care {
+    let chcr = match &p.care {
         Care::Flat(share) => {
             let c = statax.min(share * chcrbc);
             statax = (statax - c).max(0.0);
@@ -971,11 +973,26 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams) -> f64 {
     };
 
     statax = statax - earncr - eschcr - pcred;
+    let mut famref = 0.0;
     if let Some((amount, income_min, income_max)) = p.family_relief {
         if statax >= 0.0 && agi >= income_min && agi <= income_max && i.dep17 > 0.0 {
-            statax -= amount;
+            famref = amount;
         }
     }
+    statax -= famref;
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        property_credit: pcred,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits: hcred + pcred + earncr + chcr + eschcr + famref,
+        rate: rt,
+    }
+    .record(t);
     statax
 }
 

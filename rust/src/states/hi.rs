@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, Fs, YearParams};
 use crate::states::{law_year_is_exact, unemployment_total, Interp};
@@ -203,7 +205,7 @@ impl HiParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &HiParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &HiParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_hoh = fs == Fs::Hoh;
@@ -307,6 +309,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &HiParams) -> f64 {
         if is_hoh { p.hoh.tax(income) } else { stat_single }
     };
     let mut statax = stat(taxinc);
+    let rate_at = |income: f64| -> f64 {
+        if is_hoh { p.hoh.rate(income) } else { p.single.rate(if is_joint { income / 2.0 } else { income }) }
+    };
 
     // ---- capital gains alternative tax ----
     let capgn = if y <= 1986 { f.pre87.capgn } else { f.capgn };
@@ -394,5 +399,18 @@ pub fn tax(i: &Inp, f: &Fed, p: &HiParams) -> f64 {
         None => 0.0,
     };
     statax -= hi_earncr;
+    Detail {
+        agi: hi_agi,
+        exemptions: hi_exemp,
+        standard_deduction: hi_stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        child_care_credit: hi_chcr,
+        eic: hi_earncr,
+        credits: hi_credit + hi_earncr,
+        rate: rate_at(if has_gain { taxyng } else { taxinc }),
+        ..Default::default()
+    }
+    .record(t);
     statax * 1.0
 }

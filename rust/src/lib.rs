@@ -17,6 +17,8 @@ mod params;
 mod payroll;
 mod sales_tax;
 mod states;
+mod analytic_rate;
+mod trace;
 
 /// Resolve `key` then `path` at `year` in a parameter file; JSON text, or an
 /// `{"error": ...}` object when the provision is not in effect. Used by the

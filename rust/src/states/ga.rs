@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{dividend_adjustment, law_year_is_exact, unemployment_total, Interp};
@@ -192,7 +194,7 @@ impl GaParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &GaParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &GaParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let sep = i.sepret();
@@ -302,13 +304,13 @@ pub fn tax(i: &Inp, f: &Fed, p: &GaParams) -> f64 {
     let taxinc = (agi - deduc - exemp).max(0.0);
 
     // ---- tax ----
-    let mut statax = match &p.schedule {
-        Schedule::Flat(rate) => rate * taxinc,
+    let (mut statax, rate) = match &p.schedule {
+        Schedule::Flat(rate) => (rate * taxinc, *rate),
         Schedule::Tables { single, married } => {
             if fs != Fs::Single {
-                married.tax(taxinc * sep) / sep
+                (married.tax(taxinc * sep) / sep, married.rate(taxinc * sep))
             } else {
-                single.tax(taxinc)
+                (single.tax(taxinc), single.rate(taxinc))
             }
         }
     };
@@ -345,5 +347,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &GaParams) -> f64 {
     } else {
         (statax - chcr - ycred).max(0.0)
     };
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        child_care_credit: chcr,
+        credits: chcr + ycred,
+        rate,
+        ..Default::default()
+    }
+    .record(t);
     statax * 1.0
 }

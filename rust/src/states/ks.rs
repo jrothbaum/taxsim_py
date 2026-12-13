@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{
@@ -245,7 +247,7 @@ impl KsParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &KsParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &KsParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -356,8 +358,11 @@ pub fn tax(i: &Inp, f: &Fed, p: &KsParams) -> f64 {
     let taxinc = (ks_agi - deduc - exemption - fedded).max(0.0);
 
     // ---- tax ----
-    let mut statax = match &p.schedule {
-        Schedule::ByStatus { joint, other } => if is_joint { joint.tax(taxinc) } else { other.tax(taxinc) },
+    let (mut statax, bracket_rate) = match &p.schedule {
+        Schedule::ByStatus { joint, other } => {
+            let table = if is_joint { joint } else { other };
+            (table.tax(taxinc), table.rate(taxinc))
+        }
         Schedule::One(table) => {
             // Joint returns are taxed on half their income, doubled, or on each earner's share if lower.
             let halved = if is_joint { taxinc / 2.0 } else { taxinc };
@@ -369,7 +374,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &KsParams) -> f64 {
             if is_joint {
                 statax = statax.min(split);
             }
-            statax
+            // TAXSIM's reported rate is left by the higher earner's half.
+            (statax, table.rate(if is_joint { yh.max(0.0) } else { taxinc }))
         }
     };
     match p.zero {
@@ -459,6 +465,19 @@ pub fn tax(i: &Inp, f: &Fed, p: &KsParams) -> f64 {
         Food::None => 0.0,
     };
     let earncr = p.eitc_rate.map_or(0.0, |rate| rate * f.eitc);
+    Detail {
+        agi: ks_agi,
+        exemptions: exemption,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        property_credit: pcred,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits: chcr + fd + earncr + pcred,
+        rate: bracket_rate,
+    }
+    .record(t);
     if y <= 2012 {
         (statax - chcr).max(0.0) - fd - earncr - pcred
     } else {

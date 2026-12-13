@@ -2967,7 +2967,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-core"
-version = "3.32.7"
+version = "3.49.4"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -2999,9 +2999,9 @@ dependencies = [
     { name = "standard-imghdr", marker = "python_full_version >= '3.11'" },
     { name = "wheel", marker = "python_full_version >= '3.11'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/08/46/76fef113dba734b123b6a2e216d4354e3d4a5b5a5f115f17fddf9b5439a3/policyengine_core-3.32.7.tar.gz", hash = "sha256:bd65f38fb1ee330e0e72a5f47cc3e36bfd102a9eda022d93eabfa93c4bf00afd", size = 422635, upload-time = "2026-09-25T11:58:42.777Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d1/fb/119fbbf1dba0a1492db9d961a529899c743e28c4ebd2a50a3eba851db5df/policyengine_core-3.49.4.tar.gz", hash = "sha256:c1617da381cdd4f59e43c5ba316d63b3246537dd3afc610970169c8a5304488e", size = 1352392, upload-time = "2026-12-13T05:44:46.964Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/53/11/c0477204c27c2319c98c69d8539a0b5ce8a4631ac1ae5c8bd253a30f6c3f/policyengine_core-3.32.7-py3-none-any.whl", hash = "sha256:23c9a1b05203127415767306179816783212d13d73507b202f4221ee8604c174", size = 246250, upload-time = "2026-09-25T11:58:41.384Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/57/239a2839c507735e2a89a9f2a28a848f23da5a7e338b91c5b0fadada8590/policyengine_core-3.49.4-py3-none-any.whl", hash = "sha256:ca97f3b896b1620317ad7592dbfbf7658728fb70791d8b31f011f00863ef13d3", size = 449968, upload-time = "2026-12-13T05:44:45.399Z" },
 ]
 
 [[package]]
@@ -3017,10 +3017,10 @@ dependencies = [
     { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
     { name = "pandas", version = "3.0.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "policyengine-us", version = "1.783.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
-    { name = "policyengine-us", version = "1.825.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "policyengine-us", version = "1.779.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
+    { name = "policyengine-us", version = "2.224.21", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pyyaml", marker = "python_full_version >= '3.10'" },
-    { name = "spm-calculator", marker = "python_full_version == '3.10.*'" },
+    { name = "spm-calculator", version = "0.3.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
     { name = "tqdm", marker = "python_full_version >= '3.10'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/6e/4b/4e4240b7277e69fd37e7add78423c49d0f1232c87eb07e50e15c64c8ca9b/policyengine_taxsim-2.32.1.tar.gz", hash = "sha256:276222c8a628fcadc3cd9b0c993ae9b70d548c34ecf431e6f1b0f6c52ee0728d", size = 13406470, upload-time = "2026-09-27T10:47:04.707Z" }
@@ -3030,7 +3030,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-us"
-version = "1.783.0"
+version = "1.779.3"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version == '3.10.*'",
@@ -3039,18 +3039,18 @@ dependencies = [
     { name = "microdf-python", marker = "python_full_version == '3.10.*'" },
     { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
     { name = "policyengine-core", version = "3.31.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
-    { name = "spm-calculator", marker = "python_full_version == '3.10.*'" },
+    { name = "spm-calculator", version = "0.3.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
     { name = "tables", version = "3.10.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
     { name = "tqdm", marker = "python_full_version == '3.10.*'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0d/33/c68649bf77d882f3342947e7b929f5adc4323cb8e5c6bd9849fc5d080956/policyengine_us-1.783.0.tar.gz", hash = "sha256:88de56ecb5afb231ea1bff7f14074b6bb92eb53c9b16cedc68b40b2296b8c87a", size = 11371782, upload-time = "2026-07-26T15:57:57.044Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8e/6c/5110fadcebfeb8dab3c37588ad14b97c1a6a77be21b5d3f0d31f0c64858e/policyengine_us-1.779.3.tar.gz", hash = "sha256:6ead1a9a48f8cdcc0a5af785423e667a76dee75056784ea82683cd112840c2d3", size = 11296936, upload-time = "2026-07-21T22:47:11.179Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3d/44/8c4375613660f2711c5529d85cd972ef4ac90b680b7adf832217fdb98ef4/policyengine_us-1.783.0-py3-none-any.whl", hash = "sha256:b2f364936e20e128120ba5b13f47842f0cedb9b0c87105b495a701b98222275a", size = 13663782, upload-time = "2026-07-26T15:57:54.58Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/cf/11a87da1523442184104d5bc56d9f6ef51d45b0e2297d707b63f2492253b/policyengine_us-1.779.3-py3-none-any.whl", hash = "sha256:96602a47df402946a197a147e086f4011d6b83b79c6df590501d4191eaa43983", size = 13482830, upload-time = "2026-07-21T22:47:07.023Z" },
 ]
 
 [[package]]
 name = "policyengine-us"
-version = "1.825.2"
+version = "2.224.21"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -3066,14 +3066,14 @@ resolution-markers = [
 dependencies = [
     { name = "microdf-python", marker = "python_full_version >= '3.11'" },
     { name = "pandas", version = "3.0.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "policyengine-core", version = "3.32.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "spm-calculator", marker = "python_full_version >= '3.11'" },
+    { name = "policyengine-core", version = "3.49.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "spm-calculator", version = "1.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "tables", version = "3.11.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "tqdm", marker = "python_full_version >= '3.11'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/25/e1/3fb0358b8989e66841d2632c89b44bd256f81cf72e32fe829cbf89c3c265/policyengine_us-1.825.2.tar.gz", hash = "sha256:27e6b75aa37566e8c995e8c179e062b69a17f5909f0e4d162955b206a3e199dd", size = 11859718, upload-time = "2026-09-11T19:45:49.16Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e7/c2/087a263e0ac31e9d74e75b4d8b38fcfce659968ec1b9f67678339b40cc0f/policyengine_us-2.224.21.tar.gz", hash = "sha256:0ae0f6629577dd818379efde524239c661857932ec43fa7f57770680ff52dc74", size = 23773151, upload-time = "2026-12-13T18:04:26.644Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/23/96/4082ac71284f0beb338217bb16967de762c04c9e7ae39763f790d1c5f502/policyengine_us-1.825.2-py3-none-any.whl", hash = "sha256:c0b2614fc0cefb457f2d3f991b7087f4dd0eb21bfe34e9bcf6ef494fbbfb5a53", size = 14789301, upload-time = "2026-09-11T19:45:46.252Z" },
+    { url = "https://files.pythonhosted.org/packages/43/d0/8881ad125d34db6118d54c9b6c319f60a94236445441b76841fc3c1d3288/policyengine_us-2.224.21-py3-none-any.whl", hash = "sha256:3b230b74683ed6195cc51ab89e5476fb957dc769187dc9088260de265bf292b9", size = 18778343, upload-time = "2026-12-13T18:04:22.81Z" },
 ]
 
 [[package]]
@@ -3497,20 +3497,49 @@ wheels = [
 name = "spm-calculator"
 version = "0.3.1"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version == '3.10.*'",
+]
 dependencies = [
-    { name = "census", marker = "python_full_version >= '3.10'" },
+    { name = "census", marker = "python_full_version == '3.10.*'" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "openpyxl", marker = "python_full_version >= '3.10'" },
+    { name = "openpyxl", marker = "python_full_version == '3.10.*'" },
     { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
-    { name = "pandas", version = "3.0.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "requests", marker = "python_full_version >= '3.10'" },
-    { name = "us", marker = "python_full_version >= '3.10'" },
+    { name = "requests", marker = "python_full_version == '3.10.*'" },
+    { name = "us", marker = "python_full_version == '3.10.*'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/54/3b/b805c7e3e18c5b5c00f61b60112f9690d084c910e2481bc020f35390d8fd/spm_calculator-0.3.1.tar.gz", hash = "sha256:41f2f4d00d8c03422a7d57b800052e7760b88e463a5884802f83ed58d35c18c1", size = 75945, upload-time = "2026-04-17T19:52:39.707Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8e/1b/29f705f8a96fc7f55f2c07dfcddbbae78efdc6f174d25d4a0560fc3f5cf9/spm_calculator-0.3.1-py3-none-any.whl", hash = "sha256:52c57ecc5a240ec941b0f2b0d93bc4fa437ef6250e233baed8e11916fa9c1150", size = 57826, upload-time = "2026-04-17T19:52:38.444Z" },
+]
+
+[[package]]
+name = "spm-calculator"
+version = "1.1.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.14' and sys_platform == 'win32'",
+    "python_full_version >= '3.14' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'win32'",
+    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.11.*' and sys_platform == 'win32'",
+    "python_full_version == '3.11.*' and sys_platform == 'emscripten'",
+    "python_full_version == '3.11.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+]
+dependencies = [
+    { name = "census", marker = "python_full_version >= '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "openpyxl", marker = "python_full_version >= '3.11'" },
+    { name = "pandas", version = "3.0.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "requests", marker = "python_full_version >= '3.11'" },
+    { name = "us", marker = "python_full_version >= '3.11'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/33/84/19057fa04e6c8cce85494458b2164d473ce82cbf54608a3b2951af2c36b1/spm_calculator-1.1.0.tar.gz", hash = "sha256:1be418c6a1baaba86f63c3287b38efecf7f94af563b864a73934ecbf60a01f38", size = 9625137, upload-time = "2026-11-02T18:48:45.002Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/35/91/12a744eb7f3445db8899dc187bbd193c884f9fe4c373851c0ddb24cc0f5e/spm_calculator-1.1.0-py3-none-any.whl", hash = "sha256:c528ec0f06eeb1188b7d6cf456ff3a9b73a0fd8856b3938358251cc5f9be83e8", size = 9881340, upload-time = "2026-11-02T18:48:42.665Z" },
 ]
 
 [[package]]
@@ -3659,7 +3688,7 @@ wheels = [
 
 [[package]]
 name = "taxsim-py"
-version = "0.4.1"
+version = "0.5.0"
 source = { editable = "." }
 dependencies = [
     { name = "polars", version = "1.36.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },

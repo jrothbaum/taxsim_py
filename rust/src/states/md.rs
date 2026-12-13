@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{federal_exemption_count, law_year_is_exact, pre1987_gross_itemized};
@@ -296,7 +298,7 @@ fn tiered_replace(income: f64, tiers: &[Tier]) -> Option<f64> {
     out
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &MdParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &MdParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -436,10 +438,11 @@ pub fn tax(i: &Inp, f: &Fed, p: &MdParams) -> f64 {
     let taxinc = (md_agi - deduc - exemp).max(0.0);
 
     // ---- tax ----
-    let mut statax = match &p.schedule {
-        Schedule::One(b) => b.tax(taxinc),
-        Schedule::Groups { single_or_separate: s, joint_or_hoh: j } => if single_or_separate { s.tax(taxinc) } else { j.tax(taxinc) },
+    let table = match &p.schedule {
+        Schedule::One(b) => b,
+        Schedule::Groups { single_or_separate: s, joint_or_hoh: j } => if single_or_separate { s } else { j },
     };
+    let mut statax = table.tax(taxinc);
     if let Some((threshold, rate)) = p.surtax {
         if md_agi > threshold {
             statax += rate * (i.stcg + i.ltcg).max(0.0);
@@ -527,18 +530,32 @@ pub fn tax(i: &Inp, f: &Fed, p: &MdParams) -> f64 {
     md_statax -= refcr;
 
     // 2019+ refundable portion of the Child/Dependent Care Credit.
+    let mut chref = 0.0;
     if y >= 2019 {
-        let chref = if f.agi <= fagim { (chcr - taxbc).max(0.0) } else { 0.0 };
+        chref = if f.agi <= fagim { (chcr - taxbc).max(0.0) } else { 0.0 };
         md_statax -= chref;
     }
+    let mut ctc = 0.0;
     if let Some(c) = &p.ctc {
-        let mut ctc = if f.agi <= c.agi_cap { c.amount * i.dep6 } else { 0.0 };
+        ctc = if f.agi <= c.agi_cap { c.amount * i.dep6 } else { 0.0 };
         if let Some((threshold, increment, rate)) = c.phaseout {
             let steps = ((f.agi - threshold).max(0.0) / increment).ceil();
             ctc = (c.amount * i.dep6 - rate * steps).max(0.0);
         }
         md_statax -= ctc;
     }
-    let _ = senior;
+    Detail {
+        agi: md_agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        child_care_credit: chcr,
+        eic: earncr + refcr,
+        credits: earncr + ptcr + refcr + chcr + chref + ctc + senior,
+        rate: table.rate(taxinc),
+        ..Default::default()
+    }
+    .record(t);
     md_statax
 }

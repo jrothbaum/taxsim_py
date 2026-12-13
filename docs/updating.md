@@ -313,13 +313,20 @@ a label is shown under its own name.
    ```
 
 6. **Name it as an output.** Choose one level:
-   - *Detail output* (`idtl=2`), the usual choice: add a line to `federal_detail`
-     in `engine/detail.py`, and the name to `FEDERAL_DETAIL_NAME_TO_TAXSIM` with
-     TAXSIM's column if it has one, or the same name if not:
+   - *Detail output* (`idtl=2`), the usual choice: add a `DetailLine` to
+     `FEDERAL_DETAIL` in `engine/detail.py` with the public name, TAXSIM's column
+     (or a label of this package's own where TAXSIM has none) and the working
+     column it reports:
 
      ```python
-     col("cares").alias("federal_recovery_rebate_credit"),   # in federal_detail
-     "federal_recovery_rebate_credit": "v45",                # in FEDERAL_DETAIL_NAME_TO_TAXSIM
+     DetailLine("federal_recovery_rebate_credit", "v45", "cares"),
+     ```
+
+     For the compiled calculator, add the working column to `FEDERAL_FIELDS` in
+     `rust/src/trace.rs` with the `Fed` field that holds it:
+
+     ```rust
+     ("cares", |f| f.cares),
      ```
 
    - *Default output in every year*: add the name and its label to `OUTPUT_LABELS`
@@ -357,10 +364,19 @@ a label is shown under its own name.
 - **A figure every state can report** goes through the state worksheet:
   1. add a keyword to `_DETAIL_NAMES` in `engine/state.py`
      (`"renter_credit": "state_renter_credit"`);
-  2. add the public name to `STATE_DETAIL_SOURCES` and `STATE_DETAIL_NAME_TO_TAXSIM`
-     in `engine/detail.py` (map it to itself where TAXSIM has no column);
+  2. add a `DetailLine` to `STATE_DETAIL` in `engine/detail.py`
+     (`DetailLine("state_renter_credit", "state_renter_credit", "state_renter_credit")`,
+     with TAXSIM's column as the second name where it has one);
   3. pass the keyword to `with_state_detail` in each state where it applies.
-     States that do not pass it report 0.
+     States that do not pass it report 0;
+  4. for the compiled calculator, add the field to `states::Detail` in
+     `rust/src/states/mod.rs`, record it under the same column name in
+     `Detail::record`, and set it in the same states.
+
+  A working value that must keep the amount it had at one step, such as a credit
+  limited to the tax at that point, goes into a column of its own before the tax
+  changes: an expression that reads the tax column is evaluated again when the
+  worksheet is written.
 
   Then document it in [Outputs](outputs.md) under `idtl=2` and test it as for a
   federal variable.
@@ -583,7 +599,8 @@ def compute_il_tax(df, year, behavior=TAXSIM_BEHAVIOR):
 ```
 
 `with_state_detail` sets the worksheet outputs (`idtl=2`); keywords it is not
-given report 0. Name working columns with the state prefix (`il_`) so they do not
+given report 0. The compiled state ends the same way, filling a `Detail` and
+recording it into the trace it is passed (`Detail { agi, ..Default::default() }.record(t)`). Name working columns with the state prefix (`il_`) so they do not
 collide with federal ones.
 
 **12. Projected years.** Past the last coded year, `resolve_state_year` returns

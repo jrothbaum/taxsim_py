@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{dividend_adjustment, law_year_is_exact, pre1987_gross_itemized};
@@ -238,7 +240,7 @@ impl VaParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &VaParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &VaParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -365,6 +367,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &VaParams) -> f64 {
 
     // ---- tax ----
     let mut statax = p.table.tax(taxinc);
+    let mut rate = p.table.rate(taxinc);
+    let mut credits = 0.0;
+    let mut earncr = 0.0;
     if y <= 1999 {
         // Joint returns: the lesser of joint tax and combined separate taxes.
         let agiw = 0.5 * (agi - i.pwages - i.swages) + i.swages;
@@ -375,6 +380,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &VaParams) -> f64 {
         let separate = p.table.tax(taxyh.max(0.0)) + p.table.tax(taxyw);
         if is_joint && agi > 0.0 {
             statax = statax.min(separate);
+            // The separate lookups leave the rate at the wife's share.
+            rate = p.table.rate(taxyw);
         }
     }
 
@@ -416,24 +423,26 @@ pub fn tax(i: &Inp, f: &Fed, p: &VaParams) -> f64 {
         let adjusted = is_joint && taxinc > s.min_taxable;
         if adjusted {
             statax = (statax - twocrd).max(0.0);
+            rate = p.table.rate(taxy24.max(taxy25));
+            credits = twocrd;
         }
 
         // ---- credit for low-income individuals ----
         let people = depx + txp;
         let limit = s.limit + (people - 1.0) * s.limit_per_person;
         let mut crlow = if agi <= limit { s.credit_per_person * people } else { 0.0 };
-        if let Some(rate) = s.eitc_rate {
-            let earncr = rate * f.eitc;
-            crlow = earncr.max(crlow);
+        if let Some(eitc_rate) = s.eitc_rate {
+            earncr = if elder > 0.0 { 0.0 } else { eitc_rate * f.eitc };
+            crlow = (eitc_rate * f.eitc).max(crlow);
         }
         // Not with the age deduction.
         if elder > 0.0 {
             crlow = 0.0;
         }
         crlow = statax.min(crlow);
-        if let Some(rate) = s.eitc_refundable_rate {
+        if let Some(refundable_rate) = s.eitc_refundable_rate {
             // Electing the refundable credit gives up the nonrefundable one.
-            let refundable_claim = rate * f.eitc;
+            let refundable_claim = refundable_rate * f.eitc;
             let elect = refundable_claim > crlow && elder <= 0.0;
             refundable_extra = if elect { refundable_claim } else { 0.0 };
             if elect {
@@ -441,9 +450,11 @@ pub fn tax(i: &Inp, f: &Fed, p: &VaParams) -> f64 {
             }
         }
         statax -= crlow;
+        credits += crlow;
         if let Some((joint_amount, other_amount)) = s.rebate {
             let rebate = statax.max(0.0).min(if is_joint { joint_amount } else { other_amount });
             statax -= rebate;
+            credits += rebate;
         }
     }
 
@@ -457,10 +468,28 @@ pub fn tax(i: &Inp, f: &Fed, p: &VaParams) -> f64 {
             }
         }
         statax = (statax - ocred).max(0.0);
+        credits += ocred;
     }
 
     statax = if must_file { statax.max(0.0) } else { 0.0 };
     statax -= refundable_extra;
-    let _ = detail_agi;
+    credits += refundable_extra;
+    // Returns below the filing minimum end before the worksheet.
+    if must_file {
+        Detail {
+            agi,
+            exemptions: exemp,
+            standard_deduction: stded,
+            itemized_deductions: xitded,
+            taxable_income: taxinc,
+            eic: earncr,
+            credits,
+            rate,
+            ..Detail::default()
+        }
+        .record(t);
+    } else {
+        Detail { agi: detail_agi, ..Detail::default() }.record(t);
+    }
     statax * 1.0
 }

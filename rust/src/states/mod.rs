@@ -9,6 +9,7 @@ use std::path::Path;
 use serde_yaml::Value;
 
 use crate::federal::{Fed, Inp};
+use crate::trace::Trace;
 use crate::params::Fs;
 use crate::params::{load, num};
 
@@ -168,55 +169,55 @@ impl StateCalc {
         }
     }
 
-    pub fn tax(&self, i: &Inp, f: &Fed) -> f64 {
+    pub fn tax(&self, i: &Inp, f: &Fed, t: &mut Trace) -> f64 {
         match self {
             Self::Zero => 0.0,
-            Self::Ak(p) => ak::tax(i, f, p),
-            Self::Al(p) => al::tax(i, f, p),
-            Self::Ar(p) => ar::tax(i, f, p),
-            Self::Az(p) => az::tax(i, f, p),
-            Self::Ca(p) => ca::tax(i, f, p),
-            Self::Co(p) => co::tax(i, f, p),
-            Self::Ct(p) => ct::tax(i, f, p),
-            Self::Dc(p) => dc::tax(i, f, p),
-            Self::De(p) => de::tax(i, f, p),
-            Self::Ga(p) => ga::tax(i, f, p),
-            Self::Hi(p) => hi::tax(i, f, p),
-            Self::Ia(p) => ia::tax(i, f, p),
-            Self::Id(p) => id::tax(i, f, p),
-            Self::Il(p) => il::tax(i, f, p),
-            Self::In(p) => in_::tax(i, f, p),
-            Self::Ks(p) => ks::tax(i, f, p),
-            Self::Ky(p) => ky::tax(i, f, p),
-            Self::La(p) => la::tax(i, f, p),
-            Self::Nc(p) => nc::tax(i, f, p),
-            Self::Nd(p) => nd::tax(i, f, p),
-            Self::Ne(p) => ne::tax(i, f, p),
-            Self::Nj(p) => nj::tax(i, f, p),
-            Self::Nm(p) => nm::tax(i, f, p),
-            Self::Ok(p) => ok::tax(i, f, p),
-            Self::Nh(p) => nh::tax(i, p),
-            Self::Or(p) => or_::tax(i, f, p),
-            Self::Pa(p) => pa::tax(i, f, p),
-            Self::Ma(p) => ma::tax(i, f, p),
-            Self::Md(p) => md::tax(i, f, p),
-            Self::Me(p) => me::tax(i, f, p),
-            Self::Mi(p) => mi::tax(i, f, p),
-            Self::Mn(p) => mn::tax(i, f, p),
-            Self::Mo(p) => mo::tax(i, f, p),
-            Self::Ms(p) => ms::tax(i, f, p),
-            Self::Mt(p) => mt::tax(i, f, p),
-            Self::Ny(p) => ny::tax(i, f, p),
-            Self::Oh(p) => oh::tax(i, f, p),
-            Self::Ri(p) => ri::tax(i, f, p),
-            Self::Sc(p) => sc::tax(i, f, p),
-            Self::Ut(p) => ut::tax(i, f, p),
-            Self::Va(p) => va::tax(i, f, p),
-            Self::Vt(p) => vt::tax(i, f, p),
-            Self::Tn(p) => tn::tax(i, p),
-            Self::Wa(p) => wa::tax(i, f, p),
-            Self::Wi(p) => wi::tax(i, f, p),
-            Self::Wv(p) => wv::tax(i, f, p),
+            Self::Ak(p) => ak::tax(i, f, p, t),
+            Self::Al(p) => al::tax(i, f, p, t),
+            Self::Ar(p) => ar::tax(i, f, p, t),
+            Self::Az(p) => az::tax(i, f, p, t),
+            Self::Ca(p) => ca::tax(i, f, p, t),
+            Self::Co(p) => co::tax(i, f, p, t),
+            Self::Ct(p) => ct::tax(i, f, p, t),
+            Self::Dc(p) => dc::tax(i, f, p, t),
+            Self::De(p) => de::tax(i, f, p, t),
+            Self::Ga(p) => ga::tax(i, f, p, t),
+            Self::Hi(p) => hi::tax(i, f, p, t),
+            Self::Ia(p) => ia::tax(i, f, p, t),
+            Self::Id(p) => id::tax(i, f, p, t),
+            Self::Il(p) => il::tax(i, f, p, t),
+            Self::In(p) => in_::tax(i, f, p, t),
+            Self::Ks(p) => ks::tax(i, f, p, t),
+            Self::Ky(p) => ky::tax(i, f, p, t),
+            Self::La(p) => la::tax(i, f, p, t),
+            Self::Nc(p) => nc::tax(i, f, p, t),
+            Self::Nd(p) => nd::tax(i, f, p, t),
+            Self::Ne(p) => ne::tax(i, f, p, t),
+            Self::Nj(p) => nj::tax(i, f, p, t),
+            Self::Nm(p) => nm::tax(i, f, p, t),
+            Self::Ok(p) => ok::tax(i, f, p, t),
+            Self::Nh(p) => nh::tax(i, p, t),
+            Self::Or(p) => or_::tax(i, f, p, t),
+            Self::Pa(p) => pa::tax(i, f, p, t),
+            Self::Ma(p) => ma::tax(i, f, p, t),
+            Self::Md(p) => md::tax(i, f, p, t),
+            Self::Me(p) => me::tax(i, f, p, t),
+            Self::Mi(p) => mi::tax(i, f, p, t),
+            Self::Mn(p) => mn::tax(i, f, p, t),
+            Self::Mo(p) => mo::tax(i, f, p, t),
+            Self::Ms(p) => ms::tax(i, f, p, t),
+            Self::Mt(p) => mt::tax(i, f, p, t),
+            Self::Ny(p) => ny::tax(i, f, p, t),
+            Self::Oh(p) => oh::tax(i, f, p, t),
+            Self::Ri(p) => ri::tax(i, f, p, t),
+            Self::Sc(p) => sc::tax(i, f, p, t),
+            Self::Ut(p) => ut::tax(i, f, p, t),
+            Self::Va(p) => va::tax(i, f, p, t),
+            Self::Vt(p) => vt::tax(i, f, p, t),
+            Self::Tn(p) => tn::tax(i, p, t),
+            Self::Wa(p) => wa::tax(i, f, p, t),
+            Self::Wi(p) => wi::tax(i, f, p, t),
+            Self::Wv(p) => wv::tax(i, f, p, t),
         }
     }
 }
@@ -236,6 +237,40 @@ pub fn law_year_is_exact(root: &Path, state_doc: &Value, year: i64) -> Result<()
         return Err(format!("the state law is extrapolated past {through}; not supported by the compiled calculator"));
     }
     Ok(())
+}
+
+/// A state's detailed outputs (TAXSIM's `/calc/` block, `idtl=2`), as the
+/// Python calculators set them with `engine.state.with_state_detail`: each the
+/// final value the TAXSIM routine leaves in that variable, in the law year's
+/// dollars; `rate` is the bracket rate as a fraction. Outputs not given are 0.
+#[derive(Default, Clone, Copy)]
+pub struct Detail {
+    pub agi: f64,
+    pub exemptions: f64,
+    pub standard_deduction: f64,
+    pub itemized_deductions: f64,
+    pub taxable_income: f64,
+    pub property_credit: f64,
+    pub child_care_credit: f64,
+    pub eic: f64,
+    pub credits: f64,
+    pub rate: f64,
+}
+
+impl Detail {
+    /// Record the outputs under the Python engine's column names.
+    pub fn record(&self, t: &mut Trace) {
+        t.set("state_adjusted_gross_income", self.agi);
+        t.set("state_exemptions", self.exemptions);
+        t.set("state_standard_deduction", self.standard_deduction);
+        t.set("state_itemized_deductions", self.itemized_deductions);
+        t.set("state_taxable_income", self.taxable_income);
+        t.set("state_property_credit", self.property_credit);
+        t.set("state_child_and_dependent_care_credit", self.child_care_credit);
+        t.set("state_earned_income_tax_credit", self.eic);
+        t.set("state_total_credits", self.credits);
+        t.set("state_marginal_rate", self.rate);
+    }
 }
 
 /// TAXSIM's fixed adjustment added to the dividend input.

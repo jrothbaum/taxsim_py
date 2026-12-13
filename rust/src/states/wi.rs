@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, status_direct, Fs, YearParams};
 use crate::states::{
@@ -390,7 +392,7 @@ fn low_income(rows: &[Vec<f64>], agi: f64, depx: f64, depadd: f64) -> f64 {
     row[1 + k] + (depx - (width as f64 - 1.0)).max(0.0) * depadd
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &WiParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &WiParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -547,6 +549,20 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams) -> f64 {
     taxinc = (taxinc - exemp).max(0.0);
 
     // ---- tax ----
+    let rate = match &p.schedule {
+        // Joint returns: the spouses' shares leave the rate at the higher earner's share.
+        Schedule::Early(table) if is_joint => table.rate((i.pwages.max(i.swages) + (taxinc - i.pwages - i.swages) / 2.0).max(0.0)),
+        Schedule::Early(table) => table.rate(taxinc),
+        Schedule::Late { single, joint, separate } => {
+            if single_like {
+                single.rate(taxinc)
+            } else if is_joint {
+                joint.rate(taxinc)
+            } else {
+                separate.rate(taxinc)
+            }
+        }
+    };
     let mut statax = match &p.schedule {
         Schedule::Early(table) => {
             // Joint returns: the lesser of income splitting and the spouses' shares.
@@ -735,5 +751,18 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams) -> f64 {
             }
         }
     }
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        property_credit: pcred,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits: credit + twocrd + pcred,
+        rate,
+    }
+    .record(t);
     statax
 }

@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, status_direct, Fs, YearParams, STATUS_KEYS};
 use crate::states::{dividend_adjustment, household_income, law_year_is_exact, Interp};
@@ -353,7 +355,7 @@ impl CaParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &CaParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &CaParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_hoh = fs == Fs::Hoh;
@@ -429,6 +431,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CaParams) -> f64 {
     let stat_single = p.table_single.tax(taxinc / ajnt) * ajnt;
     let stat_hoh = p.table_hoh.tax(taxinc);
     let mut statax = if is_hoh { stat_hoh } else { stat_single };
+    let rate = if is_hoh { p.table_hoh.rate(taxinc) } else { p.table_single.rate(taxinc / ajnt) };
     let regtax = statax;
 
     // ---- exemption credits ----
@@ -649,5 +652,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &CaParams) -> f64 {
             young_credit = if gate { young } else { 0.0 };
         }
     }
+    Detail {
+        agi: ca_agi,
+        standard_deduction: ca_stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits: noncr + rcred + chcr + earncr + young_credit,
+        rate,
+        ..Default::default()
+    }
+    .record(t);
     statax - earncr - young_credit
 }

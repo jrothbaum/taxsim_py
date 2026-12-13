@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{dividend_adjustment, household_income, law_year_is_exact, unemployment_total};
@@ -176,7 +178,7 @@ impl IdParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &IdParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &IdParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let sep = i.sepret();
@@ -257,7 +259,6 @@ pub fn tax(i: &Inp, f: &Fed, p: &IdParams) -> f64 {
         s
     };
     let xitded_detail = xitded;
-    let _ = xitded_detail;
     if y == 1999 && !f.forced_itemize {
         xitded = 0.0;
     }
@@ -336,5 +337,16 @@ pub fn tax(i: &Inp, f: &Fed, p: &IdParams) -> f64 {
             statax += b.amount;
         }
     }
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded_detail,
+        taxable_income: taxinc,
+        credits: ctcred + grcred,
+        rate: p.table.rate(tinc / p.inflation),
+        ..Default::default()
+    }
+    .record(t);
     statax * 1.0
 }

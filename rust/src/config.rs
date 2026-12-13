@@ -16,4 +16,8 @@ pub struct Config {
     pub marginal: Option<i64>,
     /// ...or the name of an input column holding each row's code (0 for none).
     pub marginal_column: Option<String>,
+    /// Outputs to add by name: federal results (`trace::FEDERAL_FIELDS`) or
+    /// values a calculation records (`trace::Trace`); 0 where nothing records one.
+    #[serde(default)]
+    pub outputs: Vec<String>,
 }

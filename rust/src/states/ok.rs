@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{read_eitc, EitcRow, Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{
@@ -175,6 +177,10 @@ fn by_table(t: &Tables, income: f64, single_like: bool) -> f64 {
     if single_like { t.single.tax(income) } else { t.married.tax(income) }
 }
 
+fn rate_by_table(t: &Tables, income: f64, single_like: bool) -> f64 {
+    if single_like { t.single.rate(income) } else { t.married.rate(income) }
+}
+
 /// The federal EITC under another law year (the credit is decoupled from federal law).
 fn law_eitc(i: &Inp, f: &Fed, l: &LawEitc) -> f64 {
     let fs = i.fs();
@@ -211,7 +217,7 @@ fn law_eitc(i: &Inp, f: &Fed, l: &LawEitc) -> f64 {
     (credit - (disqy - l.dylim).max(0.0)).max(0.0)
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &OkParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &OkParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -281,6 +287,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OkParams) -> f64 {
 
     let mut perc2 = 1.0;
     let mut statax;
+    let (detail_xitded, detail_taxinc, rate);
     if y <= 2005 {
         // ---- federal tax deducted ----
         let fedtax = match &p.federal_tax_cap {
@@ -294,25 +301,32 @@ pub fn tax(i: &Inp, f: &Fed, p: &OkParams) -> f64 {
         let taxya = (agi - (deduc + exemp)).max(0.0);
         perc2 = if fed_agi > 0.0 { (agi / fed_agi).max(0.0).min(1.0) } else { 1.0 };
         let taxyb = (taxya - perc2 * fedtax).max(0.0);
-        statax = match &p.federal_tables {
+        detail_xitded = xitded_federal;
+        (statax, detail_taxinc, rate) = match &p.federal_tables {
             None => {
-                if is_joint {
-                    p.tables.married.tax(taxyb)
+                let (tax, r) = if is_joint {
+                    (p.tables.married.tax(taxyb), p.tables.married.rate(taxyb))
                 } else if is_hoh {
-                    p.tables.hoh.as_ref().map_or(0.0, |h| h.tax(taxyb))
+                    p.tables.hoh.as_ref().map_or((0.0, 0.0), |h| (h.tax(taxyb), h.rate(taxyb)))
                 } else {
-                    p.tables.single.tax(taxyb)
-                }
+                    (p.tables.single.tax(taxyb), p.tables.single.rate(taxyb))
+                };
+                (tax, taxyb, r)
             }
             Some(ft) => {
                 let stax1 = by_table(&p.tables, taxya, single_like);
                 let stax2 = by_table(ft, taxyb, single_like);
-                stax1.min(stax2)
+                if stax2 < stax1 {
+                    (stax2, taxyb, rate_by_table(ft, taxyb, single_like))
+                } else {
+                    (stax1, taxya, rate_by_table(&p.tables, taxya, single_like))
+                }
             }
         };
     } else {
         let mut xitded = f.itemized_deduction;
         let deduc;
+        let mut reported_xitded = xitded_federal;
         if y <= 2015 {
             deduc = stded.max(xitded_federal);
         } else {
@@ -332,9 +346,15 @@ pub fn tax(i: &Inp, f: &Fed, p: &OkParams) -> f64 {
                 xitded = if deducp - stt - charity > cap { cap + charity } else { deducp - stt };
             }
             deduc = if fed_itemizes && deducp > 0.0 { xitded } else { stded };
+            if fed_itemizes && deducp > 0.0 {
+                reported_xitded = xitded;
+            }
         }
         let taxinc = if fed_agi > 0.0 { (agi - deduc - exemp).max(0.0) } else { 0.0 };
         statax = by_table(&p.tables, taxinc, single_like);
+        detail_xitded = reported_xitded;
+        detail_taxinc = taxinc;
+        rate = rate_by_table(&p.tables, taxinc, single_like);
     }
 
     // ---- credits ----
@@ -388,5 +408,18 @@ pub fn tax(i: &Inp, f: &Fed, p: &OkParams) -> f64 {
     } else {
         (statax - chcr - earncr).max(0.0) - pcred - scred
     };
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: detail_xitded,
+        taxable_income: detail_taxinc,
+        property_credit: pcred,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits: chcr + pcred + scred + earncr,
+        rate,
+    }
+    .record(t);
     statax * 1.0
 }

@@ -89,9 +89,8 @@ class CompiledCalculatorTests(unittest.TestCase):
         frame = _frame(49, 2022, 50)
         with self.assertRaisesRegex(RuntimeError, "statutory mode only"):
             calculate_taxes(frame, engine="rust", calculation_mode="taxsim")
-        for options in ({"keep_intermediate": True}, {"idtl": 2}):
-            with self.assertRaisesRegex(RuntimeError, "detailed output"):
-                calculate_taxes(frame, engine="rust", **options)
+        with self.assertRaisesRegex(RuntimeError, "intermediate columns"):
+            calculate_taxes(frame, engine="rust", keep_intermediate=True)
         with self.assertRaisesRegex(RuntimeError, "no implementation"):
             calculate_taxes(frame.with_columns(year=pl.lit(1970)), engine="rust")
         with self.assertRaisesRegex(ValueError, "Unsupported marginal-rate code"):
@@ -153,6 +152,30 @@ class CompiledCalculatorTests(unittest.TestCase):
                 self.assertEqual(written.height, frame.height, name)
                 for column in ("fiitax", "siitax"):
                     self.assertTrue(((written.get_column(column) - expected.get_column(column)).abs() < 1e-6).all(), f"{name} {column}")
+
+    def test_detailed_output_works_lazily_and_by_taxsim_name(self):
+        frame = pl.concat(
+            [random_households(state, year, 200, seed=SEED).with_columns(year=pl.lit(year)) for state, year in [(5, 1985), (33, 1995), (24, 2022)]],
+            how="diagonal_relaxed",
+        ).with_row_index("taxsim_id", offset=1)
+        for taxsim_names in (False, True):
+            with self.subTest(taxsim_names=taxsim_names):
+                expected = calculate_taxes(frame, idtl=2, taxsim_names=taxsim_names, engine="python")
+                found = calculate_taxes(frame.lazy(), idtl=2, taxsim_names=taxsim_names, engine="rust").collect()
+                assert_engines_match(expected, found.select(expected.columns))
+
+    def test_any_recorded_value_can_be_requested_by_name(self):
+        """Federal fields and the values a state calculation records come back under the Python column names."""
+        columns = [*rust_backend._INPUTS, *rust_backend._OPTIONAL_INPUTS]
+        frame = random_households(36, 1995, 50, seed=SEED).with_columns(year=pl.lit(1995, dtype=pl.Int64))
+        frame = frame.with_columns([pl.lit(0.0).alias(c) for c in columns if c not in frame.columns])
+        frame = frame.with_columns([pl.col(c).cast(pl.Float64).fill_null(0.0) for c in columns if c != "state"])
+        names = ["agi", "federal_source_rate", "state_taxable_income", "state_marginal_rate", "not_recorded"]
+        found = frame.select(rust_backend.expression(1995, columns, outputs=names).alias("r")).unnest("r")
+        expected = calculate_taxes(frame, keep_intermediate=True, engine="python")
+        for name in names[:-1]:
+            self.assertTrue(((found.get_column(name) - expected.get_column(name)).abs() < 1e-6).all(), name)
+        self.assertTrue((found.get_column("not_recorded") == 0).all())
 
     def test_marginal_rates_work_lazily_and_per_row(self):
         frame = pl.concat(

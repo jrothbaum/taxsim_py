@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{pre1987, Fed, Inp, Pre87Params};
 use crate::params::{self, get, load, num, resolve_year, status_direct, Fs, YearParams};
 use crate::states::{
@@ -213,7 +215,7 @@ impl ScParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &ScParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &ScParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_single = fs == Fs::Single;
@@ -306,15 +308,28 @@ pub fn tax(i: &Inp, f: &Fed, p: &ScParams) -> f64 {
         let exemp = exemps * e.index * e.exemption_amount + if is_hoh { e.index * e.exemption_amount } else { 0.0 };
         let taxinc = (agi - deduc - exemp).max(0.0);
         let mut statax = e.table.tax(taxinc);
+        let mut detail = Detail {
+            agi,
+            exemptions: exemp,
+            standard_deduction: stded,
+            itemized_deductions: xitded + chcr,
+            taxable_income: taxinc,
+            child_care_credit: chcr,
+            rate: e.table.rate(taxinc),
+            ..Detail::default()
+        };
         if let Some(food) = e.food_credit {
             statax -= (depx + txp) * food;
+            detail.credits = (depx + txp) * food;
         } else if let Some((alone, with_dependents)) = e.aged_no_tax {
             let limit = if depx > 0.0 { with_dependents } else { alone };
             // TAXSIM returns before the worksheet for these returns.
             if aged > 0.0 && agi <= limit {
                 statax = 0.0;
+                detail = Detail { agi, ..Detail::default() };
             }
         }
+        detail.record(t);
         return statax * 1.0;
     }
 
@@ -383,13 +398,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &ScParams) -> f64 {
     };
 
     // ---- tax ----
-    let mut statax = match p.schedule.as_ref().expect("schedule from 1985") {
+    let (mut statax, detail_taxinc, rate) = match p.schedule.as_ref().expect("schedule from 1985") {
         Schedule::ByStatus { single, married, exemption_single, exemption_married } => {
             let single_income = (taxinc - exemption_single).max(0.0);
             let married_income = (taxinc - exemption_married / sep).max(0.0);
-            if is_single { single.tax(single_income) } else { married.tax(married_income) }
+            if is_single {
+                (single.tax(single_income), single_income, single.rate(single_income))
+            } else {
+                (married.tax(married_income), married_income, married.rate(married_income))
+            }
         }
-        Schedule::Scaled(table) => table.tax(taxinc),
+        Schedule::Scaled(table) => (table.tax(taxinc), taxinc, table.rate(taxinc)),
     };
 
     // ---- credits (nonrefundable) ----
@@ -420,5 +439,16 @@ pub fn tax(i: &Inp, f: &Fed, p: &ScParams) -> f64 {
         earncr = earncr.min(maximum);
     }
     statax = (statax - chcr - twocrd - earncr).max(0.0);
+    Detail {
+        agi,
+        exemptions: exemp,
+        taxable_income: detail_taxinc,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits: chcr + twocrd + earncr,
+        rate,
+        ..Detail::default()
+    }
+    .record(t);
     statax * 1.0
 }

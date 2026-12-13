@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_at, status_direct, Fs, YearParams};
 use crate::states::{dividend_adjustment, federal_exemption_count, household_income, law_year_is_exact, unemployment_total, Interp};
@@ -197,7 +199,7 @@ impl NmParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &NmParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &NmParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_single = fs == Fs::Single;
@@ -306,6 +308,30 @@ pub fn tax(i: &Inp, f: &Fed, p: &NmParams) -> f64 {
     let taxinc = (agi - elded - deduc - exemp - cerdep).max(0.0);
 
     // ---- tax ----
+    let rate = match &p.schedule {
+        Schedule::Percent(tb) => {
+            if is_single {
+                tb.single.rate(taxinc)
+            } else if is_sep {
+                tb.separate.rate(taxinc)
+            } else {
+                tb.married.rate(taxinc)
+            }
+        }
+        Schedule::Tables { single, married, married_separate, hoh } => {
+            let mut married_rate = married.rate(taxinc * sep);
+            if let Some(ms) = married_separate {
+                married_rate = if is_sep { ms.rate(taxinc) } else { married.rate(taxinc) };
+            }
+            if is_single {
+                single.rate(taxinc)
+            } else if let (Some(h), true) = (hoh, is_hoh) {
+                h.rate(taxinc)
+            } else {
+                married_rate
+            }
+        }
+    };
     let mut statax = match &p.schedule {
         Schedule::Percent(t) => {
             if is_single {
@@ -380,6 +406,20 @@ pub fn tax(i: &Inp, f: &Fed, p: &NmParams) -> f64 {
         Some(rows) => rows.rate(fed_agi - 0.005) * i.dep18 / sep,
         None => 0.0,
     };
-    statax -= ycred + xtra + chcr + pcred + earncr + ctc;
+    let credit = ycred + xtra + chcr + pcred + earncr + ctc;
+    statax -= credit;
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        property_credit: pcred,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits: credit,
+        rate,
+    }
+    .record(t);
     statax * 1.0
 }

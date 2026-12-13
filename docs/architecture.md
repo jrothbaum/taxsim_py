@@ -68,13 +68,30 @@ compiled model for replication and oracle testing.
 
 ## Detailed output
 
-`idtl=2` adds meaningfully named federal outputs (`engine.detail`) and a state
-worksheet. Each state calculator ends with `engine.state.with_state_detail(df,
-agi=..., rate=..., ...)`, which stores the values under `state_*` names; values a
-state never sets report 0, as in TAXSIM. `taxsim_names=True` renames these columns
-to TAXSIM's `credits`, `v10`-`v45` and `staxbc` as a final step; nothing internal
-uses those labels. With a marginal-rate request the state worksheet comes from the
-perturbed row, as in TAXSIM, and the federal detail from the base run.
+`idtl=2` adds meaningfully named federal outputs and a state worksheet. Each line
+is a `DetailLine` row in the `FEDERAL_DETAIL` or `STATE_DETAIL` table of
+`engine/detail.py`: its public name, its TAXSIM label, and its source, either a
+working column or a formula over working columns that lists the columns it reads.
+`detail_sources()` gives every working column the tables read. Each state
+calculator ends with `engine.state.with_state_detail(df, agi=..., rate=..., ...)`,
+which stores the values under `state_*` names; values a state never sets report 0,
+as in TAXSIM. `taxsim_names=True` renames the detail columns to TAXSIM's `credits`,
+`v10`-`v45` and `staxbc` (and this package's `qbid`) as a final step; nothing
+internal uses those labels. In taxsim mode a marginal-rate request takes the state
+worksheet from the perturbed row, as TAXSIM does; statutory mode reports the base
+calculation, and the federal detail always comes from the base run.
+
+The compiled calculator produces the same lines from the same tables. Its
+expression takes a list of value names (`outputs` in `engine.rust_backend.expression`)
+and adds one struct field per name, under the Python column name. A name is either
+a federal result, listed with its accessor in `FEDERAL_FIELDS` (`rust/src/trace.rs`),
+or a value a state calculation records: each state ends by filling a
+`states::Detail` and recording it into a `trace::Trace`, which keeps only the
+names requested. A name nothing sets comes back as 0. Only the last pass of the
+chosen itemizing variant is recorded, and the marginal-rate runs record nothing.
+`rust_backend.lazy_taxes` requests `detail_sources()` and applies the Python detail
+formulas to the result, so the two engines share one definition of every line. The
+same list can request any recorded value for checking a calculation.
 
 Some states (Nebraska, North Dakota's short form, Rhode Island and Vermont
 through 2000) use TAXSIM's analytic federal marginal rate, exported as

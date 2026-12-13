@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, status_direct, Fs, YearParams, STATUS_KEYS};
 use crate::states::{dividend_adjustment, higher_earner_share, law_year_is_exact};
@@ -346,7 +348,7 @@ fn override_of(c: &Schedule, step: f64, agi: f64) -> Option<f64> {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &ArParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &ArParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -447,7 +449,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &ArParams) -> f64 {
     let joint_split = is_joint && agi > 0.0;
 
     // ---- tax ----
-    let mut statax = match &p.table {
+    // The rate is the last bracket lookup TAXSIM makes.
+    let (mut statax, rate) = match &p.table {
         Table::Standard { other, separate, itemized } => {
             let prefers_itemized = f.forced_itemize || stded < xitded;
             let mut stat_std = if fs == Fs::Separate { separate.tax(agi) } else { other.tax(agi) };
@@ -460,20 +463,32 @@ pub fn tax(i: &Inp, f: &Fed, p: &ArParams) -> f64 {
             if joint_split {
                 stat_item = stat_item.min(itemized.tax(taxinh) + itemized.tax(taxinw));
             }
-            if prefers_itemized { stat_item } else { stat_std }
+            // The husband's share of the standard table on joint returns (the full table halves
+            // income), else the wife's share on itemized joint returns.
+            let rate_std = if is_joint {
+                other.rate(agi_h)
+            } else if fs == Fs::Separate {
+                separate.rate(agi)
+            } else {
+                other.rate(agi)
+            };
+            let rate_item = if joint_split { itemized.rate(taxinw) } else { itemized.rate(taxinc) };
+            if prefers_itemized { (stat_item, rate_item) } else { (stat_std, rate_std) }
         }
         Table::Brackets(b) => {
             let stat = b.tax(taxinc);
-            if joint_split { stat.min(b.tax(taxinh) + b.tax(taxinw)) } else { stat }
+            let rate = if joint_split { b.rate(taxinw) } else { b.rate(taxinc) };
+            (if joint_split { stat.min(b.tax(taxinh) + b.tax(taxinw)) } else { stat }, rate)
         }
         Table::Rates(rows) => {
             let stat = rate_lookup(rows, taxinc);
-            if joint_split { stat.min(rate_lookup(rows, taxinh) + rate_lookup(rows, taxinw)) } else { stat }
+            (if joint_split { stat.min(rate_lookup(rows, taxinh) + rate_lookup(rows, taxinw)) } else { stat }, 0.0)
         }
     };
     if let Some(s) = p.surcharge {
         statax *= 1.0 + s;
     }
+    let mut work = 0.0;
     if let Some(w) = &p.working {
         // All self-employment income goes to the higher-wage spouse.
         let self_employment = i.psemp + i.ssemp;
@@ -483,7 +498,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &ArParams) -> f64 {
         let work86 = if winc86 > w.floor && i.pwages > 0.0 && i.swages > 0.0 { w.cap.min(w.rate * winc86) } else { 0.0 };
         let winc_single = wages + self_employment;
         let work_single = if winc_single > w.floor { w.cap.min(w.rate * winc_single) } else { 0.0 };
-        let work = if i.pwages > 0.0 && i.swages > 0.0 { work85 + work86 } else { work_single };
+        work = if i.pwages > 0.0 && i.swages > 0.0 { work85 + work86 } else { work_single };
         statax = (statax - work).max(0.0);
     }
 
@@ -576,5 +591,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &ArParams) -> f64 {
     if let Some(cap) = p.child_cap {
         chcr = chcr.min(cap * depx.clamp(0.0, 2.0));
     }
-    (statax - (chcr + gcred + extra)).max(0.0)
+    let credit = chcr + gcred + extra;
+    Detail {
+        agi,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        child_care_credit: chcr,
+        credits: credit + work,
+        rate,
+        ..Default::default()
+    }
+    .record(t);
+    (statax - credit).max(0.0)
 }

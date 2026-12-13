@@ -4,6 +4,7 @@
 
 use std::path::Path;
 
+use crate::analytic_rate::AnalyticParams;
 use crate::common::Brackets;
 use crate::federal::{clip, Fed, Inp, Pre87};
 use crate::params::{self, brackets, get, load, num, status_at, status_direct, Fs, YearParams};
@@ -78,6 +79,9 @@ pub struct Pre87Params {
     elderly: Elderly,
     min_tax: MinTax,
     eitc: (f64, f64, f64, f64),
+    /// The 1982 minimum-tax rate's excess itemized deduction share.
+    min_tax_excess_share: f64,
+    analytic: AnalyticParams,
 }
 
 impl Pre87Params {
@@ -196,6 +200,12 @@ impl Pre87Params {
             elderly,
             min_tax,
             eitc: (p.f("eitc_rate_in")?, p.f("eitc_max_credit")?, p.f("eitc_phaseout_start")?, p.f("eitc_rate_out")?),
+            min_tax_excess_share: if p.in_effect("minimum_tax_excess_itemized_share")? {
+                p.f("minimum_tax_excess_itemized_share")?
+            } else {
+                0.0
+            },
+            analytic: AnalyticParams::load(root, year)?,
         })
     }
 }
@@ -252,13 +262,15 @@ pub fn pre1987(i: &Inp, ded: f64, forced_itemize: bool, p: &Pre87Params) -> Fed 
     };
     let mut agi = agi_pre_ui + untax;
     // From 1984, half of Social Security benefits above the base amount.
-    let taxable_ss = match &p.social_security {
+    // Benefits in the phase-in: another dollar of income raises the taxable amount.
+    let (taxable_ss, ss_phasing) = match &p.social_security {
         Some((base, rate)) => {
             let benefits = i.gssi.max(0.0);
             let over_base = (agi + 0.5 * benefits + twoded - base[fsi]).max(0.0);
-            if benefits > 0.0 { rate * benefits.min(over_base) } else { 0.0 }
+            let taxable = if benefits > 0.0 { rate * benefits.min(over_base) } else { 0.0 };
+            (taxable, taxable > 0.0 && benefits > over_base)
         }
-        None => 0.0,
+        None => (0.0, false),
     };
     agi += taxable_ss;
 
@@ -280,21 +292,22 @@ pub fn pre1987(i: &Inp, ded: f64, forced_itemize: bool, p: &Pre87Params) -> Fed 
     let regtax = if rrc != 1.0 { rrc * regtax_raw } else { regtax_raw };
 
     // ---- alternative computation of tax on capital gains -------------------------
+    let (mut cg1, mut cg3, mut further_gated) = (0.0, 0.0, false);
     let acgtax = match &p.alt_gains {
         AltGains::Threshold { threshold, subd_rate, capded_rate } => {
-            let cg1 = (taxinc_unclamped - capded).max(0.0);
+            cg1 = (taxinc_unclamped - capded).max(0.0);
             let cgtx1 = table.tax(cg1);
             let subd = (threshold / sepret).max(0.0);
             let gated = capded * 2.0 > threshold / sepret;
-            let further_gated = gated && subd < capded * 2.0;
+            further_gated = gated && subd < capded * 2.0;
             let cgtx2 = if further_gated { subd_rate * subd } else { capded_rate * capded };
-            let cg3 = taxinc_unclamped.max(capded);
+            cg3 = taxinc_unclamped.max(capded);
             let cgtx3 = if further_gated { table.tax(cg3) - table.tax(cg1 + subd * 0.5) } else { 0.0 };
             if fullcg > 0.0 { cgtx1 + cgtx2 + cgtx3 } else { -1.0 }
         }
         AltGains::Share { excluded_share, rate } => {
             let cglong = i.ltcg.min(fullcg).max(0.0);
-            let cg1 = (taxy - excluded_share * cglong).max(0.0);
+            cg1 = (taxy - excluded_share * cglong).max(0.0);
             let cgtx1_raw = table.tax(cg1);
             if cglong > 0.0 { rrc * cgtx1_raw + rate * cglong } else { -1.0 }
         }
@@ -304,11 +317,12 @@ pub fn pre1987(i: &Inp, ded: f64, forced_itemize: bool, p: &Pre87Params) -> Fed 
     // ---- maximum tax on earned income ---------------------------------------------
     let mut psinc = 0.0;
     let mut pref = 0.0;
+    let mut eti = 0.0;
     let etax = match &p.max_tax {
         Some(m) => {
             psinc = if agi != 0.0 { clip(earned + i.pensions, 0.0, agi) } else { earned + i.pensions };
             let eratio = if agi == 0.0 { 1.0 } else { (psinc / agi).min(1.0) };
-            let eti = if year <= 1978 {
+            eti = if year <= 1978 {
                 // Itemizers add back excluded gains and excess itemized deductions.
                 let exded_pref = (deduc - p.excess_pref.0 * agi).max(0.0).min(p.excess_pref.1 * agi);
                 pref = if itemizes { (capded + 0.0 + exded_pref).max(0.0) } else { 0.0 };
@@ -365,6 +379,7 @@ pub fn pre1987(i: &Inp, ded: f64, forced_itemize: bool, p: &Pre87Params) -> Fed 
     let taxaft = taxbc - credit;
 
     // ---- minimum tax: layered as a floor over taxaft ----------------------------------
+    let mut exded_1979plus = 0.0;
     let (mintax_raw, alminy) = match &p.min_tax {
         MinTax::None => (-1.0, 0.0),
         MinTax::Tiers3 { thresholds, rates } => {
@@ -379,6 +394,7 @@ pub fn pre1987(i: &Inp, ded: f64, forced_itemize: bool, p: &Pre87Params) -> Fed 
             let prfded = (deduc - ded).max(0.0);
             let prfddy = (agi - ded).max(0.0);
             let exded = if itemizes { (prfded - agi_floor_share * prfddy).max(0.0) } else { 0.0 };
+            exded_1979plus = exded;
             let alminy = agi - excess - zbr - amex + capded + exded;
             let tax = rates[0] * (alminy - thresholds[0] / sepret).max(0.0) + rates[1] * (alminy - thresholds[1] / sepret).max(0.0);
             (tax, alminy)
@@ -418,7 +434,79 @@ pub fn pre1987(i: &Inp, ded: f64, forced_itemize: bool, p: &Pre87Params) -> Fed 
     };
     let eitc_offset = earncr.min(tax_after_mintax.max(0.0));
     let pretax = regtax.max(taxbc).max(almtax).max(tax_after_mintax - earncr + eitc_offset + credit);
-    let _ = psinc;
+
+    // ---- TAXSIM's analytic marginal rate (`comnew(72)`), in percent ------------------
+    let a = &p.analytic;
+    let (ui_share, ss_share) = (a.partial_ui_share, a.ss_first_share);
+    let regrat = table.rate(taxable_for_bracket);
+    let rgrate = 100.0 * regrat * rrc;
+    let partial_ui = untax > 0.0 && untax < ui_combined;
+    let bump = 1.0 + if partial_ui { ui_share } else { 0.0 } + if ss_phasing { ss_share } else { 0.0 };
+    let mut rate = rgrate * bump;
+    if year <= 1981 {
+        let acg_selected = acgtax > 0.0 && acgtax < regtax && !(etax > 0.0 && etax < acgtax);
+        let etax_selected = etax > 0.0 && etax < regtax && (acgtax <= 0.0 || etax < acgtax);
+        let cg_rate = if year <= 1978 {
+            100.0 * table.rate(if further_gated { cg3 } else { cg1 })
+        } else if year == 1981 {
+            100.0 * table.rate(cg1)
+        } else {
+            0.0
+        };
+        if acg_selected {
+            rate = cg_rate * (1.0 + if partial_ui { ui_share } else { 0.0 });
+        }
+        if etax_selected && agi > 0.0 {
+            let part_rate = table.rate(eti);
+            let taxinc = taxinc_unclamped.max(0.0);
+            rate = 100.0 * (regrat - part_rate + 0.5 + (part_rate - 0.5) * (agi - psinc) * (agi - taxinc) / (agi * agi));
+        }
+    }
+    // Child care credit: the credit rate's slope while it phases down, or minus the rate while earnings limit expenses.
+    let has_child = child_expense > 0.0;
+    let mut rchild = if has_child && ccc_rate > a.law79_child_care_floor && ccc_rate < a.law79_child_care_top {
+        child_expense / a.law79_child_care_divisor
+    } else {
+        0.0
+    };
+    if has_child && chwage < chmax && chwage < i.childcare {
+        rchild = if ccc_rate < a.law79_child_care_top {
+            -(rchild + a.law79_child_care_low_points)
+        } else {
+            -a.law79_child_care_high_points
+        };
+    }
+    rate += rchild;
+    if taxbc <= credit {
+        rate = 0.0;
+    }
+    // Earned income credit slope (`reic`), with its AGI or earned income phaseout choice.
+    let in_phase_in = earncr > 0.0 && earncr < max_credit;
+    let above_plateau = agi > phaseout_start || earned > phaseout_start;
+    let mut phase_rate = if earncr_raw < max_credit { -rate_in + rate_out } else { rate_out };
+    if agi > earned {
+        phase_rate *= bump;
+    }
+    let reic = 100.0 * if in_phase_in && above_plateau { phase_rate } else if in_phase_in { -rate_in } else { 0.0 };
+    rate = if credit < taxbc { rate + reic } else { reic };
+    // When the minimum tax controls, its rate plus the EITC term replaces the regular rate.
+    let almrat = match &p.min_tax {
+        MinTax::None => 0.0,
+        MinTax::Tiers3 { thresholds, rates } => {
+            (0..3).map(|n| if alminy > thresholds[n] / sepret { rates[n] } else { 0.0 }).sum()
+        }
+        MinTax::Tiers2 { thresholds, rates, .. } => {
+            let almr: f64 = (0..2).map(|n| if alminy > thresholds[n] / sepret { rates[n] } else { 0.0 }).sum();
+            // The excess itemized deduction preference nets the rate down.
+            let pexded = exded_1979plus > 0.0 && (agi - ded).max(0.0) > 0.0;
+            almr * (1.0 - p.min_tax_excess_share * if pexded { 1.0 } else { 0.0 })
+        }
+        MinTax::Flat { rate, .. } => if itemizes { *rate } else { 0.0 },
+    };
+    let ralm = almrat * (1.0 + if ss_phasing { ss_share } else { 0.0 }) * 100.0;
+    if tax_after_mintax > taxaft {
+        rate = if partial_ui && agi > 0.0 { (1.0 + ui_share) * ralm } else { ralm + reic };
+    }
 
     Fed {
         itemizes: false,
@@ -448,6 +536,7 @@ pub fn pre1987(i: &Inp, ded: f64, forced_itemize: bool, p: &Pre87Params) -> Fed 
         taxable_social_security: taxable_ss,
         earned_income: earned,
         regular_tax: regtax,
+        source_rate: rate,
         fiitax: fiitax,
         ..Fed::default()
     }

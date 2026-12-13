@@ -413,7 +413,7 @@ def calculate_taxes(
     detailed federal and state outputs, ``FEDERAL_DETAIL_COLUMNS`` and
     ``STATE_DETAIL_COLUMNS``. Set ``taxsim_names=True`` to rename only those
     detail columns to TAXSIM's compatibility labels (``credits``, ``v10``-
-    ``v45`` and ``staxbc``) as the final output step.
+    ``v45``, ``staxbc`` and this package's ``qbid``) as the final output step.
 
     ``calculation_mode="statutory"`` is the default and applies the canonical
     parameter tables plus independently verified corrections recorded in
@@ -425,13 +425,14 @@ def calculate_taxes(
     the ``TAXSIM_PY_ENGINE`` environment variable sets the default. There is no automatic
     choice. ``"rust"`` uses the compiled
     calculator (built from ``rust/``) and raises when it cannot do the calculation:
-    taxsim mode, detailed output (``idtl=2``, ``keep_intermediate``), or a state or year it has
-    no law for. A ``LazyFrame`` input then gives a ``LazyFrame`` back, a plan nothing has run
+    taxsim mode, ``keep_intermediate``, or a state or year it has no law for. With a
+    ``LazyFrame``, an ``idtl`` column always adds the detailed outputs, since the plan cannot
+    see its values. A ``LazyFrame`` input then gives a ``LazyFrame`` back, a plan nothing has run
     for yet: collect it, or stream it into any Polars sink (``sink_parquet``, ``sink_csv``,
     ``sink_ipc``, ``sink_ndjson``) so the data never has to fit in memory. Checks of the data
     (filing status, years) then happen when the plan runs. A ``DataFrame`` input gives a
     ``DataFrame``. ``"python"`` is the reference implementation: always eager (a ``LazyFrame``
-    is collected first), and the only engine for taxsim mode and detailed output.
+    is collected first), and the only engine for taxsim mode and ``keep_intermediate``.
     ``max_year_workers`` and ``batch_rows`` apply to the Python engine only.
     """
     behavior = resolve_behavior(calculation_mode)
@@ -439,6 +440,7 @@ def calculate_taxes(
         return _calculate_taxes_rust(
             df, year=year, year_column=year_column, state_column=state_column, state_id_type=state_id_type,
             mtr=mtr, idtl=idtl, keep_intermediate=keep_intermediate, behavior=behavior,
+            taxsim_names=taxsim_names,
         )
     frame = df.collect() if isinstance(df, pl.LazyFrame) else df
     columns = frame.columns
@@ -598,17 +600,22 @@ def _calculate_taxes_rust(
     idtl: int | None,
     keep_intermediate: bool,
     behavior: BehaviorProfile,
+    taxsim_names: bool,
 ) -> pl.DataFrame | pl.LazyFrame:
     """The compiled calculator: a plan over the prepared inputs, collected unless the input was lazy."""
     eager = isinstance(df, pl.DataFrame)
-    detail = keep_intermediate or (idtl is not None and int(idtl) == 2)
-    if eager and "idtl" in df.columns:
-        detail = detail or 2 in df.get_column("idtl").fill_null(0).cast(pl.Int64).unique().to_list()
-    rust_backend.require_available(behavior, detail)
-    if idtl is not None and int(idtl) not in (0, 2):
-        raise ValueError(f"Unsupported detail level (idtl): {[int(idtl)]}")
+    rust_backend.require_available(behavior, keep_intermediate)
     lf = df.lazy() if eager else df
     columns = lf.collect_schema().names()
+    detail_levels = {int(idtl)} if idtl is not None else set()
+    if "idtl" in columns:
+        if eager:
+            detail_levels |= set(df.get_column("idtl").fill_null(0).cast(pl.Int64).unique().to_list())
+        else:
+            detail_levels.add(2)
+    if detail_levels - {0, 2}:
+        raise ValueError(f"Unsupported detail level (idtl): {sorted(detail_levels - {0, 2})}")
+    detail = 2 in detail_levels
     if eager:
         _check_frame(df, state_column, year, year_column)
         _normalized_states(df.get_column(state_column), state_id_type)
@@ -641,6 +648,7 @@ def _calculate_taxes_rust(
         lf, year=year, year_column=year_column, state_expr=state_expr, marginal=marginal,
         marginal_values=marginal_values, year_outputs=_year_outputs(years), output_columns=OUTPUT_COLUMNS,
         supported_mstat=SUPPORTED_MSTAT, last_year=LAST_SUPPORTED_YEAR,
+        detail=detail, taxsim_names=taxsim_names, behavior=behavior,
     )
     if not eager:
         return plan

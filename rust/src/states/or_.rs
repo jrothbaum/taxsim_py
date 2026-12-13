@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, status_direct, Fs, YearParams};
 use crate::states::{
@@ -327,7 +329,7 @@ impl OrParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &OrParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &OrParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -444,6 +446,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &OrParams) -> f64 {
     let taxinc = (agi - deduc - exemp - fedtax).max(0.0);
 
     // ---- tax ----
+    let table_rate = match &p.schedule {
+        Schedule::Split(b) => b.rate(taxinc / if single_like { 1.0 } else { 2.0 }),
+        Schedule::ByStatus { single, married } => if single_like { single.rate(taxinc) } else { married.rate(taxinc) },
+    };
     let mut statax = match &p.schedule {
         Schedule::Split(b) => {
             let num = if single_like { 1.0 } else { 2.0 };
@@ -566,6 +572,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OrParams) -> f64 {
     if y >= 2006 {
         statax -= earncr;
     }
+    let mut credits = credit + if y >= 2003 { famcr } else { 0.0 } + if y >= 2006 { earncr } else { 0.0 };
 
     // ---- working family household and dependent care credit 2016 on ----
     if let Some(d) = &p.dependent_care {
@@ -581,6 +588,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OrParams) -> f64 {
         let in_range = base > 0.0 && base <= d.last_upper * pov && base < d.agi_limit.0 + d.agi_limit.1 * (numhh - 2.0);
         if numhh > 1.0 && num > 1.0 && in_range {
             statax -= share_of_poverty * expens;
+            credits += share_of_poverty * expens;
         }
     }
     if statax > 0.0 {
@@ -588,10 +596,26 @@ pub fn tax(i: &Inp, f: &Fed, p: &OrParams) -> f64 {
     }
     if let Some(kicker) = p.kicker {
         statax -= kicker * taxbc_state;
+        credits += kicker * taxbc_state;
     }
     if let Some(k) = &p.kids {
         let reduction = ((agi - k.start) / k.width).clamp(0.0, 1.0);
-        statax -= k.amount * i.dep6.min(k.child_limit) * (1.0 - reduction);
+        let kids_credit = k.amount * i.dep6.min(k.child_limit) * (1.0 - reduction);
+        statax -= kids_credit;
+        credits += kids_credit;
     }
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits,
+        rate: table_rate,
+        ..Detail::default()
+    }
+    .record(t);
     statax
 }

@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{get, load, num, Fs, YearParams};
 use crate::states::{law_year_is_exact, unemployment_total};
@@ -184,7 +186,7 @@ impl MaParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &MaParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &MaParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -475,16 +477,19 @@ pub fn tax(i: &Inp, f: &Fed, p: &MaParams) -> f64 {
     }
 
     let mut statax = (pretax - (ntscr + txcr + scred)).max(0.0);
-    if y >= 1997 {
-        statax -= p.eitc_rate * f.eitc;
-    }
+    let earncr = if y >= 1997 { p.eitc_rate * f.eitc } else { 0.0 };
+    statax -= earncr;
+    let (mut dependent_credit, mut state_chcr) = (0.0, 0.0);
     if let Some(per_child) = p.family_credit {
-        statax -= per_child * i.dep13;
+        dependent_credit = per_child * i.dep13;
     } else if let Some(per_dependent) = p.dependent_credit {
-        statax -= chcred.max(ndep * per_dependent);
+        dependent_credit = chcred.max(ndep * per_dependent);
+        state_chcr = if chcred > ndep * per_dependent { chcred } else { 0.0 };
     }
+    statax -= dependent_credit;
 
     // Senior circuit breaker credit (2001+, refundable).
+    let mut circuit_breaker = 0.0;
     if let Some(c) = &p.circuit {
         let hymax = if is_joint { c.joint } else if is_hoh { c.hoh } else if is_single { c.single } else { 0.0 };
         let ptax = i.proptax.max(c.rent_share * i.rentpaid);
@@ -495,6 +500,18 @@ pub fn tax(i: &Inp, f: &Fed, p: &MaParams) -> f64 {
             cbcred = 0.0;
         }
         statax -= cbcred;
+        circuit_breaker = cbcred;
     }
+    Detail {
+        agi: ma_agi,
+        exemptions: exemp,
+        taxable_income: taxbin + ainc + cinc - fica,
+        child_care_credit: state_chcr,
+        eic: earncr,
+        credits: ntscr + txcr + scred + earncr + dependent_credit + circuit_breaker,
+        rate: rate_b,
+        ..Default::default()
+    }
+    .record(t);
     statax
 }

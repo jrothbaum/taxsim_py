@@ -422,7 +422,10 @@ def compute_md_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             .when(is_hoh_status).then(pl.when(aged_count() > 0).then(float(sc["head_of_household"])).otherwise(0.0))
             .otherwise(pl.when(aged_count() > 0).then(float(sc["single"])).otherwise(0.0))
         )
-        senior = pl.when(pl.col("agi") < limit).then(pl.min_horizontal(amount, pl.col("md_statax").clip(0, None))).otherwise(0.0)
+        df = df.with_columns(
+            md_senior_credit=pl.when(pl.col("agi") < limit).then(pl.min_horizontal(amount, pl.col("md_statax").clip(0, None))).otherwise(0.0)
+        )
+        senior = pl.col("md_senior_credit")
         df = df.with_columns(md_statax=pl.col("md_statax") - senior)
 
     df = df.with_columns(md_statax=pl.col("md_statax") - refcr)

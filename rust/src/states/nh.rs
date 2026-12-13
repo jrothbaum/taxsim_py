@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::Inp;
 use crate::params::{load, YearParams};
 use crate::states::{dividend_adjustment, law_year_is_exact};
@@ -27,9 +29,10 @@ impl NhParams {
     }
 }
 
-pub fn tax(i: &Inp, p: &NhParams) -> f64 {
+pub fn tax(i: &Inp, p: &NhParams, t: &mut Trace) -> f64 {
     let income = i.dividends + p.dividend_adjustment + i.intrec;
     let exemption = i.taxpayer_count() * p.exemption_per_taxpayer + i.aged_count() * p.exemption_per_aged;
     let taxinc = (income - exemption).max(0.0);
+    Detail { agi: income, exemptions: exemption, taxable_income: taxinc, rate: p.rate, ..Detail::default() }.record(t);
     p.rate * taxinc * 1.0
 }

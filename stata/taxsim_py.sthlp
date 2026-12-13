@@ -40,7 +40,7 @@ Create or update a Python environment for {cmd:taxsim_py}
 {synopt:{opt sav:ing(filename)}}write the results to {it:filename}; its extension sets the file type{p_end}
 
 {syntab:Detail and marginal rates}
-{synopt:{opt f:ull}}also return the detailed federal and state worksheets, {cmd:v10}-{cmd:v45}{p_end}
+{synopt:{opt f:ull}}also return the detailed federal and state worksheets, {cmd:v10}-{cmd:v45} and {cmd:qbid}{p_end}
 {synopt:{opt s:econdary}}marginal rates with respect to the secondary earner's wages{p_end}
 {synopt:{opt w:ages}}marginal rates with respect to both earners' wages{p_end}
 {synopt:{opt i:nterest}}marginal rates with respect to interest income{p_end}
@@ -168,7 +168,8 @@ the type: {cmd:.dta} (with variable labels), {cmd:.parquet}, {cmd:.csv}, {cmd:.t
 {dlgtab:Detail and marginal rates}
 
 {phang}
-{opt full} also returns TAXSIM's detailed federal and state worksheets as {cmd:v10}-{cmd:v45}.
+{opt full} also returns TAXSIM's detailed federal and state worksheets as {cmd:v10}-{cmd:v45}, and the
+qualified business income deduction as {cmd:qbid}, which TAXSIM computes but does not report.
 
 {phang}
 {opt secondary}, {opt wages}, {opt interest}, {opt long} and {opt mortgage} choose the
@@ -180,7 +181,7 @@ in {cmd:taxsim35}. The default is the primary earner's wages.
 {phang}
 {opt backwards_compatible} reproduces TAXSIM's own calculation, including its simplifications
 and errors, and is slower (it runs the Python engine). The default is statutory law, which
-follows the law where TAXSIM is wrong and uses the compiled engine unless {opt full} is given.
+follows the law where TAXSIM is wrong and uses the compiled engine.
 
 {phang}
 {opt missing_to_zero} treats missing input values as 0. Without it, a missing value in an
@@ -234,7 +235,7 @@ for definitions.
 {cmd:taxsimid year state fiitax siitax fica frate srate ficar tfica}
 
 {pstd}
-With {opt full}, also {cmd:v10}-{cmd:v45}. All carry {cmd:taxsim35}'s variable labels. See the
+With {opt full}, also {cmd:v10}-{cmd:v45} and {cmd:qbid}. All carry {cmd:taxsim35}'s variable labels. See the
 {browse "https://jrothbaum.github.io/taxsim_py/outputs/":output documentation}.
 
 

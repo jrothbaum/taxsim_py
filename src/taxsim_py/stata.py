@@ -71,6 +71,7 @@ LABELS = {
     "v43": "Medicare Tax on Unearned Income",
     "v44": "Medicare Tax on Earned Income",
     "v45": "CARES act Recovery Rebates",
+    "qbid": "Qualified Business Income Deduction",
     "staxbc": "State Tax before Credits",
 }
 
@@ -153,8 +154,8 @@ def calculate_for_stata(
 ) -> pl.DataFrame:
     """taxsim35's outputs for `frame`, its dollar amounts rounded to cents as TAXSIM reports them.
 
-    The default is statutory law, and its summary uses the compiled engine. TAXSIM mode
-    (`backwards_compatible`) and the full worksheets only exist in the Python engine.
+    The default is statutory law, which uses the compiled engine. TAXSIM mode
+    (`backwards_compatible`) only exists in the Python engine.
     """
     inputs = prepare_inputs(frame, missing_to_zero=missing_to_zero)
     result = calculate_taxes(
@@ -163,7 +164,7 @@ def calculate_for_stata(
         idtl=2 if full else None,
         taxsim_names=True,
         calculation_mode="taxsim" if backwards_compatible else "statutory",
-        engine="python" if backwards_compatible or full else None,
+        engine="python" if backwards_compatible else None,
         max_year_workers=max_workers,
     )
     wanted = (*OUTPUTS, *(FULL_OUTPUTS if full else ()))

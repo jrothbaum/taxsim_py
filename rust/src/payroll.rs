@@ -53,6 +53,8 @@ pub struct Payroll {
     /// Each earner's whole self-employment tax.
     pub setax_primary: f64,
     pub setax_secondary: f64,
+    /// Both earners' earnings subject to the OASDI wage base (wages plus net self-employment earnings).
+    pub social_security_earnings: f64,
 }
 
 /// Per-item tax with the cap applied to running factor-weighted earnings.
@@ -112,6 +114,7 @@ pub fn payroll(i: &PayrollInputs, p: &PayrollParams) -> (Payroll, f64) {
 
     let mut stream_taxes = [[0.0; 4]; 2];
     let mut primary_caps = (false, false);
+    let mut social_security_earnings = 0.0;
     for (e, (wages, se)) in earners.iter().enumerate() {
         // Schedule SE allocation of net business income over positive sources.
         let mut se_items = *se;
@@ -133,6 +136,8 @@ pub fn payroll(i: &PayrollInputs, p: &PayrollParams) -> (Payroll, f64) {
         if e == 0 {
             primary_caps = (oasdi_capped, hi_capped);
         }
+        let net_earnings: f64 = (0..4).map(|k| factors[k] * items[k]).sum();
+        social_security_earnings += net_earnings.max(0.0).min(p.wage_base);
     }
 
     let wage_tax = stream_taxes[0][0] + stream_taxes[1][0];
@@ -164,6 +169,7 @@ pub fn payroll(i: &PayrollInputs, p: &PayrollParams) -> (Payroll, f64) {
         own_wage_fica_secondary: stream_taxes[1][0],
         setax_primary: stream_taxes[0][1] + stream_taxes[0][2] + stream_taxes[0][3],
         setax_secondary: stream_taxes[1][1] + stream_taxes[1][2] + stream_taxes[1][3],
+        social_security_earnings,
     };
     (payroll, wage_tax)
 }

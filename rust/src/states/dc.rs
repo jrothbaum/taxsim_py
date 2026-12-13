@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_at, Fs, YearParams};
 use crate::states::{
@@ -266,7 +268,7 @@ impl DcParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &DcParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &DcParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -499,6 +501,21 @@ pub fn tax(i: &Inp, f: &Fed, p: &DcParams) -> f64 {
     let stat2 = statax - earncr;
     // Taxpayer may not claim both the Low Income Credit and the EITC: whichever leaves a smaller final tax wins.
     let mut result = stat1.min(stat2) - pcred;
+    // As TAXSIM reports it, the credit total counts the credit not taken.
+    let credits = dc_chcr + if stat1 < stat2 { earncr } else { ycr } + pcred;
+    Detail {
+        agi: dc_agi,
+        exemptions: dc_exemp,
+        standard_deduction: dc_stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        property_credit: pcred,
+        child_care_credit: dc_chcr,
+        eic: earncr,
+        credits,
+        rate: p.brackets.rate(taxinc),
+    }
+    .record(t);
     if let Some((amount, reduction, thresholds)) = &p.child_credit {
         let steps = ((dc_agi - thresholds[fs as usize]).max(0.0) / 1000.0).ceil();
         result -= (amount * i.dep17 - reduction * steps).max(0.0);

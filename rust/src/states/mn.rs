@@ -5,6 +5,8 @@ use std::path::Path;
 use serde_yaml::Value;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, status_direct, Fs, YearParams};
 use crate::states::{
@@ -640,6 +642,47 @@ impl MnParams {
         }
         tax
     }
+
+    /// The rate the final lookup of `schedule_tax` leaves.
+    fn schedule_rate(&self, taxinc: f64, fedtax: f64, fs: Fs) -> f64 {
+        let sep = if fs == Fs::Separate { 2.0 } else { 1.0 };
+        match &self.tables {
+            Tables::Flat(b) => b.rate(taxinc),
+            Tables::Pair { single_a, single_b, joint_a, joint_b } => {
+                let with_deduction = (taxinc - fedtax).max(0.0);
+                let (a, b) = if fs == Fs::Joint { (joint_a, joint_b) } else { (single_a, single_b) };
+                if a.tax(taxinc) < b.tax(with_deduction) { a.rate(taxinc) } else { b.rate(with_deduction) }
+            }
+            Tables::Classes { single, joint, hoh } => {
+                if self.year <= 1998 {
+                    match fs {
+                        Fs::Joint => joint.rate(taxinc),
+                        Fs::Hoh => hoh.rate(taxinc),
+                        _ => single.rate(taxinc),
+                    }
+                } else {
+                    match fs {
+                        Fs::Single => single.rate(taxinc),
+                        Fs::Hoh => hoh.rate(taxinc),
+                        _ => joint.rate(taxinc * sep),
+                    }
+                }
+            }
+        }
+    }
+
+    /// Taxable income as reported: in 1985-1986 the rate routine leaves it net of the federal tax
+    /// deduction when that schedule gives the lower tax.
+    fn reported_taxable_income(&self, taxinc: f64, fedtax: f64, fs: Fs) -> f64 {
+        match &self.tables {
+            Tables::Pair { single_a, single_b, joint_a, joint_b } => {
+                let with_deduction = (taxinc - fedtax).max(0.0);
+                let (a, b) = if fs == Fs::Joint { (joint_a, joint_b) } else { (single_a, single_b) };
+                if a.tax(taxinc) < b.tax(with_deduction) { taxinc } else { with_deduction }
+            }
+            _ => taxinc,
+        }
+    }
 }
 
 fn after_reduction(d: &Phaseout22, amount: f64, agi: f64, fs: Fs) -> f64 {
@@ -934,7 +977,7 @@ fn working_family_credit(p: &MnParams, base_earned: f64, base_agi: f64, fed_agi:
     work
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &MnParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -1168,6 +1211,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams) -> f64 {
         taxinc += if over > 0.0 { addxmp } else { 0.0 };
     }
     taxinc = taxinc.max(0.0);
+    let first_taxinc = taxinc;
     if y <= 1986 {
         taxinc = (agi - deduc - exemp).max(0.0);
     }
@@ -1299,5 +1343,22 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams) -> f64 {
         crfuel = if taxinc <= limit { amount / sep } else { 0.0 };
     }
     let _ = p.bracket_factor;
+    let mut rate = p.schedule_rate(taxinc, fedtax, fs);
+    if y <= 1986 && p.schedule_tax(first_taxinc, fedtax, fs) > p.schedule_tax(taxinc, fedtax, fs) {
+        rate = p.schedule_rate(first_taxinc, fedtax, fs);
+    }
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: p.reported_taxable_income(taxinc, fedtax, fs),
+        property_credit: pcred,
+        child_care_credit: chcr,
+        eic: work,
+        credits: credit + chcr + work + pcred + crfuel,
+        rate,
+    }
+    .record(t);
     (statax - credit).max(0.0) - chcr - work - pcred - crfuel
 }

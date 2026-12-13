@@ -3,6 +3,7 @@
 
 use std::path::Path;
 
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{get, load, num, Fs, YearParams};
 
@@ -41,7 +42,7 @@ impl WaParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &WaParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &WaParams, _t: &mut Trace) -> f64 {
     let Some((amounts, bands, minimum)) = &p.credit else { return 0.0 };
     let Some((phaseout_start, max_credit, rate_out)) = f.eitc_schedule else { return 0.0 };
     let children = f.num_children.max(0.0).min(3.0) as usize;

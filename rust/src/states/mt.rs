@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, status_direct, Fs, YearParams};
 use crate::states::{dividend_adjustment, household_income, law_year_is_exact, unemployment_total, Interp};
@@ -212,7 +214,7 @@ impl MtParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &MtParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &MtParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -340,6 +342,14 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams) -> f64 {
     let exemp = (ntp + depx + aged) * xmp;
     let schedule_1a = if y >= 2025 { f.senior_deduction } else { 0.0 };
     let taxinc = (agi - deduc - exemp - schedule_1a).max(0.0);
+    // Married couples may instead be taxed as two returns.
+    let wages_total = i.pwages.max(0.0) + i.swages.max(0.0);
+    let agih = i.pwages.max(i.swages) + p.split_other_share * (agi - wages_total);
+    let agiw = agi - agih;
+    let stdh = p.standard(agih, 1.0);
+    let stdw = p.standard(agiw, 1.0);
+    let split_stded = if y >= 1981 { stdh + stdw } else { stded };
+    let mut rate = 0.0;
     let mut statax = match &p.table {
         Table::TwoRate(t) => {
             let gains = (i.ltcg + i.stcg).max(0.0);
@@ -352,14 +362,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams) -> f64 {
             ordinary_tax + t.gains_low * gains_in.min(room) + t.gains_high * (gains_in - room).max(0.0)
         }
         Table::Brackets(b) => {
-            // Married couples may instead be taxed as two returns.
             let mut tax = b.tax(taxinc);
-            let wages_total = i.pwages.max(0.0) + i.swages.max(0.0);
-            let agih = i.pwages.max(i.swages) + p.split_other_share * (agi - wages_total);
-            let agiw = agi - agih;
-            let stdh = p.standard(agih, 1.0);
-            let stdw = p.standard(agiw, 1.0);
-            let split_stded = if y >= 1981 { stdh + stdw } else { stded };
             let xitd_each = if xitded > 0.0 && agi > 0.0 { p.split_itemized_share * xitded } else { 0.0 };
             let use_itemized = xitded > split_stded;
             let dedh = if use_itemized { xitd_each } else { stdh };
@@ -367,6 +370,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams) -> f64 {
             let exempw = if aged > 0.0 { 2.0 * xmp } else { xmp };
             let exemph = exemp - exempw;
             let split_tax = b.tax((agih - dedh - exemph).max(0.0)) + b.tax((agiw - dedw - exempw).max(0.0));
+            rate = if is_joint { b.rate((agiw - dedw - exempw).max(0.0)) } else { b.rate(taxinc) };
             if is_joint {
                 tax = tax.min(split_tax);
             }
@@ -378,6 +382,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams) -> f64 {
     // ---- credits ----
     let cgcred = p.cg_credit_rate * capgn.max(0.0);
     statax = (statax - cgcred).max(0.0);
+    let mut reported_pcred = 0.0;
     if let Some(e) = &p.elderly {
         let hy = household;
         let rent_share = e.rent_share * i.rentpaid;
@@ -403,11 +408,28 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams) -> f64 {
             pcred = 0.0;
         }
         statax -= pcred;
+        reported_pcred = pcred;
     }
-    if let Some(amount) = p.homeowner_credit {
-        statax -= if i.proptax > 0.0 { amount } else { 0.0 };
+    let howcrd = match p.homeowner_credit {
+        Some(amount) if i.proptax > 0.0 => amount,
+        _ => 0.0,
+    };
+    statax -= howcrd;
+    let earncr = p.eitc_match_rate * f.eitc;
+    statax -= earncr;
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: if is_joint && y >= 1981 { split_stded } else { stded },
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        property_credit: reported_pcred,
+        eic: earncr,
+        credits: cgcred + reported_pcred + howcrd + earncr,
+        rate,
+        ..Detail::default()
     }
-    statax -= p.eitc_match_rate * f.eitc;
+    .record(t);
     let _ = is_sep;
     statax
 }

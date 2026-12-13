@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{get, load, num, Fs, YearParams};
 use crate::states::{dividend_adjustment, law_year_is_exact, unemployment_total};
@@ -63,7 +65,7 @@ impl PaParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &PaParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &PaParams, t: &mut Trace) -> f64 {
     let y = p.year;
     // Federal Schedule E income: other property income, plus S corporation income from 1987.
     let schede = (i.otherprop + if y >= 1987 { i.scorp } else { 0.0 }).max(0.0);
@@ -130,7 +132,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &PaParams) -> f64 {
         // Forgiveness falls 10% for each tenth of the phaseout (or part).
         None => (1.0 - 0.1 * (remain / (p.phaseout / 10.0)).ceil()).max(0.0),
     };
-    statax -= statax * forgiven_share;
+    let mut credit = statax * forgiven_share;
+    statax -= credit;
     if let Some(share) = p.care_share {
         let mut care = share * f.ccc_uncapped.max(0.0);
         if let Some((limit, low, high)) = p.care_cap {
@@ -138,9 +141,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &PaParams) -> f64 {
             care = care.min(per_child * i.depx.max(0.0).min(2.0));
         }
         statax -= care;
+        credit += care;
     }
     if let Some(share) = p.eitc_share {
         statax -= share * f.eitc;
+        credit += share * f.eitc;
     }
+    Detail { agi: income, taxable_income: taxinc, credits: credit, rate: p.rate, ..Detail::default() }.record(t);
     statax * 1.0
 }

@@ -86,6 +86,39 @@ CASES = [
         1_160.0,
     ),
     (
+        "2024 qualified business income deduction (IRC 199A, Form 8995 lines 1-15):"
+        " $50,000 of business income less half the self-employment tax"
+        " (0.9235 x 15.3% = $7,064.78, half $3,532.39, Schedule SE) is $46,467.61"
+        " of QBI; 20% of taxable income before the deduction ($46,467.61 - $14,600"
+        " = $31,867.61) is $6,373.52, below 20% of QBI ($9,293.52)",
+        _wage_case(2024, 1, 0, pbusinc=50_000),
+        "qbi_deduction",
+        6_373.52,
+    ),
+    (
+        "2024 qualified business income deduction (Form 8995): with $100,000 of"
+        " wages, 20% of QBI ($20,000 less half the $2,825.91 SE tax = $18,587.05)"
+        " is $3,717.41, below the taxable income limit",
+        _wage_case(2024, 1, 100_000, pbusinc=20_000),
+        "qbi_deduction",
+        3_717.41,
+    ),
+    (
+        "2024 specified service income above the threshold plus phase-in range"
+        " ($191,950 + $50,000 single, Rev. Proc. 2023-34 sec. 3.27; IRC"
+        " 199A(d)(3)) earns no deduction",
+        _wage_case(2024, 1, 300_000, pprofinc=50_000),
+        "qbi_deduction",
+        0.0,
+    ),
+    (
+        "No qualified business income deduction before 2018 (IRC 199A(i):"
+        " tax years beginning after December 31, 2017)",
+        _wage_case(2017, 1, 0, pbusinc=50_000),
+        "qbi_deduction",
+        0.0,
+    ),
+    (
         "2024 married-joint standard deduction ($29,200, Rev. Proc. 2023-34"
         " p.14)",
         _wage_case(2024, 2, 29_200),

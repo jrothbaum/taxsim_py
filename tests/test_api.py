@@ -265,6 +265,17 @@ class CalculateTaxesTests(unittest.TestCase):
         )
         self.assertFalse(set(FEDERAL_DETAIL_COLUMNS) & set(compatible.columns))
 
+    def test_detail_reports_the_qualified_business_income_deduction(self) -> None:
+        cases = pl.DataFrame([{**_case(1, 2024, 0), "pwages": 0, "pbusinc": 50_000}, {**_case(2, 1985, 0), "pbusinc": 50_000}])
+
+        result = calculate_taxes(cases, idtl=2)
+        compatible = calculate_taxes(cases, idtl=2, taxsim_names=True)
+
+        deduction = result.get_column("federal_qualified_business_income_deduction").to_list()
+        self.assertAlmostEqual(deduction[0], 6_373.52, places=2)
+        self.assertEqual(deduction[1], 0.0)
+        self.assertEqual(compatible.get_column("qbid").to_list(), deduction)
+
     def test_rejects_unsupported_detail_level(self) -> None:
         cases = pl.DataFrame([_case(1, 2019, 0)])
 

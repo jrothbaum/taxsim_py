@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, status_direct, Fs, YearParams};
 use crate::payroll::round_half_even;
@@ -261,7 +263,7 @@ fn property_rows_with_sentinel(rows: &[Vec<f64>], shift: f64) -> Vec<Vec<f64>> {
     out
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &AzParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &AzParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -378,14 +380,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &AzParams) -> f64 {
 
     // ---- tax ----
     let aif = p.bracket_inflation;
-    let regtax = match (&p.schedule, y) {
-        (Schedule::One(b), _) if y <= 1989 => aif * b.tax(taxinc / aif),
+    let (regtax, rate) = match (&p.schedule, y) {
+        (Schedule::One(b), _) if y <= 1989 => (aif * b.tax(taxinc / aif), b.rate(taxinc / aif)),
         (Schedule::One(b), _) => {
             let taxy = if rich { taxinc / 2.0 } else { taxinc };
             let stat = aif * b.tax(taxy / aif);
-            if rich { stat * 2.0 } else { stat }
+            (if rich { stat * 2.0 } else { stat }, b.rate(taxy / aif))
         }
-        (Schedule::ByRich { single, rich: rich_table }, _) => aif * if rich { rich_table.tax(taxinc / aif) } else { single.tax(taxinc / aif) },
+        (Schedule::ByRich { single, rich: rich_table }, _) => {
+            let table = if rich { rich_table } else { single };
+            (aif * table.tax(taxinc / aif), table.rate(taxinc / aif))
+        }
     };
 
     // ---- credits ----
@@ -455,5 +460,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &AzParams) -> f64 {
         None => 0.0,
     };
     let az_credit = property_credit.max(renter_credit);
+    Detail {
+        agi: az_agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        property_credit,
+        credits: az_credit + excise + famcr + ctc,
+        rate,
+        ..Default::default()
+    }
+    .record(t);
     after_famcr - excise - az_credit
 }

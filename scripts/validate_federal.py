@@ -39,7 +39,7 @@ from oracle import TAXSIM_EXE, knife_edge_ids, run_oracle  # noqa: E402
 # confirmed harmless (see validate_federal.py history), not a real error.
 # The 2026 build no longer reports `ficar` (always 0) or `credits`, so they are
 # not compared (docs/pending_issues.md).
-NOT_REPORTED_BY_ORACLE = {"ficar", "credits"}
+NOT_REPORTED_BY_ORACLE = {"ficar", "credits", "qbid"}
 COMPARED_COLUMNS = [
     c for c in ["fiitax", "frate", "fica", "ficar", "tfica", *FEDERAL_DETAIL_COLUMNS] if c not in NOT_REPORTED_BY_ORACLE
 ]

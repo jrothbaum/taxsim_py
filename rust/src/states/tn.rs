@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::Inp;
 use crate::params::{load, Fs, YearParams};
 use crate::states::{dividend_adjustment, household_income, law_year_is_exact};
@@ -37,17 +39,19 @@ impl TnParams {
     }
 }
 
-pub fn tax(i: &Inp, p: &TnParams) -> f64 {
+pub fn tax(i: &Inp, p: &TnParams, t: &mut Trace) -> f64 {
     let income = i.dividends + p.dividend_adjustment + i.intrec;
     let taxpayers = i.taxpayer_count();
-    let mut statax = if let Some(minimum) = p.minimum_income_per_taxpayer {
-        if income <= minimum * taxpayers { 0.0 } else { p.rate * income }
+    let (mut statax, exemp, taxinc) = if let Some(minimum) = p.minimum_income_per_taxpayer {
+        (if income <= minimum * taxpayers { 0.0 } else { p.rate * income }, 0.0, income)
     } else if let Some(exemption) = p.exemption {
-        p.rate * (income - exemption * taxpayers).max(0.0)
+        let taxinc = (income - exemption * taxpayers).max(0.0);
+        (p.rate * taxinc, exemption * taxpayers, taxinc)
     } else {
         // The tax is repealed.
-        0.0
+        (0.0, 0.0, 0.0)
     };
+    Detail { agi: income, exemptions: exemp, taxable_income: taxinc, rate: p.rate, ..Detail::default() }.record(t);
     let limit = if i.fs() == Fs::Joint { p.limit_joint } else { p.limit_single };
     let household = household_income(i, p.dividend_adjustment);
     let exempt = if p.year <= 1985 { household <= limit } else { household < limit };

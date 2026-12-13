@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_at, status_direct, Fs, YearParams};
 use crate::states::{
@@ -89,7 +91,7 @@ impl MsParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &MsParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &MsParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let is_joint = i.fs() == Fs::Joint;
     let sep = i.sepret();
@@ -201,5 +203,15 @@ pub fn tax(i: &Inp, f: &Fed, p: &MsParams) -> f64 {
     if is_joint && agi > 0.0 {
         statax = statax.min(split_tax);
     }
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        rate: if is_joint && agi > 0.0 { p.table.rate((taxyw1 - deducw).max(0.0)) } else { p.table.rate(taxinc) },
+        ..Detail::default()
+    }
+    .record(t);
     statax * 1.0
 }

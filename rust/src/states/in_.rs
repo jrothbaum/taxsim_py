@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{read_eitc, EitcRow, Fed, Inp};
 use crate::params::{self, get, load, num, Fs, YearParams};
 use crate::states::{dividend_adjustment, household_income, law_year_is_exact, unemployment_total, Interp};
@@ -168,7 +170,7 @@ impl InParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &InParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &InParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let sep = i.sepret();
@@ -332,10 +334,23 @@ pub fn tax(i: &Inp, f: &Fed, p: &InParams) -> f64 {
     if !(aged > 0.0 && fed_agi < p.elderly_agi_limit) {
         ecred = 0.0;
     }
-    statax -= pcred + ecred + earncr;
+    let credit = pcred + ecred + earncr;
+    statax -= credit;
+    let mut refund_cr = 0.0;
     if let Some(amount) = p.refund_credit {
-        let refund = amount * taxpayers;
-        statax -= if statax > 0.0 { refund } else { 0.0 };
+        refund_cr = if statax > 0.0 { amount * taxpayers } else { 0.0 };
+        statax -= refund_cr;
     }
+    Detail {
+        agi,
+        exemptions: exemp,
+        taxable_income: taxinc,
+        property_credit: pcred,
+        eic: earncr,
+        credits: credit + refund_cr,
+        rate: p.rate,
+        ..Default::default()
+    }
+    .record(t);
     statax * 1.0
 }

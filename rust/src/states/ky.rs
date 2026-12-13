@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, Fs, YearParams};
 use crate::states::{dividend_adjustment, higher_earner_share, law_year_is_exact, unemployment_total, Interp};
@@ -66,6 +68,9 @@ pub struct KyParams {
     child_care_credit_share: f64,
     low_income: Option<Vec<(f64, f64)>>,
     family: FamilyCredit,
+    /// 2019-2020 income gap credit by family size (1-3), on the family size credit's indexed income;
+    /// reported but not subtracted, as in TAXSIM.
+    gap: Option<[Interp; 3]>,
     dividend_adjustment: f64,
 }
 
@@ -109,6 +114,13 @@ impl KyParams {
                 ],
                 index: [num(&index[0])?, num(&index[1])?, num(&index[2])?, num(&index[3])?],
             }
+        };
+        let gap = if p.in_effect("income_gap_credit")? {
+            let tables = p.value("income_gap_credit", &[])?;
+            let of = |key: &str| -> Result<Interp, String> { Ok(Interp::new(&params::brackets(get(tables, key)?)?)) };
+            Some([of("one")?, of("two")?, of("three")?])
+        } else {
+            None
         };
         let (personal_per_person, personal_per_aged) = if year >= 1990 {
             let pc = p.value("personal_credit", &[])?;
@@ -167,12 +179,13 @@ impl KyParams {
                 None
             },
             family: if year >= 1990 && !p.in_effect("low_income_credit")? { family } else { FamilyCredit::None },
+            gap,
             dividend_adjustment: dividend_adjustment(root)?,
         })
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &KyParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &KyParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let sep = i.sepret();
@@ -292,19 +305,22 @@ pub fn tax(i: &Inp, f: &Fed, p: &KyParams) -> f64 {
     let taxinw = if is_mfc { (agiw - dedw).max(0.0) } else { 0.0 };
 
     // ---- tax ----
-    let mut statax = match &p.schedule {
+    let (mut statax, rate) = match &p.schedule {
         Schedule::Brackets(table) => {
             let statax = table.tax(taxinc);
-            if is_mfc { statax.min(table.tax(taxinh) + table.tax(taxinw)) } else { statax }
+            let rate = table.rate(if is_mfc { taxinw } else { taxinc });
+            (if is_mfc { statax.min(table.tax(taxinh) + table.tax(taxinw)) } else { statax }, rate)
         }
         Schedule::Flat(rate) => {
             let mut statax = rate * taxinc;
             if y >= 2022 && is_mfc {
                 statax = rate * taxinc.min(taxinh + taxinw);
             }
-            statax
+            // TAXSIM's reported rate stays zero without a bracket lookup.
+            (statax, 0.0)
         }
     };
+    let mut detail = Detail::default();
 
     // ---- credits ----
     if y <= 1989 {
@@ -313,6 +329,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &KyParams) -> f64 {
         let gcred = p.personal_per_person * (taxpayers + i.depx) + p.personal_per_aged * aged;
         statax = (statax - gcred).max(0.0);
         let chcr = ky_ccc * p.child_care_credit_share;
+        detail.child_care_credit = chcr;
+        detail.credits = gcred + chcr;
         if let Some(rows) = &p.low_income {
             // The first bracket whose ceiling covers AGI applies.
             let mut rate_lc = 0.0;
@@ -320,6 +338,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &KyParams) -> f64 {
                 rate_lc = if ky_agi <= *ceiling { *rate } else { rate_lc };
             }
             let lowcrd = statax * rate_lc;
+            detail.credits += lowcrd;
             statax = (statax - chcr - lowcrd).max(0.0);
         } else if y >= 2005 {
             let num_family = (taxpayers + i.depx).max(1.0).min(4.0);
@@ -341,8 +360,25 @@ pub fn tax(i: &Inp, f: &Fed, p: &KyParams) -> f64 {
                 FamilyCredit::None => 0.0,
             };
             let famcr = statax * perc;
+            let mut gapcr = 0.0;
+            if let (Some(gap), FamilyCredit::Indexed { index, .. }) = (&p.gap, &p.family) {
+                let n = num_family as usize;
+                if (1..=3).contains(&n) && famcr > 0.0 {
+                    gapcr = gap[n - 1].eval(modagi / index[n - 1]);
+                }
+            }
+            detail.credits += famcr + gapcr;
             statax = (statax - famcr - chcr).max(0.0);
         }
     }
+    Detail {
+        agi: ky_agi,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        rate,
+        ..detail
+    }
+    .record(t);
     statax * 1.0
 }

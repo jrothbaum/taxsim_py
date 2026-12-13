@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, status_direct, Fs, YearParams};
 use crate::states::{higher_earner_share, law_year_is_exact, unemployment_total, Interp};
@@ -184,7 +186,7 @@ impl IaParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &IaParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -312,8 +314,11 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams) -> f64 {
     // ---- tax ----
     let aif = p.aif;
     let mut statax = p.table.tax(taxinc / aif) * aif;
+    let mut rate = p.table.rate(taxinc / aif);
     if let Some((joint, other)) = &p.by_status {
-        statax = if is_joint { joint.tax(taxinc) } else { other.tax(taxinc) };
+        let table = if is_joint { joint } else { other };
+        statax = table.tax(taxinc);
+        rate = table.rate(taxinc);
     }
     let statj = statax;
     let (mut stath, mut statw) = (0.0, 0.0);
@@ -330,6 +335,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams) -> f64 {
         stath = p.table.tax(h / aif) * aif;
         statw = p.table.tax(w / aif) * aif;
         statax = statax.min(stath + statw);
+        rate = p.table.rate(w / aif);
     }
 
     // ---- alternate tax (never single) ----
@@ -497,5 +503,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams) -> f64 {
             statax = 0.0;
         }
     }
+    Detail {
+        agi,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits: gcred + chcr + earncr,
+        rate,
+        ..Default::default()
+    }
+    .record(t);
     statax
 }

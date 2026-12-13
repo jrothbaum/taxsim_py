@@ -11,10 +11,11 @@ use serde::Deserialize;
 
 use crate::common::{struct_output, Inputs, Outputs};
 use crate::config::Config;
-use crate::federal::{Federal, Inp};
+use crate::federal::{Fed, Federal, Inp};
 use crate::payroll::round_half_even;
 use crate::sales_tax::SalesTax;
 use crate::states::StateCalc;
+use crate::trace::{federal_field, FederalField, Trace};
 
 /// Passes of federal tax and state tax before the final one (`federal_state.ITERATIONS - 1`).
 const FEEDBACK_PASSES: usize = 2;
@@ -51,8 +52,34 @@ pub struct Kwargs {
     config: Config,
 }
 
-fn output_type(_: &[Field]) -> PolarsResult<Field> {
-    struct_output(OUTPUTS)
+/// The output columns: the main outputs, then the requested ones not among them.
+fn output_names(config: &Config) -> Vec<String> {
+    let mut names: Vec<String> = OUTPUTS.iter().map(|n| n.to_string()).collect();
+    for name in &config.outputs {
+        if !names.contains(name) {
+            names.push(name.clone());
+        }
+    }
+    names
+}
+
+fn output_type(_: &[Field], kwargs: Kwargs) -> PolarsResult<Field> {
+    struct_output(&output_names(&kwargs.config))
+}
+
+/// Where a requested output comes from: a federal field of the reported pass,
+/// or the value recorded under its name (`Trace`), by position.
+enum Source {
+    Federal(FederalField),
+    Recorded(usize),
+}
+
+/// The reported (last) pass of a variant: the main outputs, its federal result
+/// and the values recorded under the requested names.
+struct Pass {
+    main: [f64; 12],
+    fed: Fed,
+    recorded: Vec<f64>,
 }
 
 struct Context {
@@ -87,7 +114,8 @@ impl Context {
 
 /// One variant (itemizing forced on or off): three passes of federal and
 /// state tax, the first two feeding the state tax back as a deduction.
-fn variant(row: &Row, itemizes: bool, c: &Context) -> [f64; 12] {
+/// `recorded` are the names the passes record (see `Trace`).
+fn variant(row: &Row, itemizes: bool, c: &Context, recorded: &[String]) -> Pass {
     let i = &row.inp;
     let mut ded = 0.0;
     if c.sales_first {
@@ -95,16 +123,20 @@ fn variant(row: &Row, itemizes: bool, c: &Context) -> [f64; 12] {
         let resources = f.agi + i.gssi - f.taxable_social_security + i.transfers;
         ded = c.sales.deduction(resources, i.taxpayer_count() + i.depx, i.state);
     }
-    let mut result = [0.0; 12];
+    let mut result = Pass { main: [0.0; 12], fed: Fed::default(), recorded: Vec::new() };
     for pass in 0..=FEEDBACK_PASSES {
         let f = c.federal.run(i, ded, itemizes);
-        let siitax = c.states[row.slot].tax(i, &f);
-        if pass < FEEDBACK_PASSES {
+        let last = pass == FEEDBACK_PASSES;
+        let mut trace = if last { Trace::new(recorded) } else { Trace::off() };
+        let siitax = c.states[row.slot].tax(i, &f, &mut trace);
+        if !last {
             let resources = f.agi + i.gssi - f.taxable_social_security + i.transfers;
             let family_size = i.taxpayer_count() + i.depx;
             ded = siitax.max(0.0).max(c.sales.deduction(resources, family_size, i.state));
         } else {
-            result = [
+            result.recorded = trace.values().to_vec();
+            result.fed = f;
+            result.main = [
                 f.fiitax,
                 siitax,
                 f.payroll.fica,
@@ -173,7 +205,7 @@ fn marginal_rates(row: &Row, base: &[f64; 12], code: i64, c: &Context) -> (f64, 
     let mut rates = (0.0, 0.0);
     for step in [MARGINAL_STEP, -MARGINAL_STEP] {
         let inp = perturbed(&row.inp, code, step).expect("marginal-rate code was validated");
-        let changed = household(&Row { inp, slot: row.slot }, c);
+        let changed = household(&Row { inp, slot: row.slot }, c, &[]).main;
         rates = (100.0 * (changed[0] - base[0]) / step, 100.0 * (changed[1] - base[1]) / step);
         if step < 0.0 || (rates.0.abs() < FEDERAL_RATE_LIMIT && rates.1.abs() < STATE_RATE_LIMIT) {
             break;
@@ -182,10 +214,12 @@ fn marginal_rates(row: &Row, base: &[f64; 12], code: i64, c: &Context) -> (f64, 
     (round_half_even(rates.0.clamp(-99.0, 999.0), 2), round_half_even(rates.1.clamp(-99.0, 999.0), 2))
 }
 
-fn household(row: &Row, c: &Context) -> [f64; 12] {
-    let itemized = variant(row, true, c);
-    let standard = variant(row, false, c);
-    let itemize_wins = (itemized[0] + itemized[1]) < (standard[0] + standard[1]) - TIE_TOLERANCE;
+/// The lower-tax variant, itemizing or not.
+fn household(row: &Row, c: &Context, recorded: &[String]) -> Pass {
+    let itemized = variant(row, true, c, recorded);
+    let standard = variant(row, false, c, recorded);
+    let total = |p: &Pass| p.main[0] + p.main[1];
+    let itemize_wins = total(&itemized) < total(&standard) - TIE_TOLERANCE;
     if itemize_wins { itemized } else { standard }
 }
 
@@ -324,7 +358,7 @@ impl<'a> Reader<'a> {
     }
 }
 
-#[polars_expr(output_type_func=output_type)]
+#[polars_expr(output_type_func_with_kwargs=output_type)]
 fn taxsim(inputs: &[Series], kwargs: Kwargs) -> PolarsResult<Series> {
     let x = Inputs::from_struct(&inputs[0])?;
     let reader = Reader::new(&x)?;
@@ -370,28 +404,49 @@ fn taxsim(inputs: &[Series], kwargs: Kwargs) -> PolarsResult<Series> {
             polars_bail!(ComputeError: "Unsupported marginal-rate code (mtr): {bad}");
         }
     }
-    let compute = |r: usize| -> [f64; 14] {
+    // The requested outputs beyond the main ones: federal fields by name,
+    // anything else as recorded by the calculations.
+    let names = output_names(config);
+    let mut recorded: Vec<String> = Vec::new();
+    let sources: Vec<Source> = names[OUTPUTS.len()..]
+        .iter()
+        .map(|name| match federal_field(name) {
+            Some(get) => Source::Federal(get),
+            None => {
+                recorded.push(name.clone());
+                Source::Recorded(recorded.len() - 1)
+            }
+        })
+        .collect();
+    let compute = |r: usize| -> ([f64; 14], Vec<f64>) {
         let inp = reader.at(r);
         let context = &contexts[law_years.binary_search(&years[r]).expect("year was collected")];
         let slot = context.codes.binary_search(&inp.state).expect("state was collected");
         let row = Row { inp, slot };
-        let base = household(&row, context);
+        let base = household(&row, context, &recorded);
         let (frate, srate) = match &codes {
-            Some(codes) if codes[r] != 0 => marginal_rates(&row, &base, codes[r], context),
+            Some(codes) if codes[r] != 0 => marginal_rates(&row, &base.main, codes[r], context),
             _ => (0.0, 0.0),
         };
-        [
-            base[0], base[1], base[2], base[3], base[4], base[5], base[6], base[7], base[8], base[9], base[10], base[11], frate, srate,
-        ]
+        let m = &base.main;
+        let main = [m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], frate, srate];
+        let extra = sources
+            .iter()
+            .map(|source| match source {
+                Source::Federal(get) => get(&base.fed),
+                Source::Recorded(k) => base.recorded[*k],
+            })
+            .collect();
+        (main, extra)
     };
-    let results: Vec<[f64; 14]> = if x.len >= PARALLEL_MIN_ROWS {
+    let results: Vec<([f64; 14], Vec<f64>)> = if x.len >= PARALLEL_MIN_ROWS {
         polars_core::runtime::RAYON.install(|| (0..x.len).into_par_iter().map(compute).collect())
     } else {
         (0..x.len).map(compute).collect()
     };
-    let mut out = Outputs::new(OUTPUTS, results.len());
-    for row in &results {
-        out.push_row(row);
+    let mut out = Outputs::new(names, results.len());
+    for (main, extra) in &results {
+        out.push_row(main.iter().chain(extra));
     }
     out.into_struct("taxsim")
 }

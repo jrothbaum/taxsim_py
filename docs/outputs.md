@@ -68,7 +68,12 @@ Descriptive names; `taxsim_names=True` swaps in the label in the right-hand colu
 | `federal_net_investment_income_tax` | `v43` |
 | `federal_additional_medicare_tax` | `v44` |
 | `federal_recovery_rebate_credit` | `v45` |
+| `federal_qualified_business_income_deduction` | `qbid` |
 | `federal_nonrefundable_credits` | `credits` |
+
+TAXSIM has no column for the qualified business income deduction (IRC 199A, 2018
+on); `qbid` is this package's label. Taxsim mode reports TAXSIM's single-formula
+deduction, statutory mode the Form 8995 or 8995-A amount.
 
 **State**
 

@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{get, load, num, Fs, YearParams};
 use crate::states::{dividend_adjustment, household_income, law_year_is_exact, unemployment_total, Interp};
@@ -156,7 +158,7 @@ impl MiParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &MiParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &MiParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -308,5 +310,18 @@ pub fn tax(i: &Inp, f: &Fed, p: &MiParams) -> f64 {
     let fuel = (if nexemp > 0.0 { (fc - p.heating_income_rate * hy).max(0.0) } else { 0.0 }) * p.heating_share;
 
     let earncr = p.eitc_rate.map_or(0.0, |rate| rate * f.eitc);
+    let dependent_below_exemption = dependent && agi < p.dependent_filer_exemption;
+    Detail {
+        agi,
+        exemptions: if dependent_below_exemption { 0.0 } else { exemp },
+        standard_deduction: p.senior_standard.map_or(0.0, |amount| amount * aged),
+        taxable_income: if dependent_below_exemption { 0.0 } else { taxinc },
+        property_credit: pcred,
+        eic: earncr,
+        credits: fuel + pcred + earncr,
+        rate: p.rate,
+        ..Default::default()
+    }
+    .record(t);
     (regtax.max(0.0) - pcred - fuel - earncr) * 1.0
 }

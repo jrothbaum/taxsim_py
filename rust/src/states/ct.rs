@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, Fs, YearParams, STATUS_KEYS};
 use crate::states::{dividend_adjustment, household_income, law_year_is_exact, Interp, Tiers};
@@ -434,7 +436,7 @@ fn personal_credit(c: &Credit, fs: Fs, agi: f64, sep: f64) -> f64 {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &CtParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &CtParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -505,19 +507,24 @@ pub fn tax(i: &Inp, f: &Fed, p: &CtParams) -> f64 {
     let mut gain = if y <= 1986 { f.pre87.capgn } else { fullcg.max(-p.loss_limit / sep) };
     let divint = i.dividends + i.intrec;
     let mut statax;
+    let (taxinc, rate);
     match &p.income {
-        Income::Investment { rate, exclusion, rates } => {
+        Income::Investment { rate: cg_rate, exclusion, rates } => {
             if let Some(share) = exclusion {
                 gain = (gain - share * i.ltcg.min(gain).max(0.0)).max(0.0);
             }
-            let cgtax = (rate * (gain - exemp)).max(0.0);
+            let cgtax = (cg_rate * (gain - exemp)).max(0.0);
             let rate_expr = flat_rate_step(ct_agi, rates);
             let divtax = rate_expr * if y < 1983 { i.dividends } else { divint };
             statax = cgtax + divtax;
+            // Reported taxable income floors a net capital loss at 0.
+            taxinc = gain.max(0.0) + divint;
+            rate = rate_expr;
         }
-        Income::Flat { rate, cg, credit } => {
-            let taxinc = (ct_agi - exemp).max(0.0);
-            let xtax = taxinc * rate;
+        Income::Flat { rate: flat, cg, credit } => {
+            taxinc = (ct_agi - exemp).max(0.0);
+            rate = *flat;
+            let xtax = taxinc * flat;
             let (mut divtax, mut cgtax) = (0.0, 0.0);
             if let Some((cg_rate, per_unit, cap_share, rates)) = cg {
                 divtax = flat_rate_step(ct_agi, rates) * divint;
@@ -530,8 +537,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &CtParams) -> f64 {
             }
         }
         Income::Brackets { single, hoh, joint, extra, credit } => {
-            let taxinc = (ct_agi - exemp).max(0.0);
-            let mut xtax = if is_hoh { hoh.tax(taxinc) } else if is_joint { joint.tax(taxinc) } else { single.tax(taxinc) };
+            taxinc = (ct_agi - exemp).max(0.0);
+            let table = if is_hoh { hoh } else if is_joint { joint } else { single };
+            let mut xtax = table.tax(taxinc);
+            rate = table.rate(taxinc);
             match extra {
                 Extra::Steps { add_back, recapture } => {
                     xtax += stepped(add_back, fs, ct_agi);
@@ -556,6 +565,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CtParams) -> f64 {
     }
 
     // ---- minimum tax (1993+), only when there is federal AMT ----
+    let mut amcred_reported = 0.0;
     if let Some(a) = &p.amt {
         let xprefs_base = f.agi - if f.itemizes { i.mortgage } else { 0.0 };
         let sep_addback = a.fed_sep_cap.min(a.fed_sep_rate * (xprefs_base - a.fed_sep_threshold).max(0.0));
@@ -598,6 +608,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CtParams) -> f64 {
         }
         let gate = xln11 > 0.0 && f.amt > 0.0;
         let amcred = if gate { amcred_final } else { 0.0 };
+        amcred_reported = amcred;
         let amt = if gate { amt_final } else { 0.0 };
         statax = (statax - amcred).max(0.0);
         statax = (statax + amt).max(0.0);
@@ -635,6 +646,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &CtParams) -> f64 {
             earncr += bonus;
         }
     }
+    Detail {
+        agi: ct_agi,
+        exemptions: exemp,
+        taxable_income: taxinc,
+        property_credit: pcred,
+        eic: earncr,
+        credits: pcred + amcred_reported + earncr,
+        rate,
+        ..Default::default()
+    }
+    .record(t);
     statax - earncr
 }
 

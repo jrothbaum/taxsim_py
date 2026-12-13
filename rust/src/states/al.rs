@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, Fs, YearParams, STATUS_KEYS};
 use crate::states::{dividend_adjustment, dividend_exclusion_addback, law_year_is_exact};
@@ -120,7 +122,7 @@ impl AlParams {
     }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &AlParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &AlParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let sep = i.sepret();
@@ -222,12 +224,22 @@ pub fn tax(i: &Inp, f: &Fed, p: &AlParams) -> f64 {
     let taxinc = (agi - deduc - exemp).max(0.0);
 
     // ---- bracket tax: joint returns split income (tax on half, doubled) ----
-    let regtax = if y <= 1981 {
-        p.table.tax(taxinc)
+    let (regtax, rate) = if y <= 1981 {
+        (p.table.tax(taxinc), p.table.rate(taxinc))
     } else {
         let taxy = if fs == Fs::Joint { taxinc / 2.0 } else { taxinc };
         let stat = p.table.tax(taxy);
-        if fs == Fs::Joint { stat * 2.0 } else { stat }
+        (if fs == Fs::Joint { stat * 2.0 } else { stat }, p.table.rate(taxy))
     };
+    Detail {
+        agi,
+        exemptions: exemp,
+        standard_deduction: stded,
+        itemized_deductions: xitded,
+        taxable_income: taxinc,
+        rate,
+        ..Default::default()
+    }
+    .record(t);
     regtax.max(0.0) * 1.0
 }

@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, resolve_year, Fs, YearParams, STATUS_KEYS};
 use crate::payroll::round_half_even;
@@ -365,7 +367,7 @@ fn credit_by_group(c: &Credit, single_like: bool) -> (f64, f64) {
     if single_like { (c.start_single, c.limit_single) } else { (c.start_other, c.limit_other) }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &CoParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &CoParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let fs = i.fs();
     let is_joint = fs == Fs::Joint;
@@ -412,6 +414,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CoParams) -> f64 {
     let statax_before_credits;
     let co_agi;
     let taxinc;
+    let mut detail = Detail::default();
     if let (Some(old), Some(pc)) = (&p.old, &p.pre_credits) {
         // ---- property tax and heating credits for taxpayers 65 or older ----
         let single_like = matches!(fs, Fs::Single | Fs::Hoh);
@@ -472,6 +475,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &CoParams) -> f64 {
         taxinc = (co_agi - deduc - exemp - co_fedded).max(0.0);
 
         let mut statax = old.table.tax(taxinc) * old.multiplier;
+        detail.exemptions = exemp;
+        detail.standard_deduction = stded;
+        detail.itemized_deductions = xitded;
+        detail.rate = old.table.rate(taxinc);
         let (threshold, rate) = old.surcharge;
         statax += rate * (i.dividends + i.intrec - threshold * txp).max(0.0);
         if let Some((table, last)) = &old.food {
@@ -537,6 +544,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CoParams) -> f64 {
         }
         taxinc = t;
         let mut statax = taxinc * new.flat_rate;
+        detail.rate = new.flat_rate;
         // Minimum tax: a flat rate on the federal AMT base.
         let amt_income = f.agi - if f.itemizes { i.mortgage } else { 0.0 };
         let exemption = new.amt.exemption[fs as usize];
@@ -546,7 +554,6 @@ pub fn tax(i: &Inp, f: &Fed, p: &CoParams) -> f64 {
         statax += (altax - statax).max(0.0);
         statax_before_credits = statax;
     }
-    let _ = taxinc;
 
     // ---- sales tax refund, on modified AGI including all Social Security ----
     let coagi = f.agi - f.taxable_social_security + i.gssi;
@@ -615,5 +622,14 @@ pub fn tax(i: &Inp, f: &Fed, p: &CoParams) -> f64 {
 
     // The pre-1987 nonrefundable credits are limited to tax; the others are refundable.
     let statax = (statax_before_credits - foodcr - propcr - fuelcr).max(0.0);
+    Detail {
+        agi: co_agi,
+        taxable_income: taxinc,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits: propcr + fuelcr + foodcr + salesrefund + earncr + chcr + co_ctc,
+        ..detail
+    }
+    .record(t);
     statax - salesrefund - chcr - earncr - co_ctc
 }

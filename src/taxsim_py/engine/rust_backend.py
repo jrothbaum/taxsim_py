@@ -2,7 +2,10 @@
 
 One plugin expression takes the household inputs as a struct plus a config
 (the law year, or a column of them, a marginal-rate code or column, and the
-parameters directory) and returns a struct of the default outputs. Federal
+parameters directory) and returns a struct of the default outputs, plus any
+requested by name: a federal result, or a value a calculation records under the
+Python engine's column name (`rust/src/trace.rs`). The detailed outputs are the
+same `engine.detail` lines as in the Python engine, over the columns they read. Federal
 tax, payroll tax, the state tax, the itemizing choice, the state-tax feedback
 passes and the marginal rates all run inside it, reading the same YAML
 parameters as the Python calculators. Python remains the reference
@@ -30,6 +33,14 @@ import polars as pl
 from polars.plugins import register_plugin_function
 
 from taxsim_py.behavior import BehaviorProfile, CalculationMode
+from taxsim_py.engine.detail import (
+    DETAIL_NAME_TO_TAXSIM,
+    FEDERAL_DETAIL_COLUMNS,
+    STATE_DETAIL_COLUMNS,
+    detail_sources,
+    federal_detail,
+    state_detail,
+)
 from taxsim_py.engine.inputs import with_input_defaults
 from taxsim_py.engine.schema import PARAMETERS_ROOT
 
@@ -63,7 +74,7 @@ def engine(choice: str | None = None) -> str:
     return value
 
 
-def require_available(behavior: BehaviorProfile, detail: bool) -> None:
+def require_available(behavior: BehaviorProfile, keep_intermediate: bool) -> None:
     """Raise unless the compiled calculator can do this calculation at all."""
     if _plugin_path() is None:
         raise RuntimeError(
@@ -72,16 +83,15 @@ def require_available(behavior: BehaviorProfile, detail: bool) -> None:
         )
     if behavior.mode is not CalculationMode.STATUTORY:
         raise RuntimeError("engine='rust' implements statutory mode only; pass engine='python' for taxsim mode")
-    if detail:
-        raise RuntimeError(
-            "engine='rust' cannot produce detailed output (idtl 2 or keep_intermediate); pass engine='python'"
-        )
+    if keep_intermediate:
+        raise RuntimeError("engine='rust' cannot keep the intermediate columns; pass engine='python'")
 
 
 def expression(
     year: int | str,
     columns: Sequence[str] = (*_INPUTS, *_OPTIONAL_INPUTS),
     marginal: int | str | None = None,
+    outputs: Sequence[str] = (),
 ) -> pl.Expr:
     """The compiled calculator as an expression: a struct of the output columns.
 
@@ -89,8 +99,10 @@ def expression(
     row's law year. `marginal` is a TAXSIM marginal-rate code (`mtr`) for every row, or the
     name of a column of codes (0 for none); `frate` and `srate` are 0 without one.
     `columns` are the input columns, which must exist, hold no nulls and be numeric.
+    `outputs` adds struct fields by name: federal results (the plugin's `trace::FEDERAL_FIELDS`)
+    or values a calculation records under the Python engine's column name; 0 where none does.
     """
-    config = dict(parameters_root=str(PARAMETERS_ROOT))
+    config = dict(parameters_root=str(PARAMETERS_ROOT), outputs=list(outputs))
     inputs = list(columns)
     if isinstance(year, str):
         config["year_column"] = year
@@ -125,12 +137,17 @@ def lazy_taxes(
     output_columns: Sequence[str],
     supported_mstat: Sequence[int],
     last_year: int,
+    detail: bool = False,
+    taxsim_names: bool = False,
+    behavior: BehaviorProfile | None = None,
 ) -> pl.LazyFrame:
     """The input frame plus the output columns, as a lazy plan for the compiled calculator.
 
     The inputs are prepared (defaults, nulls, casts) in Polars exactly as for the Python
     calculation; only then does the plugin see them. The plan streams. `marginal` is one
     marginal-rate code for every row, or `marginal_values` an expression for each row's code.
+    `detail` adds the detailed outputs (`engine.detail`), renamed to TAXSIM's labels with
+    `taxsim_names`.
     """
     names = lf.collect_schema().names()
     year_expr = pl.lit(int(year)) if year is not None else pl.col(year_column).cast(pl.Int64)
@@ -162,7 +179,21 @@ def lazy_taxes(
     wide = wide.with_columns(pl.col(c).cast(pl.Float64).fill_null(0.0) for c in _OPTIONAL_INPUTS if c in have)
     inputs = [c for c in (*_INPUTS, *_OPTIONAL_INPUTS) if c in have]
     code = _MARGINAL if marginal_values is not None else marginal
-    computed = wide.with_columns(expression(_YEAR, inputs, code).alias(_RESULT))
+    sources = detail_sources() if detail else ()
+    computed = wide.with_columns(expression(_YEAR, inputs, code, sources).alias(_RESULT))
+    detail_names: list[str] = []
+    if detail:
+        # The detail lines read the calculation's columns beside the prepared inputs.
+        clash = set(sources) & set(computed.collect_schema().names())
+        if clash:
+            raise AssertionError(f"detail sources shadow input columns: {sorted(clash)}")
+        computed = computed.with_columns(pl.col(_RESULT).struct.field(s) for s in sources)
+        year = pl.col(_YEAR)
+        lines = [*federal_detail(computed, year, behavior), *state_detail(computed, behavior, year)]
+        computed = computed.with_columns(lines)
+        renames = DETAIL_NAME_TO_TAXSIM if taxsim_names else {}
+        detail_names = [renames.get(c, c) for c in (*FEDERAL_DETAIL_COLUMNS, *STATE_DETAIL_COLUMNS)]
+        computed = computed.rename(renames)
     added = {c: c for c in output_columns}
     added.update(year_outputs)
     if code is not None:
@@ -171,4 +202,5 @@ def lazy_taxes(
     return computed.select(
         *[pl.col(_KEPT + c).alias(c) for c in names],
         *[pl.col(_RESULT).struct.field(column).alias(name) for name, column in added.items()],
+        *[c for c in detail_names if c not in names],
     )

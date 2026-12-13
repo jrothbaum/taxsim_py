@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::common::Brackets;
+use crate::states::Detail;
+use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{self, get, load, num, Fs, YearParams};
 use crate::states::{law_year_is_exact, Interp, Tiers};
@@ -178,7 +180,7 @@ fn joint_credit(p: &OhParams, statax: f64, taxinc: f64, businc: f64, eligible: b
     if eligible { (statax - jcred).max(0.0) } else { statax }
 }
 
-pub fn tax(i: &Inp, f: &Fed, p: &OhParams) -> f64 {
+pub fn tax(i: &Inp, f: &Fed, p: &OhParams, t: &mut Trace) -> f64 {
     let y = p.year;
     let is_joint = i.fs() == Fs::Joint;
     let sep = i.sepret();
@@ -195,13 +197,14 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams) -> f64 {
     if y >= 1984 {
         agi -= f.taxable_social_security;
     }
-    let (mut businc, mut statb, mut busded_total) = (0.0, 0.0, 0.0);
+    let (mut businc, mut statb, mut busded_total, mut business_rate) = (0.0, 0.0, 0.0, 0.0);
     if let Some(b) = &p.business {
         let business = (i.psemp + i.ssemp).max(0.0);
         let busded = (b.share * business).min(b.cap / sep);
         busded_total = busded;
         businc = (business - busded).max(0.0);
         statb = b.brackets.tax(businc);
+        business_rate = b.brackets.rate(businc);
     }
 
     // ---- exemptions ----
@@ -247,6 +250,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams) -> f64 {
             }
         }
     };
+    let chcr = regcr;
     // Senior citizen credit, and from 1983 a retirement income credit by pensions.
     let senior = match &p.retirement {
         None => p.senior_credit,
@@ -290,9 +294,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams) -> f64 {
     }
 
     let mut statax;
+    let mut rate;
+    let mut earncr = 0.0;
     if y <= 1982 {
         statax = (p.table.tax(taxinc) - regcr).max(0.0);
         statax = joint_credit(p, statax, taxinc, businc, joint_eligible);
+        rate = p.table.rate(taxinc);
     } else if let Some(alternative) = p.exemption_deduction_alternative {
         // Method 1 (a deduction per exemption, then the joint credit) unless method 2
         // (a credit per exemption) is lower; the exemption credit applies once.
@@ -307,8 +314,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams) -> f64 {
         let method2 = joint_credit(p, stax2, taxinc, businc, joint_eligible);
         let final1 = (method1 - excred).max(0.0);
         statax = final1.min(method2);
+        rate = if method2 < final1 { p.table.rate(taxinc) } else { p.table.rate((taxinc - dedy).max(0.0)) };
     } else {
         statax = p.table.tax(taxinc);
+        rate = p.table.rate(taxinc);
         if let Some(zero) = p.zero_bracket {
             if taxinc <= zero {
                 statax = 0.0;
@@ -317,7 +326,6 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams) -> f64 {
         statax += statb;
         statax = (statax - regcr).max(0.0);
         statax = (statax - excred).max(0.0);
-        let mut earncr = 0.0;
         if let Some(c) = &p.eitc {
             earncr = c.rate * f.eitc;
             if let Some(limit) = c.income_limit {
@@ -334,10 +342,27 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams) -> f64 {
         statax = (statax - earncr).max(0.0);
     }
 
+    let mut credits = regcr + excred + earncr;
+    let mut chcr = chcr;
     if let Some(threshold) = p.no_tax_threshold {
         if taxinc <= threshold {
             statax = 0.0;
+            chcr = 0.0;
+            earncr = 0.0;
+            credits = 0.0;
+            rate = business_rate;
         }
     }
+    Detail {
+        agi,
+        exemptions: exemp,
+        taxable_income: taxinc,
+        child_care_credit: chcr,
+        eic: earncr,
+        credits,
+        rate,
+        ..Detail::default()
+    }
+    .record(t);
     statax * 1.0
 }
