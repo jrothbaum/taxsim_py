@@ -14,14 +14,14 @@
         <link rel="prev" href="../inputs/">
       
       
-        <link rel="next" href="../files/">
+        <link rel="next" href="../variables/">
       
       
         
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -281,6 +281,25 @@
     
   
   Outputs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../variables/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Calculated values
 
       </a>
     </li>
@@ -615,6 +634,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculated values
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../files/" class="md-nav__link">
         
   
@@ -709,10 +755,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
         
           
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
             
   
   
@@ -730,8 +776,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1211,11 +1257,18 @@ separate runs can leave nulls where one run lacks the column.</p>
 <td style="text-align: left;"><code>v45</code></td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>federal_qualified_business_income_deduction</code></td>
+<td style="text-align: left;"><code>qbid</code></td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>federal_nonrefundable_credits</code></td>
 <td style="text-align: left;"><code>credits</code></td>
 </tr>
 </tbody>
 </table>
+<p>TAXSIM has no column for the qualified business income deduction (IRC 199A, 2018
+on); <code>qbid</code> is this package's label. Taxsim mode reports TAXSIM's single-formula
+deduction, statutory mode the Form 8995 or 8995-A amount.</p>
 <p><strong>State</strong></p>
 <table>
 <thead>

@@ -1,0 +1,6409 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Dataframe-oriented Python implementation of NBER TAXSIM.">
+      
+      
+      
+      
+        <link rel="prev" href="../outputs/">
+      
+      
+        <link rel="next" href="../files/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Calculated values - taxsim-py</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#calculated-values" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="taxsim-py" class="md-header__button md-logo" aria-label="taxsim-py" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            taxsim-py
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Calculated values
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jrothbaum/taxsim_py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../calculate/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Calculating
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../inputs/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inputs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../outputs/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Outputs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Calculated values
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../files/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Files and command line
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../stata/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Stata
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../browser/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Browser
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../statutory_corrections/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="taxsim-py" class="md-nav__button md-logo" aria-label="taxsim-py" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    taxsim-py
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jrothbaum/taxsim_py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calculate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Outputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculated values
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculated values
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#detailed-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detailed outputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#federal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Federal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-worksheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State worksheet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By state
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="By state">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#al" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ak" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AK
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#az" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AZ
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AR
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#co" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#de" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DE
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DC
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ga" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ID
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#il" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ky" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KY
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#la" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#me" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ME
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#md" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ne" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NE
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NH
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nj" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NJ
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ny" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NY
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NC
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ND
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#oh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OH
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ok" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OK
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#or" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OR
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ri" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SC
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ut" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#va" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WV
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WI
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files and command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../browser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../statutory_corrections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TAXSIM errors and corrections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../statutory_audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit of the statutory side
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../state_2026_parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2026 state law, sources and verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../comparisons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comparison with TAXSIM and PolicyEngine, by state and year
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../policyengine_recent_state_comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PolicyEngine comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#detailed-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detailed outputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#federal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Federal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-worksheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State worksheet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By state
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="By state">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#al" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ak" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AK
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#az" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AZ
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AR
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#co" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#de" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DE
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DC
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ga" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ID
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#il" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ky" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KY
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#la" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#me" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ME
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#md" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ne" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NE
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NH
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nj" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NJ
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ny" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NY
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NC
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ND
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#oh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OH
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ok" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OK
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#or" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OR
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ri" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SC
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ut" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#va" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WV
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WI
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="calculated-values">Calculated values</h1>
+<p>Every value below can be requested by name with <code>calculate_taxes(..., outputs=[...])</code>,
+in either engine; it is returned beside the default outputs. A value is 0 on rows
+whose calculation does not set it: another state's value, or a year outside those
+listed. A name that is not on this page gives a warning and a column of 0.</p>
+<p>The names are the calculation's own working names. Dollar amounts are in the law
+year's dollars, as the calculation holds them; yes/no values are 1 or 0. The
+detailed outputs (<code>idtl=2</code>, see <a href="../outputs/">Outputs</a>) can be requested by name too.</p>
+<h2 id="detailed-outputs">Detailed outputs</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>TAXSIM label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>federal_nonrefundable_credits</code></td>
+<td><code>credits</code></td>
+</tr>
+<tr>
+<td><code>federal_adjusted_gross_income</code></td>
+<td><code>v10</code></td>
+</tr>
+<tr>
+<td><code>federal_taxable_unemployment_compensation</code></td>
+<td><code>v11</code></td>
+</tr>
+<tr>
+<td><code>federal_taxable_social_security_benefits</code></td>
+<td><code>v12</code></td>
+</tr>
+<tr>
+<td><code>federal_standard_deduction</code></td>
+<td><code>v13</code></td>
+</tr>
+<tr>
+<td><code>federal_personal_exemptions</code></td>
+<td><code>v14</code></td>
+</tr>
+<tr>
+<td><code>federal_exemption_phaseout</code></td>
+<td><code>v15</code></td>
+</tr>
+<tr>
+<td><code>federal_itemized_deduction_phaseout</code></td>
+<td><code>v16</code></td>
+</tr>
+<tr>
+<td><code>federal_itemized_deductions</code></td>
+<td><code>v17</code></td>
+</tr>
+<tr>
+<td><code>federal_taxable_income</code></td>
+<td><code>v18</code></td>
+</tr>
+<tr>
+<td><code>federal_income_tax_before_credits</code></td>
+<td><code>v19</code></td>
+</tr>
+<tr>
+<td><code>federal_exemption_surtax</code></td>
+<td><code>v20</code></td>
+</tr>
+<tr>
+<td><code>federal_general_tax_credit</code></td>
+<td><code>v21</code></td>
+</tr>
+<tr>
+<td><code>federal_child_tax_credit</code></td>
+<td><code>v22</code></td>
+</tr>
+<tr>
+<td><code>federal_additional_child_tax_credit</code></td>
+<td><code>v23</code></td>
+</tr>
+<tr>
+<td><code>federal_child_and_dependent_care_credit</code></td>
+<td><code>v24</code></td>
+</tr>
+<tr>
+<td><code>federal_earned_income_tax_credit</code></td>
+<td><code>v25</code></td>
+</tr>
+<tr>
+<td><code>federal_alternative_minimum_taxable_income</code></td>
+<td><code>v26</code></td>
+</tr>
+<tr>
+<td><code>federal_alternative_minimum_tax</code></td>
+<td><code>v27</code></td>
+</tr>
+<tr>
+<td><code>federal_regular_income_tax</code></td>
+<td><code>v28</code></td>
+</tr>
+<tr>
+<td><code>federal_payroll_tax</code></td>
+<td><code>v29</code></td>
+</tr>
+<tr>
+<td><code>federal_social_security_taxable_earnings</code></td>
+<td><code>v42</code></td>
+</tr>
+<tr>
+<td><code>federal_net_investment_income_tax</code></td>
+<td><code>v43</code></td>
+</tr>
+<tr>
+<td><code>federal_additional_medicare_tax</code></td>
+<td><code>v44</code></td>
+</tr>
+<tr>
+<td><code>federal_recovery_rebate_credit</code></td>
+<td><code>v45</code></td>
+</tr>
+<tr>
+<td><code>federal_qualified_business_income_deduction</code></td>
+<td><code>qbid</code></td>
+</tr>
+<tr>
+<td><code>state_household_income</code></td>
+<td><code>v30</code></td>
+</tr>
+<tr>
+<td><code>state_rent_paid</code></td>
+<td><code>v31</code></td>
+</tr>
+<tr>
+<td><code>state_adjusted_gross_income</code></td>
+<td><code>v32</code></td>
+</tr>
+<tr>
+<td><code>state_exemptions</code></td>
+<td><code>v33</code></td>
+</tr>
+<tr>
+<td><code>state_standard_deduction</code></td>
+<td><code>v34</code></td>
+</tr>
+<tr>
+<td><code>state_itemized_deductions</code></td>
+<td><code>v35</code></td>
+</tr>
+<tr>
+<td><code>state_taxable_income</code></td>
+<td><code>v36</code></td>
+</tr>
+<tr>
+<td><code>state_property_tax_credit</code></td>
+<td><code>v37</code></td>
+</tr>
+<tr>
+<td><code>state_child_and_dependent_care_credit</code></td>
+<td><code>v38</code></td>
+</tr>
+<tr>
+<td><code>state_earned_income_tax_credit</code></td>
+<td><code>v39</code></td>
+</tr>
+<tr>
+<td><code>state_total_credits</code></td>
+<td><code>v40</code></td>
+</tr>
+<tr>
+<td><code>state_marginal_rate_percent</code></td>
+<td><code>v41</code></td>
+</tr>
+<tr>
+<td><code>state_tax_before_credits</code></td>
+<td><code>staxbc</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="federal">Federal</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>actc</code></td>
+<td>1960-2026</td>
+<td>Additional child tax credit, the refundable part of the child tax credit.</td>
+</tr>
+<tr>
+<td><code>amt</code></td>
+<td>1960-2026</td>
+<td>Alternative minimum tax, the amount owed on top of the regular tax.</td>
+</tr>
+<tr>
+<td><code>amt_income</code></td>
+<td>1960-2026</td>
+<td>Alternative minimum taxable income before the exemption.</td>
+</tr>
+<tr>
+<td><code>analytic_alminc</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate (1987-2000) - AMT income above the exemption, which tells whether the AMT rate applies.</td>
+</tr>
+<tr>
+<td><code>analytic_amt_phasing</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - 1 when the AMT exemption is phasing out, else 0.</td>
+</tr>
+<tr>
+<td><code>analytic_ccc_expense</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - child care expenses that count for the child care credit.</td>
+</tr>
+<tr>
+<td><code>analytic_ctc</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - child tax credit after the income phase-out.</td>
+</tr>
+<tr>
+<td><code>analytic_ctc_phasing</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - 1 when the child tax credit is phasing out, else 0.</td>
+</tr>
+<tr>
+<td><code>analytic_dagidw</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - how much AGI rises per dollar of wages (above 1 where Social Security benefits become taxable).</td>
+</tr>
+<tr>
+<td><code>analytic_eitc_income</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - the income the EITC phase-out is measured on.</td>
+</tr>
+<tr>
+<td><code>analytic_elder_excess</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - AGI above the elderly credit's income limit, for taxpayers 65 or older.</td>
+</tr>
+<tr>
+<td><code>analytic_exemptions_base</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - personal exemptions before the phase-out.</td>
+</tr>
+<tr>
+<td><code>analytic_pded</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - 1 when the itemized deduction limitation applies, else 0.</td>
+</tr>
+<tr>
+<td><code>analytic_pexem</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - 1 when personal exemptions are phasing out, else 0.</td>
+</tr>
+<tr>
+<td><code>analytic_pssa</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - 1 when Social Security benefits are being taxed at the 50% rate, else 0.</td>
+</tr>
+<tr>
+<td><code>analytic_pssa1</code></td>
+<td>1987-2000</td>
+<td>Analytic marginal rate - 1 when Social Security benefits are being taxed at the 85% rate, else 0.</td>
+</tr>
+<tr>
+<td><code>analytic_rsave</code></td>
+<td>1988-1990</td>
+<td>Analytic marginal rate (1988-1990) - the rate of the 33% bubble from phasing out the 15% bracket.</td>
+</tr>
+<tr>
+<td><code>analytic_rxmp</code></td>
+<td>1988-1996</td>
+<td>Analytic marginal rate (1988-1996) - the added rate from the exemption surtax or phase-out.</td>
+</tr>
+<tr>
+<td><code>cares</code></td>
+<td>1960-2026</td>
+<td>Recovery rebate credit (2020-2021 Economic Impact Payments).</td>
+</tr>
+<tr>
+<td><code>ccc</code></td>
+<td>1960-2026</td>
+<td>Child and dependent care credit allowed, limited to tax.</td>
+</tr>
+<tr>
+<td><code>ccc_expense</code></td>
+<td>1987-2026</td>
+<td>Child care expenses that count for the credit, after the dollar and earned income limits.</td>
+</tr>
+<tr>
+<td><code>ccc_uncapped</code></td>
+<td>1960-2026</td>
+<td>Child and dependent care credit before the limit to tax.</td>
+</tr>
+<tr>
+<td><code>credit</code></td>
+<td>1960-2026</td>
+<td>Through 1986 - nonrefundable credits (child care, general and elderly credits), limited to tax.</td>
+</tr>
+<tr>
+<td><code>deduction_phaseout</code></td>
+<td>1987-2026</td>
+<td>Reduction of itemized deductions for high income (the Pease limitation).</td>
+</tr>
+<tr>
+<td><code>economic_stimulus_rebate</code></td>
+<td>1960-2026</td>
+<td>2008 economic stimulus rebate.</td>
+</tr>
+<tr>
+<td><code>eitc</code></td>
+<td>1960-2026</td>
+<td>Federal earned income tax credit.</td>
+</tr>
+<tr>
+<td><code>eitc_age_tested_before_filer_test</code></td>
+<td>1960-2026</td>
+<td>EITC that passes the age test, before the filing status test (read by Missouri).</td>
+</tr>
+<tr>
+<td><code>eitc_before_age_test</code></td>
+<td>1960-2026</td>
+<td>EITC before the age test for filers without children (read by Maine and others).</td>
+</tr>
+<tr>
+<td><code>eitc_before_filer_test</code></td>
+<td>1960-2026</td>
+<td>EITC before the filing status test (married filing separately, dependent filers).</td>
+</tr>
+<tr>
+<td><code>eitc_investment_disqualified</code></td>
+<td>1960-2026</td>
+<td>1 when investment income is over the EITC limit, else 0.</td>
+</tr>
+<tr>
+<td><code>eitc_investment_income</code></td>
+<td>1960-2026</td>
+<td>Investment income measured for the EITC limit.</td>
+</tr>
+<tr>
+<td><code>elderly_credit</code></td>
+<td>1987-2026</td>
+<td>Credit for the elderly, limited to tax.</td>
+</tr>
+<tr>
+<td><code>elderly_credit_raw</code></td>
+<td>1987-2026</td>
+<td>Credit for the elderly before the limit to tax.</td>
+</tr>
+<tr>
+<td><code>exemption_phaseout</code></td>
+<td>1987-2026</td>
+<td>Personal exemptions lost to the high-income phase-out.</td>
+</tr>
+<tr>
+<td><code>exemption_surtax</code></td>
+<td>1987-2026</td>
+<td>1988-1990 surtax recapturing the benefit of personal exemptions.</td>
+</tr>
+<tr>
+<td><code>federal_chcr</code></td>
+<td>1960-2026</td>
+<td>Federal child and dependent care credit as the states read it.</td>
+</tr>
+<tr>
+<td><code>federal_earned_income</code></td>
+<td>1987-2026</td>
+<td>Earned income - wages plus self-employment income, less the deduction for half of self-employment tax.</td>
+</tr>
+<tr>
+<td><code>federal_elder</code></td>
+<td>1960-2026</td>
+<td>Federal credit for the elderly as the states read it.</td>
+</tr>
+<tr>
+<td><code>federal_source_rate</code></td>
+<td>1960-2026</td>
+<td>Federal marginal rate on the income a state taxes, as some states use it.</td>
+</tr>
+<tr>
+<td><code>itemized_before_limit</code></td>
+<td>1960-2026</td>
+<td>Itemized deductions before the high-income limitation.</td>
+</tr>
+<tr>
+<td><code>itemized_deduction</code></td>
+<td>1960-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+<tr>
+<td><code>itemizes</code></td>
+<td>1960-2026</td>
+<td>1 when the return itemizes, else 0.</td>
+</tr>
+<tr>
+<td><code>ltg</code></td>
+<td>1960-2026</td>
+<td>Long-term gains and qualified dividends taxed at the capital gains rates.</td>
+</tr>
+<tr>
+<td><code>making_work_pay</code></td>
+<td>1960-2026</td>
+<td>Making Work Pay credit (2009-2010).</td>
+</tr>
+<tr>
+<td><code>max_credit</code></td>
+<td>1987-2026</td>
+<td>EITC maximum credit for the household's number of children and filing status.</td>
+</tr>
+<tr>
+<td><code>niit</code></td>
+<td>1960-2026</td>
+<td>Net investment income tax (3.8% from 2013).</td>
+</tr>
+<tr>
+<td><code>nonrefundable_credits</code></td>
+<td>1960-2026</td>
+<td>Nonrefundable credits other than the child credits.</td>
+</tr>
+<tr>
+<td><code>num_children</code></td>
+<td>1987-2026</td>
+<td>Children counted for the EITC (0 to 3).</td>
+</tr>
+<tr>
+<td><code>odc</code></td>
+<td>1960-2026</td>
+<td>Nonrefundable child tax credit, including the credit for other dependents.</td>
+</tr>
+<tr>
+<td><code>own_fica_primary</code></td>
+<td>1960-2026</td>
+<td>The primary earner's own payroll tax - the employee share on wages plus self-employment tax.</td>
+</tr>
+<tr>
+<td><code>own_fica_secondary</code></td>
+<td>1960-2026</td>
+<td>The spouse's own payroll tax - the employee share on wages plus self-employment tax.</td>
+</tr>
+<tr>
+<td><code>own_wage_fica_primary</code></td>
+<td>1960-2026</td>
+<td>The employee share of payroll tax on the primary earner's wages.</td>
+</tr>
+<tr>
+<td><code>own_wage_fica_secondary</code></td>
+<td>1960-2026</td>
+<td>The employee share of payroll tax on the spouse's wages.</td>
+</tr>
+<tr>
+<td><code>payroll_setax</code></td>
+<td>1960-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>payroll_setax_primary</code></td>
+<td>1960-2026</td>
+<td>The primary earner's self-employment tax.</td>
+</tr>
+<tr>
+<td><code>payroll_setax_secondary</code></td>
+<td>1960-2026</td>
+<td>The spouse's self-employment tax.</td>
+</tr>
+<tr>
+<td><code>personal_exemptions</code></td>
+<td>1960-2026</td>
+<td>Personal exemptions allowed, after the phase-out.</td>
+</tr>
+<tr>
+<td><code>phaseout_start</code></td>
+<td>1987-2026</td>
+<td>Income at which the EITC starts to phase out, for the household's children and filing status.</td>
+</tr>
+<tr>
+<td><code>pre1987_alminy</code></td>
+<td>1960-1986</td>
+<td>Through 1986 - income subject to the alternative minimum tax.</td>
+</tr>
+<tr>
+<td><code>pre1987_almtax</code></td>
+<td>1960-2026</td>
+<td>Through 1986 - minimum tax added to the regular tax.</td>
+</tr>
+<tr>
+<td><code>pre1987_amex</code></td>
+<td>1960-2026</td>
+<td>Through 1986 - personal exemptions.</td>
+</tr>
+<tr>
+<td><code>pre1987_capded</code></td>
+<td>1960-2026</td>
+<td>Through 1986 - capital gains deduction (the excluded share of long-term gains).</td>
+</tr>
+<tr>
+<td><code>pre1987_capgn</code></td>
+<td>1960-2026</td>
+<td>Through 1986 - net capital gain included in AGI.</td>
+</tr>
+<tr>
+<td><code>pre1987_chcr</code></td>
+<td>1960-2026</td>
+<td>Through 1986 - child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>pre1987_deduc</code></td>
+<td>1960-2026</td>
+<td>Through 1986 - itemized deductions when the return itemizes, else 0.</td>
+</tr>
+<tr>
+<td><code>pre1987_earncr</code></td>
+<td>1960-2026</td>
+<td>Through 1986 - earned income credit.</td>
+</tr>
+<tr>
+<td><code>pre1987_gencr</code></td>
+<td>1960-1986</td>
+<td>Through 1986 - general tax credit.</td>
+</tr>
+<tr>
+<td><code>pre1987_itemizes</code></td>
+<td>1977-1986</td>
+<td>Through 1986 - 1 when the return itemizes, else 0.</td>
+</tr>
+<tr>
+<td><code>pre1987_pref</code></td>
+<td>1960-2026</td>
+<td>Through 1986 - tax preference income, as the states read it.</td>
+</tr>
+<tr>
+<td><code>pre1987_pretax</code></td>
+<td>1960-2026</td>
+<td>Through 1986 - the largest of the tax measures (regular, before credits, minimum tax, final), as some states read it.</td>
+</tr>
+<tr>
+<td><code>pre1987_taxbc</code></td>
+<td>1960-2026</td>
+<td>Through 1986 - income tax before credits.</td>
+</tr>
+<tr>
+<td><code>pre1987_taxinc</code></td>
+<td>1960-1986</td>
+<td>Through 1986 - taxable income.</td>
+</tr>
+<tr>
+<td><code>pre1987_twoded</code></td>
+<td>1960-2026</td>
+<td>1982-1986 - deduction for two-earner married couples.</td>
+</tr>
+<tr>
+<td><code>pre1987_zbr</code></td>
+<td>1960-1986</td>
+<td>Through 1986 - zero bracket amount (the standard deduction built into the tax tables).</td>
+</tr>
+<tr>
+<td><code>qbi_deduction</code></td>
+<td>1960-2026</td>
+<td>Qualified business income deduction (2018 on).</td>
+</tr>
+<tr>
+<td><code>rate_in</code></td>
+<td>1987-2026</td>
+<td>EITC phase-in rate for the household's children.</td>
+</tr>
+<tr>
+<td><code>rate_out</code></td>
+<td>1987-2026</td>
+<td>EITC phase-out rate for the household's children.</td>
+</tr>
+<tr>
+<td><code>recovery_rebate_credit</code></td>
+<td>1960-2026</td>
+<td>Recovery rebate credit (2020-2021 Economic Impact Payments).</td>
+</tr>
+<tr>
+<td><code>reported_child_credit</code></td>
+<td>1987-2026</td>
+<td>The nonrefundable child credit as TAXSIM reports it in its credit total.</td>
+</tr>
+<tr>
+<td><code>reported_nonrefundable_credits</code></td>
+<td>1960-2026</td>
+<td>Nonrefundable credits as TAXSIM reports them.</td>
+</tr>
+<tr>
+<td><code>salt_capped</code></td>
+<td>1960-2026</td>
+<td>State and local taxes deducted, after the cap from 2018.</td>
+</tr>
+<tr>
+<td><code>schedule_tax</code></td>
+<td>1960-2026</td>
+<td>Tax from the rate schedule, before surtaxes and the capital gains rates.</td>
+</tr>
+<tr>
+<td><code>se_adjustment</code></td>
+<td>1960-2026</td>
+<td>Deduction for half of self-employment tax.</td>
+</tr>
+<tr>
+<td><code>senior_deduction</code></td>
+<td>1987-2026</td>
+<td>Deduction for taxpayers 65 or older (2025-2028).</td>
+</tr>
+<tr>
+<td><code>setax</code></td>
+<td>1960-2026</td>
+<td>Self-employment tax as the income tax uses it (1987 on; 0 before).</td>
+</tr>
+<tr>
+<td><code>setax_qbi</code></td>
+<td>1987-2026</td>
+<td>Self-employment tax on qualified business income, which reduces that income for the QBI deduction.</td>
+</tr>
+<tr>
+<td><code>setax_sstb</code></td>
+<td>1987-2026</td>
+<td>Self-employment tax on income from specified service businesses, for the QBI deduction.</td>
+</tr>
+<tr>
+<td><code>social_security_earnings</code></td>
+<td>1960-2026</td>
+<td>Earnings subject to the Social Security wage base.</td>
+</tr>
+<tr>
+<td><code>standard_deduction</code></td>
+<td>1960-2026</td>
+<td>Standard deduction, including the additional amounts for age and blindness.</td>
+</tr>
+<tr>
+<td><code>state_sales_or_income_tax_ded</code></td>
+<td>1960-2026</td>
+<td>State income tax (or sales tax) deducted on the federal return.</td>
+</tr>
+<tr>
+<td><code>tax_before_credits</code></td>
+<td>1960-2026</td>
+<td>Income tax before credits, including the AMT.</td>
+</tr>
+<tr>
+<td><code>taxable_social_security</code></td>
+<td>1960-2026</td>
+<td>Taxable Social Security benefits.</td>
+</tr>
+<tr>
+<td><code>telephone_excise_credit</code></td>
+<td>1987-2026</td>
+<td>2006 telephone excise tax refund.</td>
+</tr>
+<tr>
+<td><code>wages</code></td>
+<td>1960-2026</td>
+<td>Wages of primary and spouse.</td>
+</tr>
+<tr>
+<td><code>zero_bracket_zeroed</code></td>
+<td>1960-2026</td>
+<td>1 on the forced-itemizing pass before 2024, when states may not use the federal standard deduction, else 0.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="state-worksheet">State worksheet</h2>
+<p>Set by the states whose law has the item; the years are those in which any state sets it.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state_adjusted_gross_income</code></td>
+<td>1977-2026</td>
+<td>State adjusted gross income.</td>
+</tr>
+<tr>
+<td><code>state_child_and_dependent_care_credit</code></td>
+<td>1977-2026</td>
+<td>State child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>state_earned_income_tax_credit</code></td>
+<td>1977-2026</td>
+<td>State earned income tax credit.</td>
+</tr>
+<tr>
+<td><code>state_exemptions</code></td>
+<td>1977-2026</td>
+<td>State personal exemptions.</td>
+</tr>
+<tr>
+<td><code>state_itemized_deductions</code></td>
+<td>1977-2026</td>
+<td>State itemized deductions.</td>
+</tr>
+<tr>
+<td><code>state_marginal_rate</code></td>
+<td>1977-2026</td>
+<td>State statutory marginal rate on the last dollar of taxable income (a share, not percent).</td>
+</tr>
+<tr>
+<td><code>state_property_credit</code></td>
+<td>1977-2026</td>
+<td>State property tax credit.</td>
+</tr>
+<tr>
+<td><code>state_standard_deduction</code></td>
+<td>1977-2026</td>
+<td>State standard deduction.</td>
+</tr>
+<tr>
+<td><code>state_taxable_income</code></td>
+<td>1977-2026</td>
+<td>State taxable income.</td>
+</tr>
+<tr>
+<td><code>state_total_credits</code></td>
+<td>1977-2026</td>
+<td>State credits in total.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="by-state">By state</h2>
+<h3 id="al">AL</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>al_agi</code></td>
+<td>1977-2026</td>
+<td>Alabama AGI - federal AGI with the federal-only adjustments added back, less exempt pensions.</td>
+</tr>
+<tr>
+<td><code>al_agimax</code></td>
+<td>2007-2021</td>
+<td>Income at which the standard deduction reaches its minimum (2007-2021).</td>
+</tr>
+<tr>
+<td><code>al_agimin</code></td>
+<td>2007-2021</td>
+<td>Income at which the standard deduction starts to phase down (2007-2021).</td>
+</tr>
+<tr>
+<td><code>al_capital_loss_excess</code></td>
+<td>1977-2026</td>
+<td>Capital loss beyond the federal limit, which Alabama deducts in full.</td>
+</tr>
+<tr>
+<td><code>al_deduc</code></td>
+<td>1977-2026</td>
+<td>Total deductions - the larger of standard and itemized, plus federal income tax.</td>
+</tr>
+<tr>
+<td><code>al_deduc_before_fedtax</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>al_dep_exemp</code></td>
+<td>1977-2026</td>
+<td>Dependent exemptions.</td>
+</tr>
+<tr>
+<td><code>al_dividend_addback</code></td>
+<td>1977-2026</td>
+<td>Federal dividend exclusion added back (through 1986).</td>
+</tr>
+<tr>
+<td><code>al_excess</code></td>
+<td>2007-2021</td>
+<td>AGI above the start of the standard deduction phase-down (2007-2021).</td>
+</tr>
+<tr>
+<td><code>al_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal plus dependent exemptions.</td>
+</tr>
+<tr>
+<td><code>al_exemp_base</code></td>
+<td>1977-2026</td>
+<td>Personal exemption for the filing status.</td>
+</tr>
+<tr>
+<td><code>al_fedtax</code></td>
+<td>1977-2026</td>
+<td>Federal income tax deducted.</td>
+</tr>
+<tr>
+<td><code>al_fica_addback</code></td>
+<td>1982-2026</td>
+<td>Payroll tax on wages that Alabama allows as an itemized deduction.</td>
+</tr>
+<tr>
+<td><code>al_regtax</code></td>
+<td>1977-2026</td>
+<td>Alabama income tax.</td>
+</tr>
+<tr>
+<td><code>al_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>al_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>al_setax_addback</code></td>
+<td>1977-2026</td>
+<td>Federal deduction for half of self-employment tax, added back.</td>
+</tr>
+<tr>
+<td><code>al_stat</code></td>
+<td>1982-2026</td>
+<td>Tax on half of taxable income for joint returns (doubled for the total), or on all of it otherwise.</td>
+</tr>
+<tr>
+<td><code>al_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>al_stmax</code></td>
+<td>2007-2021</td>
+<td>Largest standard deduction, below the phase-down (2007-2021).</td>
+</tr>
+<tr>
+<td><code>al_stmin</code></td>
+<td>2007-2021</td>
+<td>Smallest standard deduction, above the phase-down (2007-2021).</td>
+</tr>
+<tr>
+<td><code>al_taxable_ui</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation taxed federally, which Alabama exempts.</td>
+</tr>
+<tr>
+<td><code>al_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>al_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>al_taxy</code></td>
+<td>1982-2026</td>
+<td>Income the tax table is applied to - half of taxable income for joint returns.</td>
+</tr>
+<tr>
+<td><code>al_tga</code></td>
+<td>2007-2021</td>
+<td>Standard deduction lost per dollar of AGI in the phase-down (2007-2021).</td>
+</tr>
+<tr>
+<td><code>al_twoded_addback</code></td>
+<td>1977-2026</td>
+<td>Federal two-earner deduction added back (1982-1986).</td>
+</tr>
+<tr>
+<td><code>al_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions, including payroll taxes paid.</td>
+</tr>
+<tr>
+<td><code>al_xitded_base</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions before payroll taxes.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ak">AK</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ak_flat_credit</code></td>
+<td>1977-1979</td>
+<td>Flat tax credit per return, doubled for joint returns (1977-1979).</td>
+</tr>
+<tr>
+<td><code>ak_regtax</code></td>
+<td>1977-1979</td>
+<td>Tax from the rate schedule.</td>
+</tr>
+<tr>
+<td><code>ak_stded</code></td>
+<td>1977-1979</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>ak_taxinc</code></td>
+<td>1977-1979</td>
+<td>Taxable income - federal AGI less the standard deduction.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="az">AZ</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>az_after_famcr</code></td>
+<td>1977-2026</td>
+<td>Tax after the family and dependent credits.</td>
+</tr>
+<tr>
+<td><code>az_ag</code></td>
+<td>1977-2026</td>
+<td>Arizona AGI, floored at 0.</td>
+</tr>
+<tr>
+<td><code>az_agi</code></td>
+<td>1977-2026</td>
+<td>Arizona AGI - after the federal income tax deduction through 1989.</td>
+</tr>
+<tr>
+<td><code>az_agi_1</code></td>
+<td>1977-2026</td>
+<td>Federal AGI with Arizona's additions and subtractions, before the federal tax deduction.</td>
+</tr>
+<tr>
+<td><code>az_childcare_ded</code></td>
+<td>1977-1990</td>
+<td>Child care expenses deducted (through 1990).</td>
+</tr>
+<tr>
+<td><code>az_cphase</code></td>
+<td>2019-2026</td>
+<td>Income at which the dependent credit starts to phase out (2019 on).</td>
+</tr>
+<tr>
+<td><code>az_credit</code></td>
+<td>1977-2026</td>
+<td>Property tax credit or renter credit, whichever is larger.</td>
+</tr>
+<tr>
+<td><code>az_ctc</code></td>
+<td>1977-2026</td>
+<td>Dependent tax credit after the phase-out (2019 on).</td>
+</tr>
+<tr>
+<td><code>az_ctc_raw</code></td>
+<td>2019-2026</td>
+<td>Dependent tax credit before the phase-out.</td>
+</tr>
+<tr>
+<td><code>az_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>az_div_addback</code></td>
+<td>1977-2026</td>
+<td>Federal dividend exclusion added back (through 1980).</td>
+</tr>
+<tr>
+<td><code>az_earncr</code></td>
+<td>1977-2026</td>
+<td>Federal earned income credit, deducted with federal tax (through 1989).</td>
+</tr>
+<tr>
+<td><code>az_excise</code></td>
+<td>1977-2026</td>
+<td>Excise tax credit for low-income households.</td>
+</tr>
+<tr>
+<td><code>az_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal, dependent and age exemptions.</td>
+</tr>
+<tr>
+<td><code>az_fagi</code></td>
+<td>1995-2026</td>
+<td>Income limit for the family income tax credit.</td>
+</tr>
+<tr>
+<td><code>az_famcr</code></td>
+<td>1977-2026</td>
+<td>Family income tax credit.</td>
+</tr>
+<tr>
+<td><code>az_famlim</code></td>
+<td>1995-2026</td>
+<td>Most the family income tax credit can be.</td>
+</tr>
+<tr>
+<td><code>az_fedtax</code></td>
+<td>1977-1989</td>
+<td>Federal income tax deducted (through 1989).</td>
+</tr>
+<tr>
+<td><code>az_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income, for the property tax credit.</td>
+</tr>
+<tr>
+<td><code>az_nchild</code></td>
+<td>1977-2026</td>
+<td>Dependents counted for exemptions.</td>
+</tr>
+<tr>
+<td><code>az_phas</code></td>
+<td>1991-2017</td>
+<td>Income at which itemized deductions start to be limited (1991-2017).</td>
+</tr>
+<tr>
+<td><code>az_raw_itemized</code></td>
+<td>1977-2026</td>
+<td>Property tax, other taxes and mortgage interest.</td>
+</tr>
+<tr>
+<td><code>az_reduce_raw</code></td>
+<td>1991-2017</td>
+<td>Reduction of itemized deductions for high income, before the share applied.</td>
+</tr>
+<tr>
+<td><code>az_regtax</code></td>
+<td>1977-2026</td>
+<td>Tax from the rate schedule.</td>
+</tr>
+<tr>
+<td><code>az_rich</code></td>
+<td>1977-2026</td>
+<td>1 for joint and head of household returns, which use the higher brackets, else 0.</td>
+</tr>
+<tr>
+<td><code>az_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>az_stat</code></td>
+<td>2019-2026</td>
+<td>Tax on half of taxable income for joint and head of household returns (2019 on).</td>
+</tr>
+<tr>
+<td><code>az_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>az_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>az_taxy</code></td>
+<td>2019-2026</td>
+<td>Income the tax table is applied to - half of taxable income for joint and head of household returns.</td>
+</tr>
+<tr>
+<td><code>az_twoded_addback</code></td>
+<td>1977-2026</td>
+<td>Federal two-earner deduction added back.</td>
+</tr>
+<tr>
+<td><code>az_txp</code></td>
+<td>1977-2026</td>
+<td>Taxpayers counted for exemptions - 2 for head of household.</td>
+</tr>
+<tr>
+<td><code>az_txp_raw</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>az_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+<tr>
+<td><code>az_xitded_base</code></td>
+<td>1991-2026</td>
+<td>Itemized deductions before the high-income limitation.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ar">AR</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ar_ag</code></td>
+<td>1977-2026</td>
+<td>Arkansas AGI, floored at 0.</td>
+</tr>
+<tr>
+<td><code>ar_agi</code></td>
+<td>1977-2026</td>
+<td>Arkansas gross income - wages, dividends, interest, capital gains, business, pension and Schedule E income, less exempt pensions.</td>
+</tr>
+<tr>
+<td><code>ar_agi_higher_earner</code></td>
+<td>1977-2026</td>
+<td>The higher earner's share of Arkansas income, for spouses filing separately on one return.</td>
+</tr>
+<tr>
+<td><code>ar_agi_lower_earner</code></td>
+<td>1977-2026</td>
+<td>The lower earner's share of Arkansas income.</td>
+</tr>
+<tr>
+<td><code>ar_business</code></td>
+<td>1977-2026</td>
+<td>Business and professional income of both spouses.</td>
+</tr>
+<tr>
+<td><code>ar_capgn</code></td>
+<td>1977-2026</td>
+<td>Capital gain included in income (the taxable share of long-term gains from 1999).</td>
+</tr>
+<tr>
+<td><code>ar_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>ar_credit</code></td>
+<td>1977-2026</td>
+<td>Credits subtracted from tax - child care, personal and other credits.</td>
+</tr>
+<tr>
+<td><code>ar_dedh</code></td>
+<td>1977-2026</td>
+<td>The higher earner's deduction - half the standard deduction or their share of itemized deductions.</td>
+</tr>
+<tr>
+<td><code>ar_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>ar_dedw</code></td>
+<td>1977-2026</td>
+<td>The lower earner's deduction.</td>
+</tr>
+<tr>
+<td><code>ar_gcred</code></td>
+<td>1977-2026</td>
+<td>Personal tax credits for taxpayers, dependents and age.</td>
+</tr>
+<tr>
+<td><code>ar_low_income_eligible</code></td>
+<td>1977-2026</td>
+<td>1 when the low-income tax tables can apply (not married filing separately), else 0.</td>
+</tr>
+<tr>
+<td><code>ar_override</code></td>
+<td>1991-2021</td>
+<td>Tax from the low-income tax tables where they apply, else 0 (1991-2021).</td>
+</tr>
+<tr>
+<td><code>ar_phas</code></td>
+<td>1991-2009, 2013-2017</td>
+<td>Income at which itemized deductions start to be limited.</td>
+</tr>
+<tr>
+<td><code>ar_reduce</code></td>
+<td>1991-2017</td>
+<td>Reduction of itemized deductions for high income.</td>
+</tr>
+<tr>
+<td><code>ar_schede</code></td>
+<td>1977-2026</td>
+<td>Schedule E income - other property income and S corporation income.</td>
+</tr>
+<tr>
+<td><code>ar_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>ar_statax</code></td>
+<td>1977-2026</td>
+<td>Tax before credits, after the low-income tables and the capital gains credit.</td>
+</tr>
+<tr>
+<td><code>ar_statutory_extra_credit</code></td>
+<td>1977-2026</td>
+<td>Other income-tested credits (tax relief credits) under the law of the year.</td>
+</tr>
+<tr>
+<td><code>ar_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>ar_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>ar_taxinh</code></td>
+<td>1977-2026</td>
+<td>The higher earner's taxable income on a split joint return.</td>
+</tr>
+<tr>
+<td><code>ar_taxinw</code></td>
+<td>1977-2026</td>
+<td>The lower earner's taxable income on a split joint return.</td>
+</tr>
+<tr>
+<td><code>ar_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>ar_work</code></td>
+<td>1977-2026</td>
+<td>Working taxpayer credit (through the 1980s).</td>
+</tr>
+<tr>
+<td><code>ar_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+<tr>
+<td><code>ar_xitded_base</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions before the high-income limitation.</td>
+</tr>
+<tr>
+<td><code>ar_xitdh</code></td>
+<td>1977-2026</td>
+<td>The higher earner's share of itemized deductions.</td>
+</tr>
+<tr>
+<td><code>ar_xitdw</code></td>
+<td>1977-2026</td>
+<td>The lower earner's share of itemized deductions.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ca">CA</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ca_agi</code></td>
+<td>1977-2026</td>
+<td>California AGI.</td>
+</tr>
+<tr>
+<td><code>ca_ajnt</code></td>
+<td>1977-2026</td>
+<td>2 for joint returns, which are taxed as twice the tax on half the income, else 1.</td>
+</tr>
+<tr>
+<td><code>ca_amt</code></td>
+<td>1977-2026</td>
+<td>Alternative minimum tax (1987 on).</td>
+</tr>
+<tr>
+<td><code>ca_cg</code></td>
+<td>1977-1986</td>
+<td>Capital gain included in income (through 1986).</td>
+</tr>
+<tr>
+<td><code>ca_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>ca_deduc</code></td>
+<td>1977-2026</td>
+<td>Deduction taken - the larger of standard and itemized (1982-1986 the itemized excess over the standard).</td>
+</tr>
+<tr>
+<td><code>ca_earncr</code></td>
+<td>1977-2026</td>
+<td>California earned income tax credit.</td>
+</tr>
+<tr>
+<td><code>ca_excrd</code></td>
+<td>1977-2026</td>
+<td>Exemption credits for taxpayers, age and dependents, after the phase-out.</td>
+</tr>
+<tr>
+<td><code>ca_gross_se</code></td>
+<td>1977-1986</td>
+<td>Self-employment income of both spouses (through 1986).</td>
+</tr>
+<tr>
+<td><code>ca_hoh</code></td>
+<td>1977-2026</td>
+<td>1 for head of household returns, else 0.</td>
+</tr>
+<tr>
+<td><code>ca_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income, for the low-income credit.</td>
+</tr>
+<tr>
+<td><code>ca_lowcr</code></td>
+<td>1977-2026</td>
+<td>Low-income credit.</td>
+</tr>
+<tr>
+<td><code>ca_noncr</code></td>
+<td>1977-2026</td>
+<td>Nonrefundable credits - exemption credits plus the low-income credit.</td>
+</tr>
+<tr>
+<td><code>ca_phaded2</code></td>
+<td>1991-2026</td>
+<td>Income at which exemption credits start to phase out.</td>
+</tr>
+<tr>
+<td><code>ca_rcred</code></td>
+<td>1977-2026</td>
+<td>Renter's credit.</td>
+</tr>
+<tr>
+<td><code>ca_reduce</code></td>
+<td>1987-2026</td>
+<td>Reduction of itemized deductions for high income (1987 on).</td>
+</tr>
+<tr>
+<td><code>ca_regtax</code></td>
+<td>1977-2026</td>
+<td>Tax from the rate schedule.</td>
+</tr>
+<tr>
+<td><code>ca_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>ca_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>ca_statax</code></td>
+<td>1977-2026</td>
+<td>Tax after credits and the AMT, before the EITC and young child credit.</td>
+</tr>
+<tr>
+<td><code>ca_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>ca_subtra</code></td>
+<td>1987-2026</td>
+<td>Subtractions from federal AGI - unemployment compensation and Social Security (1987 on).</td>
+</tr>
+<tr>
+<td><code>ca_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>ca_totinc</code></td>
+<td>1977-1986</td>
+<td>Total income built from its parts (through 1986).</td>
+</tr>
+<tr>
+<td><code>ca_txp</code></td>
+<td>1977-2026</td>
+<td>Taxpayers counted for the standard deduction - 2 for head of household.</td>
+</tr>
+<tr>
+<td><code>ca_txp_raw</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>ca_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+<tr>
+<td><code>ca_xitded_base</code></td>
+<td>1987-2026</td>
+<td>Itemized deductions before the high-income limitation (1987 on).</td>
+</tr>
+<tr>
+<td><code>ca_young</code></td>
+<td>1977-2026</td>
+<td>Young child tax credit.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="co">CO</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>co_ag</code></td>
+<td>1977-1986</td>
+<td>Colorado AGI, floored at 0 (through 1986).</td>
+</tr>
+<tr>
+<td><code>co_agi</code></td>
+<td>1977-2026</td>
+<td>Colorado AGI (federal AGI from 1987).</td>
+</tr>
+<tr>
+<td><code>co_agi_1</code></td>
+<td>1977-1986</td>
+<td>Colorado AGI before the pension exclusion (through 1986).</td>
+</tr>
+<tr>
+<td><code>co_altax</code></td>
+<td>1987-2026</td>
+<td>Alternative minimum tax at Colorado's flat rate on the federal AMT base (1987 on).</td>
+</tr>
+<tr>
+<td><code>co_amt</code></td>
+<td>1977-2026</td>
+<td>Minimum tax as a separate figure; always 0 (it is part of the tax).</td>
+</tr>
+<tr>
+<td><code>co_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>co_deduc</code></td>
+<td>1977-1986</td>
+<td>The larger of the standard and itemized deductions (through 1986).</td>
+</tr>
+<tr>
+<td><code>co_earncr</code></td>
+<td>1977-2026</td>
+<td>Colorado earned income tax credit.</td>
+</tr>
+<tr>
+<td><code>co_exemp</code></td>
+<td>1977-1986</td>
+<td>Personal exemptions (through 1986).</td>
+</tr>
+<tr>
+<td><code>co_exemps</code></td>
+<td>1977-2026</td>
+<td>Number of exemptions - taxpayers, dependents and age.</td>
+</tr>
+<tr>
+<td><code>co_fedded</code></td>
+<td>1977-1986</td>
+<td>Federal income tax deducted (through 1986).</td>
+</tr>
+<tr>
+<td><code>co_foodcr</code></td>
+<td>1977-2026</td>
+<td>Food sales tax credit.</td>
+</tr>
+<tr>
+<td><code>co_fuelcr</code></td>
+<td>1977-2026</td>
+<td>Heating fuel credit for taxpayers 65 or older.</td>
+</tr>
+<tr>
+<td><code>co_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income, for the property tax and heating credits.</td>
+</tr>
+<tr>
+<td><code>co_pension_exclusion</code></td>
+<td>1977-2026</td>
+<td>Pension and Social Security subtraction.</td>
+</tr>
+<tr>
+<td><code>co_propcr</code></td>
+<td>1977-2026</td>
+<td>Property tax credit for taxpayers 65 or older.</td>
+</tr>
+<tr>
+<td><code>co_salesrefund</code></td>
+<td>1977-2026</td>
+<td>Sales tax refund (TABOR refund) and senior housing credit.</td>
+</tr>
+<tr>
+<td><code>co_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>co_statax</code></td>
+<td>1977-2026</td>
+<td>Tax after the nonrefundable credits, before refundable credits.</td>
+</tr>
+<tr>
+<td><code>co_stded</code></td>
+<td>1977-1986</td>
+<td>Standard deduction (through 1986).</td>
+</tr>
+<tr>
+<td><code>co_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>co_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>co_xitded</code></td>
+<td>1977-1986</td>
+<td>Itemized deductions (through 1986).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ct">CT</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ct_agi</code></td>
+<td>1977-2026</td>
+<td>Connecticut AGI - federal AGI less the pension deduction and exempt Social Security.</td>
+</tr>
+<tr>
+<td><code>ct_amcred</code></td>
+<td>1977-2026</td>
+<td>Minimum tax credit allowed, when there is federal AMT.</td>
+</tr>
+<tr>
+<td><code>ct_amt</code></td>
+<td>1993-2026</td>
+<td>Net minimum tax added, when there is federal AMT (1993 on).</td>
+</tr>
+<tr>
+<td><code>ct_amt_final</code></td>
+<td>2013-2026</td>
+<td>Minimum tax before the test for federal AMT (2013 on).</td>
+</tr>
+<tr>
+<td><code>ct_cgtax</code></td>
+<td>1977-2026</td>
+<td>Tax on capital gains (through 1990 the capital gains tax; 0 under the brackets).</td>
+</tr>
+<tr>
+<td><code>ct_credp</code></td>
+<td>1991-2026</td>
+<td>Personal tax credit, as a share of tax (1991 on).</td>
+</tr>
+<tr>
+<td><code>ct_divtax</code></td>
+<td>1977-2026</td>
+<td>Tax on dividends and interest (through 1990).</td>
+</tr>
+<tr>
+<td><code>ct_earncr</code></td>
+<td>1977-2026</td>
+<td>Connecticut earned income tax credit.</td>
+</tr>
+<tr>
+<td><code>ct_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal exemption after the phase-out.</td>
+</tr>
+<tr>
+<td><code>ct_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income.</td>
+</tr>
+<tr>
+<td><code>ct_inctax</code></td>
+<td>1991-2026</td>
+<td>Income tax after the personal credit (1991 on).</td>
+</tr>
+<tr>
+<td><code>ct_pcred</code></td>
+<td>1977-2026</td>
+<td>Property tax credit.</td>
+</tr>
+<tr>
+<td><code>ct_rich</code></td>
+<td>1977-2026</td>
+<td>1 for joint and head of household returns, else 0.</td>
+</tr>
+<tr>
+<td><code>ct_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>ct_statax</code></td>
+<td>1977-2026</td>
+<td>Tax after the minimum tax and property tax credit, before the EITC.</td>
+</tr>
+<tr>
+<td><code>ct_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>ct_tmt</code></td>
+<td>2013-2026</td>
+<td>Federal tentative minimum tax, rebuilt for Connecticut's minimum tax (2013 on).</td>
+</tr>
+<tr>
+<td><code>ct_tmt_base</code></td>
+<td>2013-2026</td>
+<td>Federal AMT income less the exemption (2013 on).</td>
+</tr>
+<tr>
+<td><code>ct_tmt_income</code></td>
+<td>2013-2026</td>
+<td>Federal AMT income, with the separate-return addback (2013 on).</td>
+</tr>
+<tr>
+<td><code>ct_tmt_ltg</code></td>
+<td>2013-2026</td>
+<td>Long-term gains taxed at capital gains rates under the AMT (2013 on).</td>
+</tr>
+<tr>
+<td><code>ct_tmt_regular_ordinary</code></td>
+<td>2013-2026</td>
+<td>Ordinary taxable income under the regular tax (2013 on).</td>
+</tr>
+<tr>
+<td><code>ct_xln11</code></td>
+<td>1993-2026</td>
+<td>Minimum tax income less the exemption.</td>
+</tr>
+<tr>
+<td><code>ct_xln12</code></td>
+<td>1993-2026</td>
+<td>Tentative minimum tax on that income.</td>
+</tr>
+<tr>
+<td><code>ct_xprefs</code></td>
+<td>1993-2026</td>
+<td>Minimum tax income, with the separate-return adjustment.</td>
+</tr>
+<tr>
+<td><code>ct_xprefs_raw</code></td>
+<td>1993-2026</td>
+<td>Minimum tax income - AGI less mortgage interest for itemizers.</td>
+</tr>
+<tr>
+<td><code>ct_xtax</code></td>
+<td>1991-2026</td>
+<td>Tax from the rate schedule, with the add-back and recapture (1991 on).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="de">DE</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>de_agi</code></td>
+<td>1977-2026</td>
+<td>Delaware AGI - federal AGI less taxable Social Security and the pension exclusion.</td>
+</tr>
+<tr>
+<td><code>de_agi_higher_earner</code></td>
+<td>1977-1995</td>
+<td>The higher earner's share of AGI, for the joint-return split (through 1995).</td>
+</tr>
+<tr>
+<td><code>de_agi_lower_earner</code></td>
+<td>1977-1995</td>
+<td>The lower earner's share of AGI (through 1995).</td>
+</tr>
+<tr>
+<td><code>de_agi_pre</code></td>
+<td>1996-2026</td>
+<td>AGI before the pension exclusions (1996 on).</td>
+</tr>
+<tr>
+<td><code>de_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>de_credit</code></td>
+<td>1977-2026</td>
+<td>Child care credit plus personal credits.</td>
+</tr>
+<tr>
+<td><code>de_dedh</code></td>
+<td>1977-2026</td>
+<td>The higher earner's deduction on a split joint return.</td>
+</tr>
+<tr>
+<td><code>de_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>de_dedw</code></td>
+<td>1977-2026</td>
+<td>The lower earner's deduction.</td>
+</tr>
+<tr>
+<td><code>de_earncr</code></td>
+<td>1977-2026</td>
+<td>Delaware earned income tax credit.</td>
+</tr>
+<tr>
+<td><code>de_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal exemptions (through 1995).</td>
+</tr>
+<tr>
+<td><code>de_exemps_raw</code></td>
+<td>1977-2026</td>
+<td>Federal exemption count.</td>
+</tr>
+<tr>
+<td><code>de_num</code></td>
+<td>1977-2026</td>
+<td>Exemptions counted for personal credits.</td>
+</tr>
+<tr>
+<td><code>de_pecred</code></td>
+<td>1977-2026</td>
+<td>Personal credits (1996 on).</td>
+</tr>
+<tr>
+<td><code>de_raw_itemized</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions before removing state income tax.</td>
+</tr>
+<tr>
+<td><code>de_retdeds</code></td>
+<td>1996-2026</td>
+<td>The spouse's pension exclusion (1996 on).</td>
+</tr>
+<tr>
+<td><code>de_retdedt</code></td>
+<td>1996-2026</td>
+<td>The taxpayer's pension exclusion (1996 on).</td>
+</tr>
+<tr>
+<td><code>de_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>de_statax</code></td>
+<td>1977-2026</td>
+<td>Delaware income tax after credits.</td>
+</tr>
+<tr>
+<td><code>de_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>de_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>de_taxinh</code></td>
+<td>1977-2026</td>
+<td>The higher earner's taxable income on a split joint return.</td>
+</tr>
+<tr>
+<td><code>de_taxinw</code></td>
+<td>1977-2026</td>
+<td>The lower earner's taxable income.</td>
+</tr>
+<tr>
+<td><code>de_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>de_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+<tr>
+<td><code>de_xitded_base</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions before the high-income limitation.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dc">DC</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dc_agi</code></td>
+<td>1977-2026</td>
+<td>District of Columbia AGI.</td>
+</tr>
+<tr>
+<td><code>dc_agi_higher_earner</code></td>
+<td>1977-2026</td>
+<td>The higher earner's share of AGI, for the joint-return split.</td>
+</tr>
+<tr>
+<td><code>dc_agi_lower_earner</code></td>
+<td>1977-2026</td>
+<td>The lower earner's share of AGI.</td>
+</tr>
+<tr>
+<td><code>dc_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>dc_credit</code></td>
+<td>1977-2026</td>
+<td>Credits - child care, the EITC or low-income credit taken, and the property tax credit.</td>
+</tr>
+<tr>
+<td><code>dc_dedh</code></td>
+<td>1977-2026</td>
+<td>The higher earner's share of the deduction.</td>
+</tr>
+<tr>
+<td><code>dc_deduc</code></td>
+<td>1977-2026</td>
+<td>Deduction taken - itemized when itemizing federally, else standard.</td>
+</tr>
+<tr>
+<td><code>dc_dedw</code></td>
+<td>1977-2026</td>
+<td>The lower earner's share of the deduction.</td>
+</tr>
+<tr>
+<td><code>dc_earncr</code></td>
+<td>1977-2026</td>
+<td>D.C. earned income tax credit.</td>
+</tr>
+<tr>
+<td><code>dc_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal exemptions after the phase-out.</td>
+</tr>
+<tr>
+<td><code>dc_exemph</code></td>
+<td>1977-2026</td>
+<td>The higher earner's share of exemptions.</td>
+</tr>
+<tr>
+<td><code>dc_exempw</code></td>
+<td>1977-2026</td>
+<td>The lower earner's share of exemptions.</td>
+</tr>
+<tr>
+<td><code>dc_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income, for the property tax credit.</td>
+</tr>
+<tr>
+<td><code>dc_num</code></td>
+<td>1977-2026</td>
+<td>Number of exemptions - taxpayers, dependents and age.</td>
+</tr>
+<tr>
+<td><code>dc_pcred</code></td>
+<td>1977-2026</td>
+<td>Property tax credit (Schedule H).</td>
+</tr>
+<tr>
+<td><code>dc_raw_itemized</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions before removing state income tax.</td>
+</tr>
+<tr>
+<td><code>dc_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>dc_statax</code></td>
+<td>1977-2026</td>
+<td>D.C. income tax after all credits.</td>
+</tr>
+<tr>
+<td><code>dc_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>dc_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>dc_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>dc_taxyh</code></td>
+<td>1977-2026</td>
+<td>The higher earner's taxable income, for the joint-return split.</td>
+</tr>
+<tr>
+<td><code>dc_taxyw</code></td>
+<td>1977-2026</td>
+<td>The lower earner's taxable income.</td>
+</tr>
+<tr>
+<td><code>dc_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+<tr>
+<td><code>dc_ycr</code></td>
+<td>1977-2026</td>
+<td>Low-income credit.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ga">GA</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ga_agi</code></td>
+<td>1977-2026</td>
+<td>Georgia AGI - federal AGI with state adjustments, less the retirement exclusion and taxable Social Security.</td>
+</tr>
+<tr>
+<td><code>ga_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>ga_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>ga_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal, dependent and age exemptions.</td>
+</tr>
+<tr>
+<td><code>ga_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>ga_statax</code></td>
+<td>1977-2026</td>
+<td>Tax, after the child care, low-income and other credits.</td>
+</tr>
+<tr>
+<td><code>ga_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>ga_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>ga_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>ga_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions, less state income or sales tax, when the return itemizes federally.</td>
+</tr>
+<tr>
+<td><code>ga_ycred</code></td>
+<td>1977-2026</td>
+<td>Low-income credit.</td>
+</tr>
+<tr>
+<td><code>state_tax_before_credits</code></td>
+<td>1977-2026</td>
+<td>Tax before credits, which limits the one-time rebate.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="hi">HI</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hi_agi</code></td>
+<td>1977-2026</td>
+<td>Hawaii AGI - federal AGI less taxable Social Security and unemployment.</td>
+</tr>
+<tr>
+<td><code>hi_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>hi_credit</code></td>
+<td>1977-2026</td>
+<td>Total of the general, renter, excise, food, child care and low-income credits.</td>
+</tr>
+<tr>
+<td><code>hi_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>hi_earncr</code></td>
+<td>1977-2026</td>
+<td>Earned income credit - a share of the federal EITC.</td>
+</tr>
+<tr>
+<td><code>hi_exc</code></td>
+<td>1977-2026</td>
+<td>Excise tax (food/excise) credit from the AGI table.</td>
+</tr>
+<tr>
+<td><code>hi_exema</code></td>
+<td>1977-2026</td>
+<td>Exemptions before the high-income phase-out.</td>
+</tr>
+<tr>
+<td><code>hi_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal, dependent and age exemptions allowed.</td>
+</tr>
+<tr>
+<td><code>hi_foodcr</code></td>
+<td>1977-2026</td>
+<td>Food tax credit per exemption.</td>
+</tr>
+<tr>
+<td><code>hi_gencr</code></td>
+<td>1977-2026</td>
+<td>General income tax credit.</td>
+</tr>
+<tr>
+<td><code>hi_lowcr</code></td>
+<td>1977-2026</td>
+<td>Low-income household credit.</td>
+</tr>
+<tr>
+<td><code>hi_raw_itemized</code></td>
+<td>1977-2026</td>
+<td>Property tax, mortgage interest and other itemized deductions, before limits.</td>
+</tr>
+<tr>
+<td><code>hi_rcred</code></td>
+<td>1977-2026</td>
+<td>Renter credit.</td>
+</tr>
+<tr>
+<td><code>hi_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>hi_statax</code></td>
+<td>1977-2026</td>
+<td>Tax after credits and the earned income credit.</td>
+</tr>
+<tr>
+<td><code>hi_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>hi_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>hi_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>hi_taxycg</code></td>
+<td>1977-2026</td>
+<td>Capital gain part of taxable income, taxed at the capital gains rate.</td>
+</tr>
+<tr>
+<td><code>hi_taxyng</code></td>
+<td>1977-2026</td>
+<td>Ordinary (non-gain) part of taxable income for the capital gains alternative tax.</td>
+</tr>
+<tr>
+<td><code>hi_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="id">ID</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_agi</code></td>
+<td>1977-2026</td>
+<td>Idaho AGI - federal AGI less taxable Social Security and other subtractions.</td>
+</tr>
+<tr>
+<td><code>id_credit</code></td>
+<td>1977-2026</td>
+<td>Child tax credit plus grocery credit.</td>
+</tr>
+<tr>
+<td><code>id_ctcred</code></td>
+<td>1977-2026</td>
+<td>Child tax credit.</td>
+</tr>
+<tr>
+<td><code>id_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>id_exemp</code></td>
+<td>1977-2026</td>
+<td>The federal personal exemption amount.</td>
+</tr>
+<tr>
+<td><code>id_grcred</code></td>
+<td>1977-2026</td>
+<td>Grocery credit per exemption, plus the aged amount.</td>
+</tr>
+<tr>
+<td><code>id_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income, used for the permanent building fund tax.</td>
+</tr>
+<tr>
+<td><code>id_raw_itemized</code></td>
+<td>1977-2026</td>
+<td>Property tax, mortgage interest and other itemized deductions, before limits.</td>
+</tr>
+<tr>
+<td><code>id_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>id_statax</code></td>
+<td>1977-2026</td>
+<td>Tax after credits and the permanent building fund tax.</td>
+</tr>
+<tr>
+<td><code>id_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>id_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>id_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>id_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions, less state income or sales tax.</td>
+</tr>
+<tr>
+<td><code>id_xitded_detail</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions as reported in the detail output.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="il">IL</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>il_agi</code></td>
+<td>1977-2026</td>
+<td>Illinois base income - federal AGI with add-backs, less exempt retirement income.</td>
+</tr>
+<tr>
+<td><code>il_capgains_addback</code></td>
+<td>1977-2026</td>
+<td>Through 1986 - the federal capital gains deduction, added back.</td>
+</tr>
+<tr>
+<td><code>il_dividend_addback</code></td>
+<td>1977-2026</td>
+<td>The federal dividend exclusion, added back.</td>
+</tr>
+<tr>
+<td><code>il_eitc</code></td>
+<td>1977-2026</td>
+<td>Earned income credit allowed.</td>
+</tr>
+<tr>
+<td><code>il_eitc_ceiling</code></td>
+<td>2000-2002</td>
+<td>2000-2002 - the cap on the earned income credit (the tax after the property tax credit).</td>
+</tr>
+<tr>
+<td><code>il_eitc_raw</code></td>
+<td>2000-2026</td>
+<td>Earned income credit before any cap - a share of the federal EITC.</td>
+</tr>
+<tr>
+<td><code>il_exemps</code></td>
+<td>1977-2026</td>
+<td>Number of exemptions.</td>
+</tr>
+<tr>
+<td><code>il_exemption</code></td>
+<td>1977-2026</td>
+<td>Exemption amount (zero above the income limit in years with one).</td>
+</tr>
+<tr>
+<td><code>il_income_cap_multiplier</code></td>
+<td>1991-2026</td>
+<td>Number of taxpayers, multiplying the property tax credit income limit.</td>
+</tr>
+<tr>
+<td><code>il_property_tax_credit</code></td>
+<td>1977-2026</td>
+<td>Property tax credit.</td>
+</tr>
+<tr>
+<td><code>il_proptax</code></td>
+<td>1977-2026</td>
+<td>Property tax paid.</td>
+</tr>
+<tr>
+<td><code>il_ptax_deduction</code></td>
+<td>1977-2026</td>
+<td>Property tax deduction (years it was a deduction).</td>
+</tr>
+<tr>
+<td><code>il_tax_after_eitc</code></td>
+<td>1977-2026</td>
+<td>Tax after the property tax, earned income and child credits and any rebate.</td>
+</tr>
+<tr>
+<td><code>il_tax_after_property_credit</code></td>
+<td>1977-2026</td>
+<td>Tax after the property tax credit.</td>
+</tr>
+<tr>
+<td><code>il_tax_before_credits</code></td>
+<td>1977-2026</td>
+<td>Flat-rate tax on taxable income.</td>
+</tr>
+<tr>
+<td><code>il_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="in">IN</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>in_agi</code></td>
+<td>1977-2026</td>
+<td>Indiana AGI - federal AGI less taxable Social Security and the unemployment deduction.</td>
+</tr>
+<tr>
+<td><code>in_credit</code></td>
+<td>1977-2026</td>
+<td>Property tax, elderly and earned income credits.</td>
+</tr>
+<tr>
+<td><code>in_deduc</code></td>
+<td>1977-2026</td>
+<td>Renter, homeowner property tax and low-income deductions.</td>
+</tr>
+<tr>
+<td><code>in_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal, dependent and age exemptions.</td>
+</tr>
+<tr>
+<td><code>in_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income, used for the property and elderly credits.</td>
+</tr>
+<tr>
+<td><code>in_refund_cr</code></td>
+<td>1977-2026</td>
+<td>Automatic taxpayer refund credit, paid when there is tax.</td>
+</tr>
+<tr>
+<td><code>in_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>in_statax</code></td>
+<td>1977-2026</td>
+<td>Tax after credits.</td>
+</tr>
+<tr>
+<td><code>in_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>in_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>in_untax</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation taxable federally.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ia">IA</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ia_addph</code></td>
+<td>1977-2026</td>
+<td>The Social Security benefits added back in years that taxed half of them.</td>
+</tr>
+<tr>
+<td><code>ia_agi</code></td>
+<td>1977-2026</td>
+<td>Iowa net income - federal AGI with half the self-employment tax added back, less exclusions.</td>
+</tr>
+<tr>
+<td><code>ia_agi_higher_earner</code></td>
+<td>1977-2026</td>
+<td>The higher earner's income on a split joint return.</td>
+</tr>
+<tr>
+<td><code>ia_agi_lower_earner</code></td>
+<td>1977-2026</td>
+<td>The lower earner's income on a split joint return.</td>
+</tr>
+<tr>
+<td><code>ia_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>ia_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>ia_earncr</code></td>
+<td>1977-2026</td>
+<td>Earned income credit - a share of the federal EITC.</td>
+</tr>
+<tr>
+<td><code>ia_gcred</code></td>
+<td>1977-2026</td>
+<td>Personal exemption credit for taxpayers, dependents and the aged.</td>
+</tr>
+<tr>
+<td><code>ia_penexc</code></td>
+<td>1977-2026</td>
+<td>Pension exclusion.</td>
+</tr>
+<tr>
+<td><code>ia_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>ia_sepcmb</code></td>
+<td>2019-2026</td>
+<td>1 when married filing separately on a combined return gives less tax than joint.</td>
+</tr>
+<tr>
+<td><code>ia_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>ia_statax</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>ia_stath</code></td>
+<td>2019-2026</td>
+<td>The higher earner's tax when filing separately on a combined return.</td>
+</tr>
+<tr>
+<td><code>ia_statj</code></td>
+<td>1987-2026</td>
+<td>Tax on the joint return.</td>
+</tr>
+<tr>
+<td><code>ia_statw</code></td>
+<td>2019-2026</td>
+<td>The lower earner's tax when filing separately on a combined return.</td>
+</tr>
+<tr>
+<td><code>ia_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>ia_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income - after the federal tax and business income deductions and the standard or itemized deduction.</td>
+</tr>
+<tr>
+<td><code>ia_taxinh</code></td>
+<td>1977-2026</td>
+<td>The higher earner's taxable income on a split joint return.</td>
+</tr>
+<tr>
+<td><code>ia_taxinw</code></td>
+<td>1977-2026</td>
+<td>The lower earner's taxable income on a split joint return.</td>
+</tr>
+<tr>
+<td><code>ia_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>ia_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions, less state income or sales tax.</td>
+</tr>
+<tr>
+<td><code>ia_yad</code></td>
+<td>1977-2026</td>
+<td>Income after the federal tax and business income deductions, before the standard or itemized deduction.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ks">KS</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ks_agi</code></td>
+<td>1977-2026</td>
+<td>Kansas AGI - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>ks_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>ks_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>ks_earncr</code></td>
+<td>1977-2026</td>
+<td>Earned income credit - a share of the federal EITC.</td>
+</tr>
+<tr>
+<td><code>ks_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal and dependent exemptions.</td>
+</tr>
+<tr>
+<td><code>ks_fd</code></td>
+<td>1977-2026</td>
+<td>Food sales tax refund.</td>
+</tr>
+<tr>
+<td><code>ks_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income, used for the homestead and food refunds.</td>
+</tr>
+<tr>
+<td><code>ks_pcred</code></td>
+<td>1977-2026</td>
+<td>Homestead property tax refund.</td>
+</tr>
+<tr>
+<td><code>ks_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>ks_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>ks_statax</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>ks_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>ks_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income, after the federal income tax deduction in years with one.</td>
+</tr>
+<tr>
+<td><code>ks_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>ks_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ky">KY</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ky_agi</code></td>
+<td>1977-2026</td>
+<td>Kentucky AGI - federal AGI with state adjustments and the pension exclusion.</td>
+</tr>
+<tr>
+<td><code>ky_ccc</code></td>
+<td>1977-2026</td>
+<td>The federal child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>ky_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit - a share of the federal credit.</td>
+</tr>
+<tr>
+<td><code>ky_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>ky_famcr</code></td>
+<td>1977-2026</td>
+<td>Family size tax credit - a share of tax by income relative to the poverty level.</td>
+</tr>
+<tr>
+<td><code>ky_gapcr</code></td>
+<td>1977-2026</td>
+<td>Income gap credit.</td>
+</tr>
+<tr>
+<td><code>ky_gcred</code></td>
+<td>1977-2026</td>
+<td>Personal tax credit per person, plus the aged amount.</td>
+</tr>
+<tr>
+<td><code>ky_lowcrd</code></td>
+<td>1977-2026</td>
+<td>Low-income credit - a share of the tax.</td>
+</tr>
+<tr>
+<td><code>ky_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>ky_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>ky_statax</code></td>
+<td>1977-2026</td>
+<td>Tax after credits.</td>
+</tr>
+<tr>
+<td><code>ky_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>ky_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>ky_taxinh</code></td>
+<td>1977-2026</td>
+<td>The higher earner's taxable income on a split joint return.</td>
+</tr>
+<tr>
+<td><code>ky_taxinw</code></td>
+<td>1977-2026</td>
+<td>The lower earner's taxable income on a split joint return.</td>
+</tr>
+<tr>
+<td><code>ky_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>ky_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="la">LA</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>la_agi</code></td>
+<td>1977-2026</td>
+<td>Louisiana AGI - federal AGI less state subtractions.</td>
+</tr>
+<tr>
+<td><code>la_deduc</code></td>
+<td>1977-2026</td>
+<td>Excess federal itemized deductions allowed.</td>
+</tr>
+<tr>
+<td><code>la_exemp</code></td>
+<td>1977-2026</td>
+<td>Combined standard deduction and personal exemption, plus dependent and age exemptions.</td>
+</tr>
+<tr>
+<td><code>la_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>la_statax</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>la_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income, after the federal income tax deduction.</td>
+</tr>
+<tr>
+<td><code>la_txp</code></td>
+<td>1977-2026</td>
+<td>2 for joint and head of household returns, else 1.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="me">ME</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>me_agi</code></td>
+<td>1977-2026</td>
+<td>Maine AGI - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>me_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit, nonrefundable part.</td>
+</tr>
+<tr>
+<td><code>me_chcrr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit, refundable part.</td>
+</tr>
+<tr>
+<td><code>me_credit</code></td>
+<td>1977-2026</td>
+<td>Nonrefundable credits - child care, dependent, per-exemption and other credits.</td>
+</tr>
+<tr>
+<td><code>me_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>me_earncr</code></td>
+<td>1977-2026</td>
+<td>Earned income credit - a share of the federal EITC.</td>
+</tr>
+<tr>
+<td><code>me_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal and dependent exemptions.</td>
+</tr>
+<tr>
+<td><code>me_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income, used for the property tax credits.</td>
+</tr>
+<tr>
+<td><code>me_pcred</code></td>
+<td>1977-2026</td>
+<td>1977-1988 - property tax credit for taxpayers 65 or older.</td>
+</tr>
+<tr>
+<td><code>me_ptfc</code></td>
+<td>1977-2026</td>
+<td>Property tax fairness credit (refundable).</td>
+</tr>
+<tr>
+<td><code>me_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>me_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>me_statax</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>me_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>me_stfc</code></td>
+<td>1977-2026</td>
+<td>Sales tax fairness credit (refundable).</td>
+</tr>
+<tr>
+<td><code>me_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>me_total_income</code></td>
+<td>1977-2026</td>
+<td>Federal AGI plus half the self-employment tax.</td>
+</tr>
+<tr>
+<td><code>me_txp</code></td>
+<td>1977-2026</td>
+<td>2 for joint returns, else 1.</td>
+</tr>
+<tr>
+<td><code>me_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="md">MD</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>md_agi</code></td>
+<td>1977-2026</td>
+<td>Maryland AGI - federal AGI less the child care and pension subtractions.</td>
+</tr>
+<tr>
+<td><code>md_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>md_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal, dependent and age exemptions.</td>
+</tr>
+<tr>
+<td><code>md_pretax</code></td>
+<td>1977-2026</td>
+<td>Tax after the earned income credit, floored at 0.</td>
+</tr>
+<tr>
+<td><code>md_senior_credit</code></td>
+<td>2022-2026</td>
+<td>Senior tax credit, up to the tax.</td>
+</tr>
+<tr>
+<td><code>md_sep</code></td>
+<td>1977-2026</td>
+<td>2 for married filing separately, else 1.</td>
+</tr>
+<tr>
+<td><code>md_statax</code></td>
+<td>1977-2026</td>
+<td>Tax after credits.</td>
+</tr>
+<tr>
+<td><code>md_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction - a share of AGI between a floor and a ceiling.</td>
+</tr>
+<tr>
+<td><code>md_taxbc</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>md_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>md_taxpayers</code></td>
+<td>1977-2026</td>
+<td>Number of taxpayers (1 or 2).</td>
+</tr>
+<tr>
+<td><code>md_txpded</code></td>
+<td>1977-2026</td>
+<td>Taxpayers plus 1 for head of household, the multiplier for the standard deduction limits.</td>
+</tr>
+<tr>
+<td><code>md_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions, less state and local tax.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ma">MA</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ma_c183</code></td>
+<td>1977-2026</td>
+<td>The primary earner's Social Security and Medicare tax, for the payroll tax deduction.</td>
+</tr>
+<tr>
+<td><code>ma_c183_spouse</code></td>
+<td>1977-2026</td>
+<td>The spouse's Social Security and Medicare tax, for the payroll tax deduction.</td>
+</tr>
+<tr>
+<td><code>ma_schede</code></td>
+<td>1977-2026</td>
+<td>Federal Schedule E income - other property income plus S corporation income.</td>
+</tr>
+<tr>
+<td><code>ma_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>ma_untax</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation taxable federally.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mi">MI</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mi_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income for the homestead property tax credit (deflated in projected years).</td>
+</tr>
+<tr>
+<td><code>mi_household_income_undeflated</code></td>
+<td>1977-2026</td>
+<td>Household income for the homestead credit, before deflation.</td>
+</tr>
+<tr>
+<td><code>mi_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mn">MN</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mn_agi</code></td>
+<td>1977-2026</td>
+<td>Minnesota income before the federal tax deduction - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>mn_agi_after_fedtax</code></td>
+<td>1977-2026</td>
+<td>Minnesota income after the federal income tax deduction (years with one).</td>
+</tr>
+<tr>
+<td><code>mn_business</code></td>
+<td>1977-2026</td>
+<td>Business income, counted in earnings for the marriage credit.</td>
+</tr>
+<tr>
+<td><code>mn_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>mn_credit</code></td>
+<td>1977-2026</td>
+<td>Nonrefundable credits - personal, elderly, low-income and marriage credits.</td>
+</tr>
+<tr>
+<td><code>mn_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal and dependent exemptions.</td>
+</tr>
+<tr>
+<td><code>mn_fed_agi</code></td>
+<td>1977-2026</td>
+<td>Federal AGI as Minnesota uses it.</td>
+</tr>
+<tr>
+<td><code>mn_fedtax</code></td>
+<td>1977-2026</td>
+<td>Federal income tax deducted (years with the deduction).</td>
+</tr>
+<tr>
+<td><code>mn_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income.</td>
+</tr>
+<tr>
+<td><code>mn_pcred</code></td>
+<td>1977-2026</td>
+<td>Property tax refund.</td>
+</tr>
+<tr>
+<td><code>mn_refund_income</code></td>
+<td>1989-2026</td>
+<td>Household income for the property tax refund - federal AGI plus nontaxable Social Security, losses added back.</td>
+</tr>
+<tr>
+<td><code>mn_regular_tax</code></td>
+<td>1977-2026</td>
+<td>Tax from the rate schedule.</td>
+</tr>
+<tr>
+<td><code>mn_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>mn_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>mn_tax_after_amt</code></td>
+<td>1977-2026</td>
+<td>Tax after adding the Minnesota alternative minimum tax.</td>
+</tr>
+<tr>
+<td><code>mn_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>mn_work</code></td>
+<td>1977-2026</td>
+<td>Working family credit.</td>
+</tr>
+<tr>
+<td><code>mn_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ms">MS</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ms_agi</code></td>
+<td>1977-2026</td>
+<td>Mississippi gross income less adjustments.</td>
+</tr>
+<tr>
+<td><code>ms_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>ms_divexc</code></td>
+<td>1977-2026</td>
+<td>The federal dividend exclusion, added back.</td>
+</tr>
+<tr>
+<td><code>ms_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal, dependent and age exemptions.</td>
+</tr>
+<tr>
+<td><code>ms_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>ms_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>ms_table_tax</code></td>
+<td>1977-2026</td>
+<td>Tax from the rate schedule.</td>
+</tr>
+<tr>
+<td><code>ms_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>ms_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mo">MO</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mo_deduc</code></td>
+<td>1977-2026</td>
+<td>The standard deduction, or itemized deductions when the return itemizes federally and they are larger.</td>
+</tr>
+<tr>
+<td><code>mo_exemp</code></td>
+<td>1977-2026</td>
+<td>Personal and dependent exemptions.</td>
+</tr>
+<tr>
+<td><code>mo_fedtax</code></td>
+<td>1977-2026</td>
+<td>Federal income tax deducted, within the cap.</td>
+</tr>
+<tr>
+<td><code>mo_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income, used for the property tax credit.</td>
+</tr>
+<tr>
+<td><code>mo_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>mo_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>mo_taxinc_h</code></td>
+<td>1977-2026</td>
+<td>The higher earner's share of taxable income on a joint return.</td>
+</tr>
+<tr>
+<td><code>mo_taxinc_w</code></td>
+<td>1977-2026</td>
+<td>The lower earner's share of taxable income on a joint return.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mt">MT</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mt_agi</code></td>
+<td>1977-2026</td>
+<td>Montana AGI - federal AGI with state adjustments and Montana's taxable Social Security.</td>
+</tr>
+<tr>
+<td><code>mt_capgn</code></td>
+<td>1977-2026</td>
+<td>Net capital gain, with losses limited as federally.</td>
+</tr>
+<tr>
+<td><code>mt_half_setax</code></td>
+<td>1977-2026</td>
+<td>Half the self-employment tax.</td>
+</tr>
+<tr>
+<td><code>mt_household_income_undeflated</code></td>
+<td>1977-2026</td>
+<td>Household income for the elderly homeowner/renter credit, before deflation.</td>
+</tr>
+<tr>
+<td><code>mt_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>mt_table_tax</code></td>
+<td>1977-2026</td>
+<td>Tax from the rate schedule (the two-rate ordinary and capital gain tax from 2024).</td>
+</tr>
+<tr>
+<td><code>mt_tax</code></td>
+<td>1977-2026</td>
+<td>Tax including the surtax in years with one.</td>
+</tr>
+<tr>
+<td><code>mt_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>mt_ui</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation.</td>
+</tr>
+<tr>
+<td><code>mt_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ne">NE</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ne_rt</code></td>
+<td>1993-2026</td>
+<td>Marginal rate from the rate schedule.</td>
+</tr>
+<tr>
+<td><code>ne_table_tax</code></td>
+<td>1993-2026</td>
+<td>Tax from the rate schedule.</td>
+</tr>
+<tr>
+<td><code>ne_tax_before_credits</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>ne_taxinc</code></td>
+<td>1987-2026</td>
+<td>Taxable income.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nh">NH</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nh_income</code></td>
+<td>1977-2026</td>
+<td>Interest and dividends subject to the interest and dividends tax.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nj">NJ</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nj_agi</code></td>
+<td>1977-2026</td>
+<td>New Jersey gross income.</td>
+</tr>
+<tr>
+<td><code>nj_capgn</code></td>
+<td>1977-2026</td>
+<td>Net capital gain.</td>
+</tr>
+<tr>
+<td><code>nj_dividends</code></td>
+<td>1977-2026</td>
+<td>Dividends.</td>
+</tr>
+<tr>
+<td><code>nj_household_income_undeflated</code></td>
+<td>1977-2026</td>
+<td>Household income for the property tax credit, before deflation.</td>
+</tr>
+<tr>
+<td><code>nj_schede</code></td>
+<td>1977-2026</td>
+<td>Federal Schedule E income - other property income plus S corporation income.</td>
+</tr>
+<tr>
+<td><code>nj_tax</code></td>
+<td>1977-2026</td>
+<td>Tax before credits (0 at or below the filing threshold).</td>
+</tr>
+<tr>
+<td><code>nj_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income before the property tax deduction.</td>
+</tr>
+<tr>
+<td><code>nj_taxinc_final</code></td>
+<td>1977-2026</td>
+<td>Taxable income (0 at or below the filing threshold).</td>
+</tr>
+<tr>
+<td><code>nj_taxinc_property</code></td>
+<td>1996-2026</td>
+<td>Taxable income after the property tax deduction.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nm">NM</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nm_agi</code></td>
+<td>1977-2026</td>
+<td>New Mexico income - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>nm_business</code></td>
+<td>1977-2026</td>
+<td>Positive business, professional and S corporation income.</td>
+</tr>
+<tr>
+<td><code>nm_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>nm_fed_agi</code></td>
+<td>1977-2026</td>
+<td>Federal AGI as New Mexico uses it.</td>
+</tr>
+<tr>
+<td><code>nm_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income.</td>
+</tr>
+<tr>
+<td><code>nm_modagi</code></td>
+<td>1977-2026</td>
+<td>Modified gross income for the low-income rebates - all income including Social Security.</td>
+</tr>
+<tr>
+<td><code>nm_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>nm_table_tax</code></td>
+<td>1977-2026</td>
+<td>Tax from the rate schedule.</td>
+</tr>
+<tr>
+<td><code>nm_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income, after the elderly, dependent and other deductions.</td>
+</tr>
+<tr>
+<td><code>nm_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ny">NY</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ny_after_child_care</code></td>
+<td>1977-2026</td>
+<td>Tax after the household and child care credits.</td>
+</tr>
+<tr>
+<td><code>ny_after_credits</code></td>
+<td>1977-2026</td>
+<td>Tax after nonrefundable credits, plus the minimum income tax.</td>
+</tr>
+<tr>
+<td><code>ny_after_household</code></td>
+<td>1977-2026</td>
+<td>Tax after the household credit.</td>
+</tr>
+<tr>
+<td><code>ny_agi</code></td>
+<td>1977-2026</td>
+<td>New York AGI - federal AGI with state adjustments, less exempt pensions and Social Security.</td>
+</tr>
+<tr>
+<td><code>ny_agieic</code></td>
+<td>1977-2026</td>
+<td>New York AGI before the pension and Social Security subtractions, used for the earned income credit.</td>
+</tr>
+<tr>
+<td><code>ny_before_relief</code></td>
+<td>1977-2026</td>
+<td>Tax after the refundable earned income, Empire State child and property tax credits.</td>
+</tr>
+<tr>
+<td><code>ny_capgn</code></td>
+<td>1977-2026</td>
+<td>Net capital gain.</td>
+</tr>
+<tr>
+<td><code>ny_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>ny_chcr1</code></td>
+<td>2018-2024</td>
+<td>2018-2024 - the federal refundable child credit as computed for the Empire State child credit.</td>
+</tr>
+<tr>
+<td><code>ny_ctcred</code></td>
+<td>2018-2024</td>
+<td>2018-2024 - the federal nonrefundable child credit as computed for the Empire State child credit.</td>
+</tr>
+<tr>
+<td><code>ny_deduc</code></td>
+<td>1977-2026</td>
+<td>The larger of the standard and itemized deductions.</td>
+</tr>
+<tr>
+<td><code>ny_dividends</code></td>
+<td>1977-2026</td>
+<td>Dividends.</td>
+</tr>
+<tr>
+<td><code>ny_eitc</code></td>
+<td>2020-2026</td>
+<td>The federal earned income credit New York matches.</td>
+</tr>
+<tr>
+<td><code>ny_exemp</code></td>
+<td>1977-2026</td>
+<td>Dependent exemptions.</td>
+</tr>
+<tr>
+<td><code>ny_famded</code></td>
+<td>1977-2026</td>
+<td>Family adjustment for married couples (years it existed).</td>
+</tr>
+<tr>
+<td><code>ny_fed_agi</code></td>
+<td>1977-2026</td>
+<td>Federal AGI as New York uses it.</td>
+</tr>
+<tr>
+<td><code>ny_hcred</code></td>
+<td>1977-2026</td>
+<td>Household credit.</td>
+</tr>
+<tr>
+<td><code>ny_household_income_undeflated</code></td>
+<td>1977-2026</td>
+<td>Household income for the real property tax credit, before deflation.</td>
+</tr>
+<tr>
+<td><code>ny_pcred</code></td>
+<td>1977-2026</td>
+<td>Real property tax credit.</td>
+</tr>
+<tr>
+<td><code>ny_precrd</code></td>
+<td>2018-2024</td>
+<td>2018-2024 - the federal child tax credit, per child less the phase-out, for the Empire State child credit.</td>
+</tr>
+<tr>
+<td><code>ny_reald</code></td>
+<td>1977-2026</td>
+<td>1979 - real property tax deduction for taxpayers 65 or older.</td>
+</tr>
+<tr>
+<td><code>ny_recaptured</code></td>
+<td>1977-2026</td>
+<td>Tax after the recapture of the lower brackets' benefit at high incomes.</td>
+</tr>
+<tr>
+<td><code>ny_rt</code></td>
+<td>1977-2026</td>
+<td>Marginal rate from the rate schedule.</td>
+</tr>
+<tr>
+<td><code>ny_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>ny_table_tax</code></td>
+<td>1977-2026</td>
+<td>Tax from the rate schedule.</td>
+</tr>
+<tr>
+<td><code>ny_taxbc</code></td>
+<td>1977-2026</td>
+<td>Tax before credits (0 for those below the filing threshold).</td>
+</tr>
+<tr>
+<td><code>ny_taxbca</code></td>
+<td>1977-2026</td>
+<td>Federal tax before credits - regular tax plus AMT.</td>
+</tr>
+<tr>
+<td><code>ny_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>ny_taxy</code></td>
+<td>1977-2026</td>
+<td>Taxable income for the family adjustment (doubled for married filing separately).</td>
+</tr>
+<tr>
+<td><code>ny_ui</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation.</td>
+</tr>
+<tr>
+<td><code>ny_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nc">NC</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nc_agi</code></td>
+<td>1977-2026</td>
+<td>North Carolina income - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>nc_ch</code></td>
+<td>1977-2026</td>
+<td>Children counted for the child care credit (through 1988 a joint return uses the husband's share).</td>
+</tr>
+<tr>
+<td><code>nc_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>nc_deduc</code></td>
+<td>1989-2026</td>
+<td>The standard or itemized deduction plus the exemptions, taken from income.</td>
+</tr>
+<tr>
+<td><code>nc_detail_agi</code></td>
+<td>1977-2026</td>
+<td>AGI as reported in the detail output (the spouses' combined income on a joint return).</td>
+</tr>
+<tr>
+<td><code>nc_detail_exemp</code></td>
+<td>1977-2026</td>
+<td>Exemptions as reported (0 on a joint return through 1988).</td>
+</tr>
+<tr>
+<td><code>nc_detail_lcred</code></td>
+<td>1977-2026</td>
+<td>1986-1988 - low-income credit as reported.</td>
+</tr>
+<tr>
+<td><code>nc_detail_rate</code></td>
+<td>1977-2026</td>
+<td>Marginal rate as reported (through 1988 the average of the spouses' rates on a joint return).</td>
+</tr>
+<tr>
+<td><code>nc_detail_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction as reported (0 on a joint return through 1988).</td>
+</tr>
+<tr>
+<td><code>nc_detail_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions as reported.</td>
+</tr>
+<tr>
+<td><code>nc_single_agi</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - income on a return that is not joint.</td>
+</tr>
+<tr>
+<td><code>nc_single_tax</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - tax on a return that is not joint, after the low-income credit.</td>
+</tr>
+<tr>
+<td><code>nc_single_taxinc</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - taxable income on a return that is not joint.</td>
+</tr>
+<tr>
+<td><code>nc_statax</code></td>
+<td>1977-2026</td>
+<td>Tax before credits (through 1988 the sum of the spouses' taxes on a joint return).</td>
+</tr>
+<tr>
+<td><code>nc_staxh</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - the husband's tax on a joint return.</td>
+</tr>
+<tr>
+<td><code>nc_staxh_lc</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - the husband's tax after the low-income credit.</td>
+</tr>
+<tr>
+<td><code>nc_staxw</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - the wife's tax on a joint return.</td>
+</tr>
+<tr>
+<td><code>nc_staxw_lc</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - the wife's tax after the low-income credit.</td>
+</tr>
+<tr>
+<td><code>nc_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income (through 1988 the sum of the spouses' on a joint return).</td>
+</tr>
+<tr>
+<td><code>nc_taxyh</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - the husband's taxable income on a joint return.</td>
+</tr>
+<tr>
+<td><code>nc_taxyw</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - the wife's taxable income on a joint return.</td>
+</tr>
+<tr>
+<td><code>nc_ui</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation.</td>
+</tr>
+<tr>
+<td><code>nc_xitded</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - itemized deductions.</td>
+</tr>
+<tr>
+<td><code>nc_yh</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - the husband's share of joint AGI - his own wages plus half the other income.</td>
+</tr>
+<tr>
+<td><code>nc_yh_net</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - the husband's income after adjustments.</td>
+</tr>
+<tr>
+<td><code>nc_yw_net</code></td>
+<td>1977-1988</td>
+<td>Through 1988 - the wife's income after adjustments.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nd">ND</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nd_agi</code></td>
+<td>1977-1986</td>
+<td>Through 1986 - North Dakota AGI.</td>
+</tr>
+<tr>
+<td><code>nd_statax</code></td>
+<td>1977-2026</td>
+<td>Tax after credits.</td>
+</tr>
+<tr>
+<td><code>nd_tax_before_credits</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>nd_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="oh">OH</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>oh_agi</code></td>
+<td>1977-2026</td>
+<td>Ohio AGI - federal AGI with state adjustments, less taxable Social Security.</td>
+</tr>
+<tr>
+<td><code>oh_businc</code></td>
+<td>1977-2026</td>
+<td>Business income taxed separately after the business income deduction.</td>
+</tr>
+<tr>
+<td><code>oh_joint_eligible</code></td>
+<td>1977-2026</td>
+<td>1 when both spouses have enough income for the joint filing credit.</td>
+</tr>
+<tr>
+<td><code>oh_statax</code></td>
+<td>1989-2026</td>
+<td>Tax after credits.</td>
+</tr>
+<tr>
+<td><code>oh_stax1</code></td>
+<td>1983-1988</td>
+<td>1983-1988 - tax with a deduction per exemption (method 1).</td>
+</tr>
+<tr>
+<td><code>oh_stax2</code></td>
+<td>1983-1988</td>
+<td>1983-1988 - tax with a credit per exemption (method 2).</td>
+</tr>
+<tr>
+<td><code>oh_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income, after exemptions and the business income deduction.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ok">OK</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ok_agi</code></td>
+<td>1977-2026</td>
+<td>Oklahoma AGI - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>ok_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income for the sales tax relief credit (deflated in projected years).</td>
+</tr>
+<tr>
+<td><code>ok_household_income_undeflated</code></td>
+<td>1977-2026</td>
+<td>Household income, before deflation.</td>
+</tr>
+<tr>
+<td><code>ok_perc2</code></td>
+<td>1977-2005</td>
+<td>Through 2005 - Oklahoma's share of federal AGI, which scales the federal tax deduction.</td>
+</tr>
+<tr>
+<td><code>ok_tax_before_credits</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>ok_taxinc</code></td>
+<td>2006-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>ok_taxya</code></td>
+<td>1977-2005</td>
+<td>Through 2005 - taxable income before the federal tax deduction.</td>
+</tr>
+<tr>
+<td><code>ok_taxyb</code></td>
+<td>1977-2005</td>
+<td>Through 2005 - taxable income after the federal tax deduction.</td>
+</tr>
+<tr>
+<td><code>ok_ui</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="or">OR</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>or_agi</code></td>
+<td>1977-2026</td>
+<td>Oregon income - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>or_chcr</code></td>
+<td>1977-2026</td>
+<td>Child and dependent care credit.</td>
+</tr>
+<tr>
+<td><code>or_earncr</code></td>
+<td>1977-2026</td>
+<td>Earned income credit - a share of the federal EITC.</td>
+</tr>
+<tr>
+<td><code>or_famcr</code></td>
+<td>1977-2026</td>
+<td>Working family child care credit.</td>
+</tr>
+<tr>
+<td><code>or_fedtax</code></td>
+<td>1977-2026</td>
+<td>Federal income tax subtraction, up to the limit.</td>
+</tr>
+<tr>
+<td><code>or_gcred</code></td>
+<td>1977-2026</td>
+<td>Personal exemption credit.</td>
+</tr>
+<tr>
+<td><code>or_taxbc</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>or_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income, after the federal tax subtraction.</td>
+</tr>
+<tr>
+<td><code>or_ui</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="pa">PA</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pa_schede</code></td>
+<td>1977-2026</td>
+<td>Federal Schedule E income - other property income plus S corporation income.</td>
+</tr>
+<tr>
+<td><code>pa_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income - the sum of the positive income classes.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ri">RI</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ri_agi</code></td>
+<td>1977-2026</td>
+<td>Rhode Island AGI - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>ri_household_income_undeflated</code></td>
+<td>1977-2026</td>
+<td>Household income for the property tax relief credit, before deflation.</td>
+</tr>
+<tr>
+<td><code>ri_statax</code></td>
+<td>1977-2026</td>
+<td>Tax after credits.</td>
+</tr>
+<tr>
+<td><code>ri_taxinc</code></td>
+<td>2001-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>ri_ui</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sc">SC</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sc_agi</code></td>
+<td>1977-2026</td>
+<td>South Carolina AGI - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>sc_federal_tax_1980</code></td>
+<td>1981-1984</td>
+<td>1981-1984 - the federal tax as South Carolina reads it.</td>
+</tr>
+<tr>
+<td><code>sc_tax_before_credits</code></td>
+<td>1985-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>sc_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>sc_ui</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tn">TN</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tn_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ut">UT</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ut_taxinc</code></td>
+<td>1977-2007</td>
+<td>Taxable income.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="vt">VT</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vt_household_income</code></td>
+<td>1977-2026</td>
+<td>Household income.</td>
+</tr>
+<tr>
+<td><code>vt_schede</code></td>
+<td>1977-2026</td>
+<td>Federal Schedule E income.</td>
+</tr>
+<tr>
+<td><code>vt_setax</code></td>
+<td>1977-2026</td>
+<td>Self-employment tax.</td>
+</tr>
+<tr>
+<td><code>vt_tax_before_credits</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>vt_taxinc</code></td>
+<td>2001-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>vt_ui</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="va">VA</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>va_agi</code></td>
+<td>1977-2026</td>
+<td>Virginia AGI - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>va_agi_after_age</code></td>
+<td>1977-2026</td>
+<td>Virginia AGI after the age deduction.</td>
+</tr>
+<tr>
+<td><code>va_elder</code></td>
+<td>1977-2026</td>
+<td>Age deduction (retirement subtraction in 1989).</td>
+</tr>
+<tr>
+<td><code>va_schede</code></td>
+<td>1977-2026</td>
+<td>Federal Schedule E income.</td>
+</tr>
+<tr>
+<td><code>va_statax</code></td>
+<td>1977-2026</td>
+<td>Tax after credits.</td>
+</tr>
+<tr>
+<td><code>va_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>va_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>va_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions allowed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="wa">WA</h3>
+<p>No values beyond the state worksheet.</p>
+<h3 id="wv">WV</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wv_agi</code></td>
+<td>1977-2026</td>
+<td>West Virginia AGI - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>wv_tax_before_credits</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>wv_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>wv_total_income</code></td>
+<td>1977-2026</td>
+<td>Federal total income.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="wi">WI</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Years</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wi_after_amt</code></td>
+<td>1977-2026</td>
+<td>Tax including the Wisconsin alternative minimum tax.</td>
+</tr>
+<tr>
+<td><code>wi_agi</code></td>
+<td>1977-2026</td>
+<td>Wisconsin income - federal AGI with state adjustments.</td>
+</tr>
+<tr>
+<td><code>wi_amt</code></td>
+<td>1977-2026</td>
+<td>Wisconsin alternative minimum tax.</td>
+</tr>
+<tr>
+<td><code>wi_household_income_undeflated</code></td>
+<td>1977-2026</td>
+<td>Household income for the homestead credit, before deflation.</td>
+</tr>
+<tr>
+<td><code>wi_stded</code></td>
+<td>1977-2026</td>
+<td>Standard deduction.</td>
+</tr>
+<tr>
+<td><code>wi_tax_before_credits</code></td>
+<td>1977-2026</td>
+<td>Tax before credits.</td>
+</tr>
+<tr>
+<td><code>wi_taxinc</code></td>
+<td>1977-2026</td>
+<td>Taxable income.</td>
+</tr>
+<tr>
+<td><code>wi_ui</code></td>
+<td>1977-2026</td>
+<td>Unemployment compensation.</td>
+</tr>
+<tr>
+<td><code>wi_xitded</code></td>
+<td>1977-2026</td>
+<td>Itemized deductions, used for the itemized deduction credit.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
