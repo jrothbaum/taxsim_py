@@ -784,6 +784,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
         Schedule::ByClass(b) => (b[class(fs)].tax(taxinc), b[class(fs)].rate(taxinc)),
     };
     let mut statax = recapture(p, table_tax, taxinc, agi, rt, fs);
+    t.set("ny_recaptured", statax);
     if famded > 0.0 {
         statax += p.family_rates.tax(famded);
     }
@@ -823,6 +824,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
         hcred = 0.0;
     }
     statax = (statax - hcred).max(0.0);
+    t.set("ny_after_household", statax);
 
     let chcrbc = if y >= 1987 { f.ccc_uncapped } else { f.federal_chcr };
     let chcr = match &p.care {
@@ -860,6 +862,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
         }
     };
 
+    t.set("ny_after_child_care", statax);
     // Real property tax credit (refundable).
     let rentpaid = i.rentpaid;
     let ptax = p.property_share * i.proptax + p.property_rent_share * rentpaid;
@@ -910,6 +913,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
         let nkids = i.dep18.clamp(0.0, 3.0) as usize;
         let disqy = capgn.max(0.0) + ny_dividends + i.intrec + i.otherprop.max(0.0);
         let mut eitc = eitc_for(e, &e.current, y, i, f, fs, agieic, disqy, nkids);
+        t.set("ny_eitc", eitc);
         if let Some((prior, agi_factor, credit_factor)) = &e.prior {
             let aged_single_childless = is_single && i.dep17 < 1.0 && aged >= txp;
             let childless_single = is_single && i.dep17 < 1.0 && aged < txp;
@@ -963,6 +967,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
             if depx > many_children - 1.0 && fift < remaining {
                 chcr1 = remaining.min(fift.max((ssmtax - f.eitc).max(0.0)));
             }
+            t.set("ny_precrd", precrd);
+            t.set("ny_ctcred", ctcred);
+            t.set("ny_chcr1", chcr1);
             let base = chcr1 + ctcred;
             let per_child_credit = share * base / kids.max(1.0);
             // The $100-per-child minimum applies at every income in the dated statutory years.
@@ -973,6 +980,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
     };
 
     statax = statax - earncr - eschcr - pcred;
+    t.set("ny_before_relief", statax);
     let mut famref = 0.0;
     if let Some((amount, income_min, income_max)) = p.family_relief {
         if statax >= 0.0 && agi >= income_min && agi <= income_max && i.dep17 > 0.0 {
@@ -980,6 +988,33 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
         }
     }
     statax -= famref;
+    for (name, value) in [
+        ("ny_after_credits", statax),
+        ("ny_agi", agi),
+        ("ny_agieic", agieic),
+        ("ny_capgn", capgn),
+        ("ny_chcr", chcr),
+        ("ny_deduc", deduc),
+        ("ny_dividends", ny_dividends),
+        ("ny_exemp", exemp),
+        ("ny_famded", famded),
+        ("ny_fed_agi", fed_agi),
+        ("ny_hcred", hcred),
+        ("ny_household_income_undeflated", hy),
+        ("ny_pcred", pcred),
+        ("ny_reald", reald),
+        ("ny_rt", rt),
+        ("ny_stded", stded),
+        ("ny_table_tax", table_tax),
+        ("ny_taxbc", taxbc),
+        ("ny_taxbca", taxbca),
+        ("ny_taxinc", taxinc),
+        ("ny_taxy", taxy),
+        ("ny_ui", ny_ui),
+        ("ny_xitded", xitded),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi,
         exemptions: exemp,

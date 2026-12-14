@@ -229,6 +229,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams, t: &mut Trace) -> f64 {
     let ui = unemployment_total(i);
     let household = household_income(i, p.dividend_adjustment);
     let half_setax = 0.5 * f.payroll.setax;
+    t.set("mt_ui", ui);
+    t.set("mt_household_income_undeflated", household);
+    t.set("mt_half_setax", half_setax);
 
     let fullcg = i.stcg + i.ltcg;
     let capgn = if y >= 1987 { fullcg.max(-p.loss_limit / sep) } else { fullcg };
@@ -287,6 +290,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams, t: &mut Trace) -> f64 {
         ssagi = if gssi > 0.0 && xl8 <= provisional { worksheet } else { 0.0 };
     }
     agi = agi - f.taxable_social_security + ssagi;
+    t.set("mt_agi", agi);
+    t.set("mt_capgn", capgn);
 
     // ---- standard deduction ----
     let std_taxpayers = if is_hoh { p.hoh_taxpayers } else { ntp };
@@ -336,12 +341,15 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams, t: &mut Trace) -> f64 {
         xitded = 0.0;
     }
     let deduc = stded.max(xitded);
+    t.set("mt_stded", stded);
+    t.set("mt_xitded", xitded);
 
     // ---- exemptions and tax ----
     let xmp = p.exemption;
     let exemp = (ntp + depx + aged) * xmp;
     let schedule_1a = if y >= 2025 { f.senior_deduction } else { 0.0 };
     let taxinc = (agi - deduc - exemp - schedule_1a).max(0.0);
+    t.set("mt_taxinc", taxinc);
     // Married couples may instead be taxed as two returns.
     let wages_total = i.pwages.max(0.0) + i.swages.max(0.0);
     let agih = i.pwages.max(i.swages) + p.split_other_share * (agi - wages_total);
@@ -350,6 +358,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams, t: &mut Trace) -> f64 {
     let stdw = p.standard(agiw, 1.0);
     let split_stded = if y >= 1981 { stdh + stdw } else { stded };
     let mut rate = 0.0;
+    let mut table_tax = 0.0;
     let mut statax = match &p.table {
         Table::TwoRate(t) => {
             let gains = (i.ltcg + i.stcg).max(0.0);
@@ -363,6 +372,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams, t: &mut Trace) -> f64 {
         }
         Table::Brackets(b) => {
             let mut tax = b.tax(taxinc);
+            table_tax = tax;
             let xitd_each = if xitded > 0.0 && agi > 0.0 { p.split_itemized_share * xitded } else { 0.0 };
             let use_itemized = xitded > split_stded;
             let dedh = if use_itemized { xitd_each } else { stdh };
@@ -377,7 +387,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams, t: &mut Trace) -> f64 {
             tax
         }
     };
+    if let Table::TwoRate(_) = &p.table {
+        table_tax = statax;
+    }
+    t.set("mt_table_tax", table_tax);
     statax *= p.surtax;
+    t.set("mt_tax", statax);
 
     // ---- credits ----
     let cgcred = p.cg_credit_rate * capgn.max(0.0);

@@ -122,6 +122,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &IlParams, t: &mut Trace) -> f64 {
                 federal_eitc = if too_young { 0.0 } else { f.eitc_before_age_test };
             }
             let raw = e.match_rate * federal_eitc;
+            t.set("il_eitc_raw", raw);
+            if !e.refundable {
+                t.set("il_eitc_ceiling", tax_after_property_credit);
+            }
             if e.refundable { raw } else { 0.0f64.max(raw.min(tax_after_property_credit)) }
         }
         None => 0.0,
@@ -131,6 +135,24 @@ pub fn tax(i: &Inp, f: &Fed, p: &IlParams, t: &mut Trace) -> f64 {
         Some(rate) if i.dep13 > 0.0 => rate * il_eitc,
         _ => 0.0,
     };
+    for (name, value) in [
+        ("il_exemps", exemps),
+        ("il_dividend_addback", dividend_addback),
+        ("il_capgains_addback", capgains_addback),
+        ("il_agi", il_agi),
+        ("il_exemption", exemption),
+        ("il_proptax", proptax),
+        ("il_ptax_deduction", ptax_deduction),
+        ("il_taxinc", taxinc),
+        ("il_tax_before_credits", tax_before_credits),
+        ("il_income_cap_multiplier", i.taxpayer_count()),
+        ("il_property_tax_credit", property_credit),
+        ("il_tax_after_property_credit", tax_after_property_credit),
+        ("il_eitc", il_eitc),
+        ("il_tax_after_eitc", tax_after_property_credit - il_eitc - ctc),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi: il_agi,
         exemptions: exemption,

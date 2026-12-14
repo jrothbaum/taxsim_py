@@ -74,6 +74,10 @@ enum Eitc {
 /// versions are computed but never added to it.
 enum Minimum {
     None,
+    /// Through 1985: a rate on preferences when itemized deductions are large. Reported only; it does not add to the tax.
+    Preferences { itemized_threshold: f64, agi_share: f64, exemption: f64, rate: f64 },
+    /// 1986: a share of the federal minimum tax. Reported only.
+    FederalShare(f64),
     Amt { single: f64, married: f64, phaseout_single: f64, phaseout_married: f64, phaseout_rate: f64, rate: f64 },
 }
 
@@ -291,8 +295,16 @@ impl WiParams {
                 None => Eitc::None,
             }
         };
-        let minimum = if p.in_effect("minimum_tax_preferences")? || p.in_effect("minimum_tax_federal_share")? {
-            Minimum::None
+        let minimum = if p.in_effect("minimum_tax_preferences")? {
+            let m = p.value("minimum_tax_preferences", &[])?;
+            Minimum::Preferences {
+                itemized_threshold: num(get(m, "itemized_threshold")?)?,
+                agi_share: num(get(m, "agi_share")?)?,
+                exemption: num(get(m, "exemption")?)?,
+                rate: num(get(m, "rate")?)?,
+            }
+        } else if p.in_effect("minimum_tax_federal_share")? {
+            Minimum::FederalShare(p.f("minimum_tax_federal_share")?)
         } else if p.in_effect("amt_exemption_single")? {
             Minimum::Amt {
                 single: p.f("amt_exemption_single")?,
@@ -408,9 +420,11 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams, t: &mut Trace) -> f64 {
     let fed_agi = f.agi;
     let ss_taxable = f.taxable_social_security;
     let ui = unemployment_total(i);
+    t.set("wi_ui", ui);
     let (stcg, ltcg) = (i.stcg, i.ltcg);
     let fullcg = stcg + ltcg;
     let hy = household_income(i, p.dividend_adjustment);
+    t.set("wi_household_income_undeflated", hy);
     let salt = f.ded;
 
     // ---- Wisconsin AGI ----
@@ -494,6 +508,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams, t: &mut Trace) -> f64 {
         }
     }
 
+    t.set("wi_agi", agi);
+
     // ---- standard deduction ----
     let depadd = p.dependent_addition.as_ref().map_or(0.0, |t| t.eval(agi));
     let mut stded = if let Some((rate, cap)) = p.standard_share {
@@ -540,6 +556,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams, t: &mut Trace) -> f64 {
         contr + inrst
     };
     xitded = xitded.max(0.0);
+    t.set("wi_stded", stded);
+    t.set("wi_xitded", xitded);
 
     let mut taxinc = if y <= 1985 { (agi - xitded.max(stded)).max(0.0) } else { (agi - stded).max(0.0) };
     let mut exemp = 0.0;
@@ -547,6 +565,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams, t: &mut Trace) -> f64 {
         exemp = if dependent_filer { 0.0 } else { amount * (depx + txp) + aged_amount * aged };
     }
     taxinc = (taxinc - exemp).max(0.0);
+    t.set("wi_taxinc", taxinc);
 
     // ---- tax ----
     let rate = match &p.schedule {
@@ -592,6 +611,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams, t: &mut Trace) -> f64 {
     if let Some(surtax) = p.surtax {
         statax *= surtax;
     }
+    t.set("wi_tax_before_credits", statax);
 
     // ---- credits ----
     let exempc = match &p.exemption_credit {
@@ -686,8 +706,14 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams, t: &mut Trace) -> f64 {
     statax = if y <= 1988 { (statax - credit - twocrd).max(0.0) } else { (statax - exempc - xcred - spcred - wcred - twocrd).max(0.0) };
 
     // ---- minimum tax ----
+    let mut amt = 0.0;
     match &p.minimum {
         Minimum::None => {}
+        Minimum::Preferences { itemized_threshold, agi_share, exemption, rate } => {
+            let xtra = (contr + inrst - agi_share * agi.max(0.0)).max(0.0);
+            amt = if xitded > *itemized_threshold { (f.pre87.capded + xtra - exemption).max(0.0) * rate } else { 0.0 };
+        }
+        Minimum::FederalShare(share) => amt = (share * f.pre87.almtax).max(0.0),
         Minimum::Amt { single, married, phaseout_single, phaseout_married, phaseout_rate, rate } => {
             let mut alminy = f.amt_income - ss_taxable;
             if ui > 0.0 {
@@ -700,10 +726,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams, t: &mut Trace) -> f64 {
             let married_exemption = married / sep;
             let exempt_married = (married_exemption - phaseout_rate * (alminy - phaseout_married / sep).max(0.0)).max(0.0);
             alminy -= if single_like { exempt_single } else { exempt_married };
-            let amt = (rate * alminy - statax).max(0.0);
+            amt = (rate * alminy - statax).max(0.0);
             statax += amt;
         }
     }
+    t.set("wi_after_amt", statax);
+    t.set("wi_amt", amt);
 
     // ---- homestead credit (refundable) ----
     let c = &p.homestead;

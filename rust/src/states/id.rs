@@ -337,6 +337,25 @@ pub fn tax(i: &Inp, f: &Fed, p: &IdParams, t: &mut Trace) -> f64 {
             statax += b.amount;
         }
     }
+    for (name, value) in [
+        ("id_sep", sep),
+        ("id_taxpayers", taxpayers),
+        ("id_household_income", household),
+        ("id_agi", agi),
+        ("id_raw_itemized", raw_itemized),
+        ("id_xitded", xitded),
+        ("id_xitded_detail", xitded_detail),
+        ("id_stded", stded),
+        ("id_deduc", deduc),
+        ("id_exemp", exemp),
+        ("id_taxinc", taxinc),
+        ("id_ctcred", ctcred),
+        ("id_grcred", grcred),
+        ("id_credit", ctcred + grcred),
+        ("id_statax", statax),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi,
         exemptions: exemp,

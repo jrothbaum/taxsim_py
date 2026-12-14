@@ -838,6 +838,25 @@ pub struct Fed {
     /// Phaseout start, maximum credit and phaseout rate of the earned income credit schedule that applies.
     pub eitc_schedule: Option<(f64, f64, f64)>,
     pub num_children: f64,
+    /// The phase-in rate of that schedule.
+    pub eitc_rate_in: f64,
+    /// Investment income for the earned income credit's disqualification test (1996 on).
+    pub eitc_investment_income: f64,
+    /// The credit after the minimum-age test but before the filer-status test.
+    pub eitc_age_tested_before_filer_test: f64,
+    /// The credit for the elderly after its limit.
+    pub elderly_credit: f64,
+    pub ccc_expense: f64,
+    pub stimulus_rebate: f64,
+    pub telephone_excise_credit: f64,
+    pub wages: f64,
+    /// 1987+ law (the federal calculation of `federal`, not `pre1987` or `law60`).
+    pub law87: bool,
+    /// The forced-itemize pass before 2024, when a state's standard deduction must
+    /// not lean on the federal zero bracket.
+    pub zero_bracket_zeroed: bool,
+    /// The figures the analytic marginal rate read (1987-2000).
+    pub analytic: Option<analytic_rate::Law87>,
     pub payroll: Payroll,
 }
 
@@ -1222,13 +1241,13 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
     };
     // The disqualified-investment-income test begins in 1996.
     // Over the limit the whole credit is lost.
-    let disqualified = year >= 1996 && {
-        let disqy = capgn.max(0.0) + div_f + i.intrec + i.otherprop.max(0.0);
-        disqy > p.eitc_dylim
-    };
+    let eitc_investment_income =
+        if year >= 1996 { capgn.max(0.0) + div_f + i.intrec + i.otherprop.max(0.0) } else { 0.0 };
+    let disqualified = year >= 1996 && eitc_investment_income > p.eitc_dylim;
     let mut eitc = if disqualified { 0.0 } else { eitc_ordinary };
     let eitc_before_filer_test = eitc;
     let childless = num_children == 0.0;
+    let mut eitc_age_tested_before_filer_test = eitc;
     if dependent || (year != 2021 && childless && i.aged_count() >= i.taxpayer_count()) {
         eitc = 0.0;
     }
@@ -1243,6 +1262,7 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
         };
         if childless && ineligible {
             eitc = 0.0;
+            eitc_age_tested_before_filer_test = 0.0;
         }
     }
 
@@ -1407,7 +1427,7 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
         - telephone_excise_credit
         + niit;
 
-    let source_rate = match &p.analytic {
+    let (source_rate, analytic) = match &p.analytic {
         Some(a) => {
             // Social Security benefits phasing into AGI, and the derivative of AGI with respect to income.
             let ss = &p.ss;
@@ -1499,15 +1519,17 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
                 alminc: amt_base,
                 amt_phasing: exemption_after > 0.0 && phaout > 0.0,
             };
-            analytic_rate::law87(&r, table, a)
+            (analytic_rate::law87(&r, table, a), Some(r))
         }
-        None => 100.0 * table.rate(ordinary_income),
+        None => (100.0 * table.rate(ordinary_income), None),
     };
 
     Fed {
         itemizes,
         ded,
         forced_itemize: itemizes,
+        law87: true,
+        zero_bracket_zeroed: itemizes && p.year < 2024,
         pre87: Pre87::default(),
         standard_deduction: std_ded,
         itemized_deduction,
@@ -1550,6 +1572,15 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
         eitc,
         eitc_schedule: row.map(|r| (r.phaseout_start, r.max_credit, r.rate_out)),
         num_children,
+        eitc_rate_in: row.map_or(0.0, |r| r.rate_in),
+        eitc_investment_income,
+        eitc_age_tested_before_filer_test,
+        elderly_credit,
+        ccc_expense,
+        stimulus_rebate,
+        telephone_excise_credit,
+        wages,
+        analytic,
         payroll: pay,
     }
 }
@@ -1597,6 +1628,8 @@ impl Federal {
         };
         fed.ded = ded;
         fed.forced_itemize = itemizes;
+        fed.zero_bracket_zeroed = itemizes;
+        fed.wages = i.pwages + i.swages;
         fed.federal_chcr = fed.pre87.chcr;
         let inputs = PayrollInputs {
             pwages: i.pwages,

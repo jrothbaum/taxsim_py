@@ -125,6 +125,11 @@ def _collect_state_plans(
     return list(executor.map(lambda plan: plan.collect(engine="auto"), plans))
 
 
+def _column_or_null(name: str, present: set[str]) -> pl.Expr:
+    """The column, or nulls where the calculation did not create it (another state's value)."""
+    return pl.col(name) if name in present else pl.lit(None, dtype=pl.Float64)
+
+
 def _resolve_federal_and_state(
     raw_df: pl.DataFrame,
     year: int,
@@ -211,9 +216,9 @@ def _resolve_federal_and_state(
                 present.add(name)
                 saved[column] = name
         federal = federal.with_columns(pl.col(column).alias(name) for column, name in saved.items())
-        out = compute_state_tax_fn(federal, year, behavior).select(
-            *_KEYS, *(pl.col(saved.get(column, column)).alias(column) for column in result_columns)
-        ).collect()
+        plan = compute_state_tax_fn(federal, year, behavior)
+        made = set(plan.collect_schema().names())
+        out = plan.select(*_KEYS, *(_column_or_null(saved.get(column, column), made).alias(column) for column in result_columns)).collect()
     else:
         federal = _federal(current, year, behavior).collect()
         final_plans = _state_plans(federal, year, compute_state_tax_fn, behavior)
@@ -227,7 +232,8 @@ def _resolve_federal_and_state(
         state_columns = [c for c in state_out.columns if c not in federal.columns]
         out = federal.join(state_out.select(*_KEYS, *state_columns), on=_KEYS).drop(_SALES_TAX)
         if result_columns is not None:
-            out = out.select(*_KEYS, *result_columns)
+            made = set(out.columns)
+            out = out.select(*_KEYS, *(_column_or_null(column, made).alias(column) for column in result_columns))
 
     itemized = out.filter(pl.col(_PASS)).sort(_ROW)
     standard = out.filter(~pl.col(_PASS)).sort(_ROW)

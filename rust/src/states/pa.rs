@@ -91,6 +91,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &PaParams, t: &mut Trace) -> f64 {
         + schede
         + taxable_pensions;
     let taxinc = income.max(0.0);
+    t.set("pa_schede", schede);
+    t.set("pa_taxinc", taxinc);
     let mut statax = taxinc * p.rate;
 
     // ---- tax forgiveness ----

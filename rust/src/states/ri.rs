@@ -303,6 +303,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &RiParams, t: &mut Trace) -> f64 {
     let married = is_joint || fs == Fs::Separate;
     let hh = household_income(i, p.dividend_adjustment);
     let ri_ui = crate::states::unemployment_total(i);
+    t.set("ri_ui", ri_ui);
+    t.set("ri_household_income_undeflated", hh);
 
     // ---- AGI ----
     let mut agi = fed_agi;
@@ -325,6 +327,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &RiParams, t: &mut Trace) -> f64 {
         // Unemployment compensation is taxed in full.
         agi = agi - f.taxable_unemployment + ri_ui;
     }
+    t.set("ri_agi", agi);
     // Net long-term gain.
     let ltg = i.ltcg.min(i.stcg + i.ltcg).max(0.0);
     let (taxbc, fed_ccc) = if y <= 1986 { (f.pre87.taxbc, f.federal_chcr) } else { (f.regular_tax, f.federal_chcr) };
@@ -362,6 +365,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &RiParams, t: &mut Trace) -> f64 {
                 (agi - deduc - f.personal_exemptions).max(0.0)
             };
             detail.taxable_income = taxinc;
+            t.set("ri_taxinc", taxinc);
             detail.rate = schedule_rate(&e.tables, taxinc, is_single, is_hoh, sep);
             let mut statax = schedule_tax(&e.tables, taxinc, is_single, is_hoh, sep);
             if let Some(c) = &e.capital_gains {
@@ -408,10 +412,13 @@ pub fn tax(i: &Inp, f: &Fed, p: &RiParams, t: &mut Trace) -> f64 {
             detail.standard_deduction = stded * factor;
             detail.exemptions = exemp * factor;
             detail.taxable_income = taxinc;
+            t.set("ri_taxinc", taxinc);
             detail.rate = l.table.rate(taxinc);
             l.table.tax(taxinc)
         }
     };
+
+    t.set("ri_statax", statax);
 
     // ---- minimum tax ----
     if let Law::Schedule(e) = &p.law {

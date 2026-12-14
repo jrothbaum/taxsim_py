@@ -228,6 +228,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &ScParams, t: &mut Trace) -> f64 {
     let depx = i.depx;
     let fed_agi = f.agi;
     let sc_ui = unemployment_total(i);
+    t.set("sc_ui", sc_ui);
     let mut fed_itemizes = f.itemizes;
 
     // ---- AGI ----
@@ -281,6 +282,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &ScParams, t: &mut Trace) -> f64 {
     if y >= 1984 {
         agi -= f.taxable_social_security;
     }
+    t.set("sc_agi", agi);
 
     if let Some(e) = &p.early {
         let ag = agi.max(0.0);
@@ -289,7 +291,11 @@ pub fn tax(i: &Inp, f: &Fed, p: &ScParams, t: &mut Trace) -> f64 {
         let mut xitded = (gross - f.ded).max(0.0);
         // TAXSIM's 1980-law rerun does not reach the state's copy of the federal tax.
         let fedtax = match &e.law_1980 {
-            Some(law) => pre1987(i, f.ded, f.forced_itemize, law).fiitax,
+            Some(law) => {
+                let fedtax = pre1987(i, f.ded, f.forced_itemize, law).fiitax;
+                t.set("sc_federal_tax_1980", fedtax);
+                fedtax
+            }
             None => f.fiitax,
         };
         xitded = (xitded + fedtax.max(0.0).min(e.federal_tax_cap * txp)).max(0.0);
@@ -307,6 +313,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &ScParams, t: &mut Trace) -> f64 {
         let exemps = federal_exemption_count(y, i);
         let exemp = exemps * e.index * e.exemption_amount + if is_hoh { e.index * e.exemption_amount } else { 0.0 };
         let taxinc = (agi - deduc - exemp).max(0.0);
+        t.set("sc_taxinc", taxinc);
         let mut statax = e.table.tax(taxinc);
         let mut detail = Detail {
             agi,
@@ -410,6 +417,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &ScParams, t: &mut Trace) -> f64 {
         }
         Schedule::Scaled(table) => (table.tax(taxinc), taxinc, table.rate(taxinc)),
     };
+    t.set("sc_taxinc", taxinc);
+    t.set("sc_tax_before_credits", statax);
 
     // ---- credits (nonrefundable) ----
     let nccp = i.dep13.min(2.0).floor();

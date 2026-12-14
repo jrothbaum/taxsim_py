@@ -169,6 +169,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &MiParams, t: &mut Trace) -> f64 {
     let setax = f.payroll.setax;
     let ui_total = unemployment_total(i);
     let hh_income = household_income(i, p.dividend_adjustment);
+    t.set("mi_setax", setax);
+    t.set("mi_household_income", hh_income);
+    t.set("mi_household_income_undeflated", hh_income);
 
     // ---- AGI ----
     let mut agi = f.agi;

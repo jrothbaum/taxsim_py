@@ -52,6 +52,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &AkParams, t: &mut Trace) -> f64 {
     };
     let regtax = schedule.tax(taxinc);
     let credit = if fs == Fs::Joint { 2.0 * p.flat_credit } else { p.flat_credit };
+    t.set("ak_stded", stded);
+    t.set("ak_taxinc", reported_taxinc);
+    t.set("ak_regtax", regtax);
+    t.set("ak_flat_credit", credit);
     // The reported credit excludes the flat credit.
     Detail { agi: f.agi, standard_deduction: stded, taxable_income: reported_taxinc, rate: schedule.rate(taxinc), ..Default::default() }
         .record(t);

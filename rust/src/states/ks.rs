@@ -465,6 +465,30 @@ pub fn tax(i: &Inp, f: &Fed, p: &KsParams, t: &mut Trace) -> f64 {
         Food::None => 0.0,
     };
     let earncr = p.eitc_rate.map_or(0.0, |rate| rate * f.eitc);
+    let final_tax = if y <= 2012 {
+        (statax - chcr).max(0.0) - fd - earncr - pcred
+    } else {
+        (statax - chcr - fd).max(0.0) - earncr - pcred
+    };
+    for (name, value) in [
+        ("ks_sep", sep),
+        ("ks_taxpayers", txp),
+        ("ks_setax", setax),
+        ("ks_household_income", hy),
+        ("ks_agi", ks_agi),
+        ("ks_stded", stded),
+        ("ks_xitded", xitded),
+        ("ks_deduc", deduc),
+        ("ks_exemp", exemption),
+        ("ks_taxinc", taxinc),
+        ("ks_chcr", chcr),
+        ("ks_pcred", pcred),
+        ("ks_fd", fd),
+        ("ks_earncr", earncr),
+        ("ks_statax", final_tax),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi: ks_agi,
         exemptions: exemption,
@@ -478,9 +502,5 @@ pub fn tax(i: &Inp, f: &Fed, p: &KsParams, t: &mut Trace) -> f64 {
         rate: bracket_rate,
     }
     .record(t);
-    if y <= 2012 {
-        (statax - chcr).max(0.0) - fd - earncr - pcred
-    } else {
-        (statax - chcr - fd).max(0.0) - earncr - pcred
-    }
+    final_tax
 }

@@ -377,6 +377,13 @@ pub fn tax(i: &Inp, f: &Fed, p: &LaParams, t: &mut Trace) -> f64 {
     statax = (statax - credit).max(0.0);
     let earncr = p.eitc_share.map_or(0.0, |share| share * f.eitc);
     statax = statax - earncr - chcref;
+    t.set("la_sep", sep);
+    t.set("la_txp", la_txp);
+    t.set("la_agi", la_agi);
+    t.set("la_deduc", deduc);
+    t.set("la_taxinc", la_taxinc);
+    t.set("la_exemp", la_exemp);
+    t.set("la_statax", statax);
     Detail {
         agi: la_agi,
         exemptions: la_exemp,

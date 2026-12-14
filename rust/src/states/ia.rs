@@ -322,6 +322,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
     }
     let statj = statax;
     let (mut stath, mut statw) = (0.0, 0.0);
+    let mut sepcmb = false;
     if is_mfc {
         let (h, w) = if y <= 1986 {
             let denom = agi.max(1e-9);
@@ -334,6 +335,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
         };
         stath = p.table.tax(h / aif) * aif;
         statw = p.table.tax(w / aif) * aif;
+        sepcmb = stath + statw < statax;
         statax = statax.min(stath + statw);
         rate = p.table.rate(w / aif);
     }
@@ -372,17 +374,19 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
                 let exclusion = if income > threshold { (floor - a.phaseout_rate * (income - threshold)).max(0.0) } else { floor };
                 (rate * (income - exclusion) - base_tax).max(0.0)
             };
+            // Each spouse's tax with its AMT, reported on every return as the calculation keeps it.
+            let property_h = i.proptax * agih / agi.max(1e-9);
+            let (items_h, std_h, items_w, std_w) = if agiw_positive {
+                (xitdh, stded_h_general, xitdw, stded_h_general)
+            } else {
+                (xitded, stded, 0.0, 0.0)
+            };
+            let amt_h = amt_ia(items_h, std_h, taxinh, property_h, tax_h, Fs::Separate);
+            let amt_w = amt_ia(items_w, std_w, taxinw, i.proptax - property_h, tax_w, Fs::Separate);
+            (stath, statw) = (tax_h + amt_h, tax_w + amt_w);
             statax = if is_mfc {
-                let property_h = i.proptax * agih / agi.max(1e-9);
-                let (items_h, std_h, items_w, std_w) = if agiw_positive {
-                    (xitdh, stded_h_general, xitdw, stded_h_general)
-                } else {
-                    (xitded, stded, 0.0, 0.0)
-                };
                 let amt_j = amt_ia(xitded, stded, taxinc, i.proptax, joint_tax, Fs::Joint);
-                let amt_h = amt_ia(items_h, std_h, taxinh, property_h, tax_h, Fs::Separate);
-                let amt_w = amt_ia(items_w, std_w, taxinw, i.proptax - property_h, tax_w, Fs::Separate);
-                (joint_tax + amt_j).min(tax_h + amt_h + tax_w + amt_w)
+                (joint_tax + amt_j).min(stath + statw)
             } else {
                 statax + amt_ia(xitded, stded, taxinc, i.proptax, statax, fs)
             };
@@ -494,6 +498,32 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
     if y >= 2007 {
         statax = statax - earncr - chcr;
     }
+    for (name, value) in [
+        ("ia_addph", addph),
+        ("ia_agi", agi),
+        ("ia_agi_higher_earner", agih),
+        ("ia_agi_lower_earner", agiw),
+        ("ia_chcr", chcr),
+        ("ia_deduc", deduc),
+        ("ia_earncr", earncr),
+        ("ia_gcred", gcred),
+        ("ia_penexc", penexc),
+        ("ia_sep", sep),
+        ("ia_sepcmb", if sepcmb { 1.0 } else { 0.0 }),
+        ("ia_setax", setax),
+        ("ia_stath", stath),
+        ("ia_statj", statj),
+        ("ia_statw", statw),
+        ("ia_stded", stded),
+        ("ia_taxinc", taxinc),
+        ("ia_taxinh", taxinh),
+        ("ia_taxinw", taxinw),
+        ("ia_taxpayers", txp),
+        ("ia_xitded", xitded),
+        ("ia_yad", agi + setax - fedded - dedbus),
+    ] {
+        t.set(name, value);
+    }
     if y >= 1992 {
         let mut low_income = if is_single { f.agi <= p.no_tax_single } else { f.agi <= p.no_tax_other };
         if y >= 2022 {
@@ -503,6 +533,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
             statax = 0.0;
         }
     }
+    t.set("ia_statax", statax);
     Detail {
         agi,
         standard_deduction: stded,

@@ -82,7 +82,7 @@ calculate_taxes(df, mtr=MarginalInput.PRIMARY_WAGES)   # same as mtr=85
 
 Marginal rates cost extra calculations, so leave `mtr` off when you do not need them.
 
-### Detail: `idtl`, `taxsim_names`, `keep_intermediate`
+### Detail: `idtl`, `taxsim_names`, `keep_intermediate`, `outputs`
 
 - `idtl=2` (or an `idtl` column holding 2) adds the federal and state worksheet lines
   with descriptive names, such as `federal_taxable_income` and
@@ -96,6 +96,22 @@ Marginal rates cost extra calculations, so leave `mtr` off when you do not need 
 calculate_taxes(df, idtl=2)
 calculate_taxes(df, idtl=2, taxsim_names=True)
 ```
+
+### More values by name: `outputs`
+
+`outputs` takes a list of further values to return beside the default outputs, in
+either engine. Any name on the [Calculated values](variables.md) page works: a
+federal value such as `eitc` or `ctc`, one of a state's own working values such as
+`ny_hcred` or `ca_excrd`, or a detailed-output line by its name or TAXSIM label (`v18`).
+
+```python
+calculate_taxes(df, outputs=["eitc", "ny_hcred", "ca_excrd"])
+```
+
+A value is 0 on rows whose calculation does not set it: `ny_hcred` is 0 for a
+California household, and for a year outside those the page lists. A name nothing
+calculates gives a warning and a column of 0, so a list can be tried without
+checking each name first.
 
 ### Calculation mode
 

@@ -315,6 +315,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &GaParams, t: &mut Trace) -> f64 {
         }
     };
 
+    t.set("state_tax_before_credits", statax);
     // ---- credits ----
     let mut chcr = match &p.child_care {
         ChildCare::None => 0.0,
@@ -347,6 +348,21 @@ pub fn tax(i: &Inp, f: &Fed, p: &GaParams, t: &mut Trace) -> f64 {
     } else {
         (statax - chcr - ycred).max(0.0)
     };
+    for (name, value) in [
+        ("ga_sep", sep),
+        ("ga_taxpayers", taxpayers),
+        ("ga_agi", agi),
+        ("ga_exemp", exemp),
+        ("ga_stded", stded),
+        ("ga_xitded", xitded),
+        ("ga_deduc", deduc),
+        ("ga_taxinc", taxinc),
+        ("ga_chcr", chcr),
+        ("ga_ycred", ycred),
+        ("ga_statax", statax),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi,
         exemptions: exemp,

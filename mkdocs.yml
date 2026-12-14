@@ -23,6 +23,7 @@ nav:
   - Calculating: calculate.md
   - Inputs: inputs.md
   - Outputs: outputs.md
+  - Calculated values: variables.md
   - Files and command line: files.md
   - Stata: stata.md
   - Browser: browser.md

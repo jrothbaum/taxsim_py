@@ -114,17 +114,16 @@ def test_statutory_payroll_matches_taxcalc_self_employment_edge_cases() -> None:
     assert_frame_equal(ours, independent, check_dtypes=False, abs_tol=0.01)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="2018 childless EITC differs from Tax-Calculator by $1.53",
-)
-def test_taxcalc_matches_2018_childless_eitc() -> None:
+def test_2018_childless_eitc_follows_rev_proc_2018_18() -> None:
+    """Rev. Proc. 2018-18 restated the 2018 amounts for chained CPI: the childless credit phases out from
+    $8,490, not the $8,510 of Rev. Proc. 2017-58 that Tax-Calculator still uses ($1.53 more credit here)."""
     cases = _wage_cases((2018,)).head(1).with_columns(pwages=pl.lit(12_000))
 
-    ours = calculate_taxes(cases, calculation_mode="statutory").select("taxsimid", "year", "fiitax", "fica")
-    independent = run_taxcalc(cases)
+    ours = calculate_taxes(cases, calculation_mode="statutory", outputs=["eitc"])
+    expected = 519 - 0.0765 * (12_000 - 8_490)
 
-    assert_frame_equal(ours, independent, check_dtypes=False, abs_tol=0.01)
+    assert ours["eitc"][0] == pytest.approx(expected, abs=0.01)
+    assert ours["fica"][0] == pytest.approx(run_taxcalc(cases)["fica"][0], abs=0.01)
 
 
 @pytest.fixture(scope="module")

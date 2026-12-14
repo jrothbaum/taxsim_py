@@ -288,6 +288,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &UtParams, t: &mut Trace) -> f64 {
             };
             let taxinc = (agi - retded - fedtax - exemp - deduc + tx).max(0.0);
             let mut statax = if married_table { g.married.tax(taxinc) } else { g.single.tax(taxinc) };
+            t.set("ut_taxinc", taxinc);
             if let Some(rate) = g.single_rate_alternative {
                 statax = statax.min(rate * agi.max(0.0));
             }

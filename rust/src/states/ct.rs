@@ -517,6 +517,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &CtParams, t: &mut Trace) -> f64 {
             let rate_expr = flat_rate_step(ct_agi, rates);
             let divtax = rate_expr * if y < 1983 { i.dividends } else { divint };
             statax = cgtax + divtax;
+            t.set("ct_cgtax", cgtax);
+            t.set("ct_divtax", divtax);
             // Reported taxable income floors a net capital loss at 0.
             taxinc = gain.max(0.0) + divint;
             rate = rate_expr;
@@ -532,6 +534,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &CtParams, t: &mut Trace) -> f64 {
             }
             let credp = personal_credit(credit, fs, ct_agi, sep);
             statax = xtax * (1.0 - credp);
+            for (name, value) in [("ct_cgtax", cgtax), ("ct_divtax", divtax), ("ct_xtax", xtax), ("ct_credp", credp), ("ct_inctax", statax)] {
+                t.set(name, value);
+            }
             if cg.is_some() {
                 statax += cgtax + divtax;
             }
@@ -561,6 +566,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &CtParams, t: &mut Trace) -> f64 {
             }
             let credp = personal_credit(credit, fs, ct_agi, sep);
             statax = xtax * (1.0 - credp);
+            for (name, value) in [("ct_cgtax", 0.0), ("ct_divtax", 0.0), ("ct_xtax", xtax), ("ct_credp", credp), ("ct_inctax", statax)] {
+                t.set(name, value);
+            }
         }
     }
 
@@ -598,18 +606,29 @@ pub fn tax(i: &Inp, f: &Fed, p: &CtParams, t: &mut Trace) -> f64 {
             amt_final = ((xln12 * a.tentative_share).min(xprefs * a.preference_share) - statax).max(0.0);
             amcred_final = 0.0;
         } else {
-            let t = a.tmt.as_ref().expect("federal tentative minimum tax parameters");
-            let tmt = federal_tmt(a, t, i, f, fs, sep);
+            let tm = a.tmt.as_ref().expect("federal tentative minimum tax parameters");
+            let tmt = federal_tmt(a, tm, i, f, fs, sep, t);
             let amt1 = a.tentative_share * tmt;
             let amt2 = a.preference_share * xprefs_raw;
             let amtfin = amt1.min(amt2);
             amt_final = (statax - amtfin).max(0.0);
+            t.set("ct_amt_final", amt_final);
             amcred_final = (xln12 * a.tentative_share).min(amt_final);
         }
         let gate = xln11 > 0.0 && f.amt > 0.0;
         let amcred = if gate { amcred_final } else { 0.0 };
         amcred_reported = amcred;
         let amt = if gate { amt_final } else { 0.0 };
+        for (name, value) in [
+            ("ct_amcred", amcred),
+            ("ct_amt", amt),
+            ("ct_xln11", xln11),
+            ("ct_xln12", xln12),
+            ("ct_xprefs", xprefs),
+            ("ct_xprefs_raw", xprefs_raw),
+        ] {
+            t.set(name, value);
+        }
         statax = (statax - amcred).max(0.0);
         statax = (statax + amt).max(0.0);
     }
@@ -646,6 +665,19 @@ pub fn tax(i: &Inp, f: &Fed, p: &CtParams, t: &mut Trace) -> f64 {
             earncr += bonus;
         }
     }
+    for (name, value) in [
+        ("ct_agi", ct_agi),
+        ("ct_earncr", earncr),
+        ("ct_exemp", exemp),
+        ("ct_household_income", household_income(i, p.dividend_adjustment)),
+        ("ct_pcred", pcred),
+        ("ct_rich", if is_joint || is_hoh { 1.0 } else { 0.0 }),
+        ("ct_sep", sep),
+        ("ct_statax", statax),
+        ("ct_taxinc", taxinc),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi: ct_agi,
         exemptions: exemp,
@@ -661,7 +693,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CtParams, t: &mut Trace) -> f64 {
 }
 
 /// Reconstruct the federal tentative minimum tax (2013 on).
-fn federal_tmt(a: &Amt, t: &Tmt, i: &Inp, f: &Fed, fs: Fs, sepret: f64) -> f64 {
+fn federal_tmt(a: &Amt, t: &Tmt, i: &Inp, f: &Fed, fs: Fs, sepret: f64, trace: &mut Trace) -> f64 {
     let fsi = fs as usize;
     let amt_income = f.agi - if f.itemizes { i.mortgage } else { 0.0 };
     // Separate returns add back part of AMT income, up to the separate exemption.
@@ -681,5 +713,15 @@ fn federal_tmt(a: &Amt, t: &Tmt, i: &Inp, f: &Fed, fs: Fs, sepret: f64) -> f64 {
     let remaining = ltg_capped - zero_amount;
     let fifteen_room = (t.rate_15_ceiling[fsi] - regular_ordinary - zero_room).max(0.0);
     let top_slice = (remaining - fifteen_room).max(0.0);
-    tentative_ordinary + t.cg_rate_0 * zero_amount + t.cg_rate_15 * remaining + t.top_addition * top_slice
+    let tmt = tentative_ordinary + t.cg_rate_0 * zero_amount + t.cg_rate_15 * remaining + t.top_addition * top_slice;
+    for (name, value) in [
+        ("ct_tmt_income", tmt_income),
+        ("ct_tmt_base", amt_base),
+        ("ct_tmt_ltg", ltg_capped),
+        ("ct_tmt_regular_ordinary", regular_ordinary),
+        ("ct_tmt", tmt),
+    ] {
+        trace.set(name, value);
+    }
+    tmt
 }

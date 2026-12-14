@@ -47,8 +47,10 @@ The result is the input plus `fiitax` (federal income tax), `fica` (payroll
 taxes), `siitax` (state income tax) and other outputs, and `frate`/`srate`
 (marginal rates) when requested. Missing inputs default to zero (`dep13`,
 `dep17` and `dep18` default to `depx`). `idtl=2` adds detailed federal and state
-worksheets, `taxsim_names=True` renames them to TAXSIM's labels, and
-`keep_intermediate=True` keeps every intermediate column for auditing.
+worksheets, `taxsim_names=True` renames them to TAXSIM's labels,
+`outputs=["eitc", "ny_hcred", ...]` adds any calculated value by name (the list is on the
+Calculated values page of the documentation), and `keep_intermediate=True` keeps every
+intermediate column for auditing.
 
 ## Calculation modes
 

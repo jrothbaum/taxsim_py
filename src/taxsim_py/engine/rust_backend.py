@@ -43,6 +43,7 @@ from taxsim_py.engine.detail import (
 )
 from taxsim_py.engine.inputs import with_input_defaults
 from taxsim_py.engine.schema import PARAMETERS_ROOT
+from taxsim_py.engine.variables import Requested, reported
 
 _INPUTS = (
     "state", "mstat", "depx", "dep6", "dep13", "dep17", "dep18", "page", "sage", "pwages", "swages",
@@ -140,6 +141,7 @@ def lazy_taxes(
     detail: bool = False,
     taxsim_names: bool = False,
     behavior: BehaviorProfile | None = None,
+    requested: Requested = Requested(),
 ) -> pl.LazyFrame:
     """The input frame plus the output columns, as a lazy plan for the compiled calculator.
 
@@ -147,7 +149,7 @@ def lazy_taxes(
     calculation; only then does the plugin see them. The plan streams. `marginal` is one
     marginal-rate code for every row, or `marginal_values` an expression for each row's code.
     `detail` adds the detailed outputs (`engine.detail`), renamed to TAXSIM's labels with
-    `taxsim_names`.
+    `taxsim_names`. `requested` adds the values `calculate_taxes(outputs=...)` asks for.
     """
     names = lf.collect_schema().names()
     year_expr = pl.lit(int(year)) if year is not None else pl.col(year_column).cast(pl.Int64)
@@ -179,10 +181,18 @@ def lazy_taxes(
     wide = wide.with_columns(pl.col(c).cast(pl.Float64).fill_null(0.0) for c in _OPTIONAL_INPUTS if c in have)
     inputs = [c for c in (*_INPUTS, *_OPTIONAL_INPUTS) if c in have]
     code = _MARGINAL if marginal_values is not None else marginal
-    sources = detail_sources() if detail else ()
-    computed = wide.with_columns(expression(_YEAR, inputs, code, sources).alias(_RESULT))
+    any_detail = detail or bool(requested.detail)
+    sources = detail_sources() if any_detail else ()
+    # Every value is asked of the plugin by name; it reports its main outputs regardless.
+    wanted = dict.fromkeys((*output_columns, *year_outputs.values(), *requested.calculated, *sources))
+    computed = wide.with_columns(expression(_YEAR, inputs, code, list(wanted)).alias(_RESULT))
     detail_names: list[str] = []
-    if detail:
+    asked: dict[str, pl.Expr] = {
+        name: reported(name, pl.col(_RESULT).struct.field(name), pl.col(_YEAR), pl.col("state"))
+        for name in requested.calculated
+    }
+    asked.update({name: pl.lit(0.0) for name in requested.unknown})
+    if any_detail:
         # The detail lines read the calculation's columns beside the prepared inputs.
         clash = set(sources) & set(computed.collect_schema().names())
         if clash:
@@ -192,15 +202,19 @@ def lazy_taxes(
         lines = [*federal_detail(computed, year, behavior), *state_detail(computed, behavior, year)]
         computed = computed.with_columns(lines)
         renames = DETAIL_NAME_TO_TAXSIM if taxsim_names else {}
-        detail_names = [renames.get(c, c) for c in (*FEDERAL_DETAIL_COLUMNS, *STATE_DETAIL_COLUMNS)]
+        if detail:
+            detail_names = [renames.get(c, c) for c in (*FEDERAL_DETAIL_COLUMNS, *STATE_DETAIL_COLUMNS)]
         computed = computed.rename(renames)
+        asked.update({name: pl.col(renames.get(line, line)) for line, name in requested.detail.items()})
     added = {c: c for c in output_columns}
     added.update(year_outputs)
     if code is not None:
         added.update({c: c for c in MARGINAL_COLUMNS})
     added = {name: column for name, column in added.items() if name not in names}
+    shown = [*names, *added, *detail_names]
     return computed.select(
         *[pl.col(_KEPT + c).alias(c) for c in names],
         *[pl.col(_RESULT).struct.field(column).alias(name) for name, column in added.items()],
         *[c for c in detail_names if c not in names],
+        *[asked[name].alias(name) for name in requested.columns if name not in shown],
     )

@@ -544,6 +544,23 @@ pub fn tax(i: &Inp, f: &Fed, p: &MdParams, t: &mut Trace) -> f64 {
         }
         md_statax -= ctc;
     }
+    for (name, value) in [
+        ("md_sep", sep),
+        ("md_taxpayers", txp),
+        ("md_txpded", txpded),
+        ("md_agi", md_agi),
+        ("md_stded", stded),
+        ("md_xitded", xitded),
+        ("md_deduc", deduc),
+        ("md_exemp", exemp),
+        ("md_taxinc", taxinc),
+        ("md_taxbc", taxbc),
+        ("md_pretax", pretax),
+        ("md_senior_credit", senior),
+        ("md_statax", md_statax),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi: md_agi,
         exemptions: exemp,

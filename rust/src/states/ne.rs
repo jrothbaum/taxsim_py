@@ -302,6 +302,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NeParams, t: &mut Trace) -> f64 {
         detail.standard_deduction = stded;
         detail.itemized_deductions = xitded;
         detail.taxable_income = taxinc;
+        t.set("ne_taxinc", taxinc);
 
         // ---- tax ----
         if y <= 1992 {
@@ -318,6 +319,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &NeParams, t: &mut Trace) -> f64 {
             statax = table.tax(taxy) / sep;
             let rt = table.rate(taxy);
             detail.rate = rt;
+            t.set("ne_table_tax", statax);
+            t.set("ne_rt", rt);
             if let Some(a) = &p.additional {
                 let table_index = match fs {
                     Fs::Single => 0,
@@ -366,6 +369,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NeParams, t: &mut Trace) -> f64 {
         chcref = if refundable_zone { share * fed_ccc } else { 0.0 };
     }
     credit += if refundable_zone { 0.0 } else { chcr };
+    t.set("ne_tax_before_credits", statax);
     statax += p.minimum_tax_share * almtax;
     statax = (statax - credit).max(0.0);
     statax = (taxbc + almtax).min(statax);

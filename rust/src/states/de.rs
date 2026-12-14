@@ -269,7 +269,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &DeParams, t: &mut Trace) -> f64 {
 
     // ---- joint returns: the lower of the joint tax and the tax on each earner's share ----
     let is_joint_relief = is_joint && agi > 0.0;
-    let (taxinh, taxinw);
+    let (taxinh, taxinw, dedh, dedw);
+    let (mut higher, mut lower) = (0.0, 0.0);
     if unified {
         // TAXSIM's `splitagi`: each spouse's own income, with the rest shared equally.
         let ui_total = i.ui.max(i.pui + i.sui);
@@ -298,12 +299,13 @@ pub fn tax(i: &Inp, f: &Fed, p: &DeParams, t: &mut Trace) -> f64 {
         let deducw = if itemizing_split { xitded * agis / safe_agi } else { std_w };
         taxinh = (agit - deduch - 0.5 * exemp).max(0.0);
         taxinw = (agis - deducw - 0.5 * exemp).max(0.0);
+        (dedh, dedw) = (deduch, deducw);
     } else {
         let wages = i.pwages + i.swages;
-        let higher = i.pwages.max(i.swages) + (agi - wages) / 2.0;
-        let lower = agi - higher;
-        let dedh = if agi != 0.0 { deduc * higher / agi } else { 0.0 };
-        let dedw = deduc - dedh;
+        higher = i.pwages.max(i.swages) + (agi - wages) / 2.0;
+        lower = agi - higher;
+        dedh = if agi != 0.0 { deduc * higher / agi } else { 0.0 };
+        dedw = deduc - dedh;
         taxinh = (higher - dedh - 0.5 * exemp).max(0.0);
         taxinw = (lower - dedw - 0.5 * exemp).max(0.0);
     }
@@ -366,6 +368,36 @@ pub fn tax(i: &Inp, f: &Fed, p: &DeParams, t: &mut Trace) -> f64 {
             statax = (statax - earncr).max(0.0);
         }
         Eitc::None => {}
+    }
+    for (name, value) in [
+        ("de_agi", agi),
+        ("de_agi_higher_earner", higher),
+        ("de_agi_lower_earner", lower),
+        ("de_agi_pre", agi_pre),
+        ("de_chcr", chcr),
+        ("de_credit", credit),
+        ("de_dedh", dedh),
+        ("de_deduc", deduc),
+        ("de_dedw", dedw),
+        ("de_earncr", earncr),
+        ("de_exemp", exemp),
+        ("de_exemps_raw", exemps_raw),
+        ("de_num", de_num),
+        ("de_pecred", pecred),
+        ("de_raw_itemized", raw_itemized),
+        ("de_retdeds", retdeds),
+        ("de_retdedt", retdedt),
+        ("de_sep", sep),
+        ("de_statax", statax),
+        ("de_stded", stded),
+        ("de_taxinc", taxinc),
+        ("de_taxinh", taxinh),
+        ("de_taxinw", taxinw),
+        ("de_taxpayers", taxpayers),
+        ("de_xitded", xitded),
+        ("de_xitded_base", xitded_base),
+    ] {
+        t.set(name, value);
     }
     Detail {
         agi,

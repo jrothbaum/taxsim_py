@@ -232,6 +232,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &NmParams, t: &mut Trace) -> f64 {
     let business_income =
         [i.pbusinc, i.pprofinc, i.scorp, i.sbusinc, i.sprofinc].iter().map(|v| v.max(0.0)).fold(0.0, |a, b| a + b);
     let modagi = modagi_base + business_income;
+    t.set("nm_household_income", hh);
+    t.set("nm_modagi", modagi_base);
+    t.set("nm_business", business_income);
 
     // ---- federal values ----
     let (fed_itemizes, fed_deduc, fed_zbr, capgn, amex);
@@ -263,6 +266,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &NmParams, t: &mut Trace) -> f64 {
         }
     }
 
+    t.set("nm_agi", agi);
+    t.set("nm_fed_agi", fed_agi);
+
     // ---- deduction for taxpayers 65 or older ----
     let elded = match &p.aged {
         None => 0.0,
@@ -288,6 +294,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &NmParams, t: &mut Trace) -> f64 {
         None => fed_zbr,
     };
     let deduc = xitded.max(stded);
+    t.set("nm_deduc", deduc);
+    t.set("nm_xitded", xitded);
+    t.set("nm_stded", stded);
 
     // ---- exemptions ----
     let mut exemp = match p.exemption_per_person {
@@ -306,6 +315,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NmParams, t: &mut Trace) -> f64 {
     }
     let cerdep = if is_joint || is_hoh { p.dependent_deduction * (depx - 1.0).max(0.0) } else { 0.0 };
     let taxinc = (agi - elded - deduc - exemp - cerdep).max(0.0);
+    t.set("nm_taxinc", taxinc);
 
     // ---- tax ----
     let rate = match &p.schedule {
@@ -356,6 +366,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NmParams, t: &mut Trace) -> f64 {
             }
         }
     };
+    t.set("nm_table_tax", statax);
 
     // ---- refundable credits ----
     // Taxpayers 65 or older add one to household size.

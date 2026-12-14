@@ -254,8 +254,22 @@ the column `cares`, serves as the example.
 | none | `OUTPUT_LABELS` in `src/taxsim_py/api.py`, any `YEAR_OUTPUTS` in effect in the input's years, and `frate`/`srate` with `mtr` |
 | `idtl=2` | the above plus the named federal and state detail outputs (`engine/detail.py`) |
 | `keep_intermediate=True` | every working column of the federal and state calculators |
+| `outputs=[...]` | the values named, from the catalog `src/taxsim_py/variables.yaml` |
 
 Any column a calculator creates is already returned with `keep_intermediate=True`.
+It can be requested by name with `outputs=` once it is in the catalog and the
+compiled calculator records it:
+
+1. rerun `scripts/build_variable_catalog.py`, which runs the Python engine over
+   every state and year and rewrites `variables.yaml` and the
+   [Calculated values](variables.md) page with the years each value is set;
+2. in the compiled calculator, record it under the same name: a federal value as a
+   `FEDERAL_FIELDS` entry in `rust/src/trace.rs`, a state value with
+   `t.set("name", value)` in `rust/src/states/<state>.rs` at the point where the
+   Python column takes its final value (or where its `checkpoint` is taken);
+3. run `scripts/validate_rust.py`, which compares every catalog value between the
+   engines.
+
 The steps below make it a named, documented output. Keep the default set short:
 every default column is carried through the whole calculation for every row,
 which costs memory on large files.
@@ -358,7 +372,8 @@ a label is shown under its own name.
 
 - **One state's figure** (a new state credit) is a column with the state's prefix,
   such as `mo_wftc`, in that state's calculator. It is returned with
-  `keep_intermediate=True` and needs nothing else. Do not add it to
+  `keep_intermediate=True`, and with `outputs=["mo_wftc"]` after the catalog steps
+  above. Do not add it to
   `OUTPUT_COLUMNS`: each state's rows are computed separately and then stacked, so
   a column only one state creates would be missing for the rest.
 - **A figure every state can report** goes through the state worksheet:

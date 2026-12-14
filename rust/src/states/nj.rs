@@ -284,6 +284,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &NjParams, t: &mut Trace) -> f64 {
     let dividends = i.dividends + p.dividend_adjustment;
     let schede = i.otherprop + if y >= 1987 { i.scorp } else { 0.0 };
     let household = household_income(i, p.dividend_adjustment);
+    t.set("nj_dividends", dividends);
+    t.set("nj_schede", schede);
+    t.set("nj_household_income_undeflated", household);
 
     let fullcg = i.stcg + i.ltcg;
     let capgn = if y >= 1987 { fullcg.max(-p.loss_limit / sep) } else { f.pre87.capgn };
@@ -313,6 +316,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &NjParams, t: &mut Trace) -> f64 {
     }
     // Gross income counts the full net gain, never a net loss; TAXSIM swaps the federal gain for the raw one.
     let agi = agi - capgn.max(0.0) + fullcg.max(0.0);
+    t.set("nj_agi", agi);
+    t.set("nj_capgn", capgn);
 
     // ---- no-tax status ----
     let no_tax = match p.no_tax {
@@ -327,6 +332,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NjParams, t: &mut Trace) -> f64 {
     // ---- taxable income and tax ----
     let exemp = (txp + aged) * p.exemption_per_taxpayer + depx * p.exemption_per_dependent;
     let mut taxinc = (agi - exemp).max(0.0);
+    t.set("nj_taxinc", taxinc);
     let flat_threshold = match p.no_tax {
         NoTax::Flat(limit) => limit,
         _ => 0.0,
@@ -349,6 +355,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &NjParams, t: &mut Trace) -> f64 {
         statax = 0.0;
         taxinc = 0.0;
     }
+    t.set("nj_tax", statax);
+    t.set("nj_taxinc_final", taxinc);
 
     // ---- property tax credits and rebates ----
     let ptax = proptax.max(0.0) + if rentpaid > 0.0 && federal_exemption_count(y, i) > 0.0 { p.rent_share * rentpaid } else { 0.0 };
@@ -375,6 +383,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NjParams, t: &mut Trace) -> f64 {
     if let Some((cap, share, credit)) = p.deduction_cap {
         let pded = (cap / sep).min(share * ptax);
         let income_pr = (agi - exemp - pded).max(0.0);
+        t.set("nj_taxinc_property", income_pr);
         let statpr = p.schedule.tax(income_pr, uses_married);
         let credit_amount = credit / sep;
         let eligible = ptax > 2.0;

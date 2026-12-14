@@ -489,19 +489,30 @@ pub fn tax(i: &Inp, f: &Fed, p: &CoParams, t: &mut Trace) -> f64 {
                 foodcr = last * (txp + depx);
             }
         }
+        for (name, value) in [
+            ("co_agi_1", agi_1),
+            ("co_ag", co_ag),
+            ("co_fedded", co_fedded),
+            ("co_stded", stded),
+            ("co_xitded", xitded),
+            ("co_deduc", deduc),
+            ("co_exemp", exemp),
+        ] {
+            t.set(name, value);
+        }
         statax_before_credits = statax;
     } else {
         // ---- 1987+: flat rate on federal taxable income ----
         let new = p.new.as_ref().expect("1987+ parameters");
         co_agi = f.agi;
-        let mut t = f.taxable_income;
+        let mut ti = f.taxable_income;
         if let Some((per_spouse, agi_limit)) = new.ui {
             let excl_spouse = i.sui.min(per_spouse);
             let excl_primary = (i.ui - i.sui).max(0.0).min(per_spouse);
             let excluded = if f.agi - excl_spouse - excl_primary < agi_limit { excl_spouse + excl_primary } else { 0.0 };
-            t += excluded;
+            ti += excluded;
         }
-        t = t.max(0.0);
+        ti = ti.max(0.0);
         // 1992+: the state income tax deducted federally is added back when itemizing.
         if y >= 1992 && f.itemizes {
             let mut state_tax = salt.max(0.0);
@@ -512,7 +523,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CoParams, t: &mut Trace) -> f64 {
                     state_tax = (capped_taxes - i.proptax).max(0.0);
                 }
             }
-            t += state_tax.min(f.itemized_deduction);
+            ti += state_tax.min(f.itemized_deduction);
         }
         if let Some(h) = &new.high_income {
             let limit = if is_joint { h.limit_joint } else { h.limit_other };
@@ -523,26 +534,26 @@ pub fn tax(i: &Inp, f: &Fed, p: &CoParams, t: &mut Trace) -> f64 {
             } else {
                 f.standard_deduction
             };
-            t += if f.agi > h.agi_threshold { (claimed - limit).max(0.0) } else { 0.0 };
+            ti += if f.agi > h.agi_threshold { (claimed - limit).max(0.0) } else { 0.0 };
             let qbi_limit = if is_joint { h.qbi_limit_joint } else { h.qbi_limit_other };
-            t += if f.agi > qbi_limit { f.qbi_deduction } else { 0.0 };
+            ti += if f.agi > qbi_limit { f.qbi_deduction } else { 0.0 };
         }
         // The pension exclusion comes before the 2000-2002 marriage penalty subtraction.
-        t = (t - pension_exclusion).max(0.0);
+        ti = (ti - pension_exclusion).max(0.0);
         if let Some(xmar) = new.marriage_penalty {
             if is_joint {
                 let zbr = f.standard_deduction;
-                let sub_not_itemized = (t - (xmar - zbr)).max(0.0);
-                let sub_itemized = if f.itemized_deduction > zbr { (t - (xmar - f.itemized_deduction).max(0.0)).max(0.0) } else { t };
-                t = if !f.itemizes { sub_not_itemized } else { sub_itemized };
+                let sub_not_itemized = (ti - (xmar - zbr)).max(0.0);
+                let sub_itemized = if f.itemized_deduction > zbr { (ti - (xmar - f.itemized_deduction).max(0.0)).max(0.0) } else { ti };
+                ti = if !f.itemizes { sub_not_itemized } else { sub_itemized };
             }
         }
         if let Some(amount) = new.aged_marriage {
             if is_joint {
-                t = (t - amount * aged).max(0.0);
+                ti = (ti - amount * aged).max(0.0);
             }
         }
-        taxinc = t;
+        taxinc = ti;
         let mut statax = taxinc * new.flat_rate;
         detail.rate = new.flat_rate;
         // Minimum tax: a flat rate on the federal AMT base.
@@ -552,6 +563,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CoParams, t: &mut Trace) -> f64 {
         let after = (exemption - new.amt.phaseout_rate * (amt_income - threshold).max(0.0)).max(0.0);
         let altax = new.amt.rate * (amt_income - after).max(0.0);
         statax += (altax - statax).max(0.0);
+        t.set("co_altax", altax);
         statax_before_credits = statax;
     }
 
@@ -622,6 +634,25 @@ pub fn tax(i: &Inp, f: &Fed, p: &CoParams, t: &mut Trace) -> f64 {
 
     // The pre-1987 nonrefundable credits are limited to tax; the others are refundable.
     let statax = (statax_before_credits - foodcr - propcr - fuelcr).max(0.0);
+    for (name, value) in [
+        ("co_agi", co_agi),
+        ("co_amt", 0.0),
+        ("co_chcr", chcr),
+        ("co_earncr", earncr),
+        ("co_exemps", exemps),
+        ("co_foodcr", foodcr),
+        ("co_fuelcr", fuelcr),
+        ("co_household_income", household),
+        ("co_pension_exclusion", pension_exclusion),
+        ("co_propcr", propcr),
+        ("co_salesrefund", salesrefund),
+        ("co_sep", sep),
+        ("co_statax", statax),
+        ("co_taxinc", taxinc),
+        ("co_taxpayers", txp),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi: co_agi,
         taxable_income: taxinc,

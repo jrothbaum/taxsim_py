@@ -90,8 +90,18 @@ or a value a state calculation records: each state ends by filling a
 names requested. A name nothing sets comes back as 0. Only the last pass of the
 chosen itemizing variant is recorded, and the marginal-rate runs record nothing.
 `rust_backend.lazy_taxes` requests `detail_sources()` and applies the Python detail
-formulas to the result, so the two engines share one definition of every line. The
-same list can request any recorded value for checking a calculation.
+formulas to the result, so the two engines share one definition of every line. 
+
+`calculate_taxes(outputs=[...])` returns further values by name in either engine.
+The names are the catalog `src/taxsim_py/variables.yaml` (written by
+`scripts/build_variable_catalog.py` from the Python engine): federal values, the
+state worksheet, and each state's own working values, each with the years the
+calculation sets it. `engine/variables.py` sorts a request into catalog values,
+detail lines (by name or TAXSIM label) and unknown names (a warning, and a column
+of 0). Both engines pass each catalog value through `variables.reported`, which
+gives 0 outside the catalog's years and, for a state's value, outside that state.
+That masking is what makes the engines agree: the compiled calculator records
+some values in years or states where the Python column does not exist.
 
 Some states (Nebraska, North Dakota's short form, Rhode Island and Vermont
 through 2000) use TAXSIM's analytic federal marginal rate, exported as

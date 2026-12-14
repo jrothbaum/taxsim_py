@@ -15,7 +15,7 @@ use crate::federal::{Fed, Federal, Inp};
 use crate::payroll::round_half_even;
 use crate::sales_tax::SalesTax;
 use crate::states::StateCalc;
-use crate::trace::{federal_field, FederalField, Trace};
+use crate::trace::{federal_field, FederalField, Names, Trace};
 
 /// Passes of federal tax and state tax before the final one (`federal_state.ITERATIONS - 1`).
 const FEEDBACK_PASSES: usize = 2;
@@ -115,7 +115,7 @@ impl Context {
 /// One variant (itemizing forced on or off): three passes of federal and
 /// state tax, the first two feeding the state tax back as a deduction.
 /// `recorded` are the names the passes record (see `Trace`).
-fn variant(row: &Row, itemizes: bool, c: &Context, recorded: &[String]) -> Pass {
+fn variant(row: &Row, itemizes: bool, c: &Context, recorded: &Names) -> Pass {
     let i = &row.inp;
     let mut ded = 0.0;
     if c.sales_first {
@@ -205,7 +205,7 @@ fn marginal_rates(row: &Row, base: &[f64; 12], code: i64, c: &Context) -> (f64, 
     let mut rates = (0.0, 0.0);
     for step in [MARGINAL_STEP, -MARGINAL_STEP] {
         let inp = perturbed(&row.inp, code, step).expect("marginal-rate code was validated");
-        let changed = household(&Row { inp, slot: row.slot }, c, &[]).main;
+        let changed = household(&Row { inp, slot: row.slot }, c, Names::none()).main;
         rates = (100.0 * (changed[0] - base[0]) / step, 100.0 * (changed[1] - base[1]) / step);
         if step < 0.0 || (rates.0.abs() < FEDERAL_RATE_LIMIT && rates.1.abs() < STATE_RATE_LIMIT) {
             break;
@@ -215,7 +215,7 @@ fn marginal_rates(row: &Row, base: &[f64; 12], code: i64, c: &Context) -> (f64, 
 }
 
 /// The lower-tax variant, itemizing or not.
-fn household(row: &Row, c: &Context, recorded: &[String]) -> Pass {
+fn household(row: &Row, c: &Context, recorded: &Names) -> Pass {
     let itemized = variant(row, true, c, recorded);
     let standard = variant(row, false, c, recorded);
     let total = |p: &Pass| p.main[0] + p.main[1];
@@ -418,6 +418,7 @@ fn taxsim(inputs: &[Series], kwargs: Kwargs) -> PolarsResult<Series> {
             }
         })
         .collect();
+    let recorded = Names::new(recorded);
     let compute = |r: usize| -> ([f64; 14], Vec<f64>) {
         let inp = reader.at(r);
         let context = &contexts[law_years.binary_search(&years[r]).expect("year was collected")];

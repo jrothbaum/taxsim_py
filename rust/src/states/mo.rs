@@ -193,6 +193,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &MoParams, t: &mut Trace) -> f64 {
     let setax = f.payroll.setax;
     let agi = f.agi;
     let hh = household_income(i, p.dividend_adjustment);
+    t.set("mo_setax", setax);
+    t.set("mo_household_income", hh);
     let wages_total = i.pwages.max(0.0) + i.swages.max(0.0);
     let agih = i.pwages.max(i.swages) + p.split_share * (agi - wages_total);
     let agiw = agi - agih;
@@ -320,9 +322,15 @@ pub fn tax(i: &Inp, f: &Fed, p: &MoParams, t: &mut Trace) -> f64 {
     }
     let cg_subtraction = p.capital_gains_subtraction.map_or(0.0, |rate| rate * (i.stcg + i.ltcg).max(0.0));
     let taxinc = (agi - deduc - fedtax - exemp - cg_subtraction).max(0.0);
+    t.set("mo_deduc", deduc);
+    t.set("mo_fedtax", fedtax);
+    t.set("mo_exemp", exemp);
+    t.set("mo_taxinc", taxinc);
 
     let taxh = taxinc * agih / agi;
     let taxw = taxinc * agiw / agi;
+    t.set("mo_taxinc_h", taxh);
+    t.set("mo_taxinc_w", taxw);
     let mut statax = p.table.tax(taxinc);
     let split_tax = p.table.tax(taxh) + p.table.tax(taxw);
     if is_joint && agi > 0.0 {

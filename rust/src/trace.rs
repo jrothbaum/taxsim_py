@@ -5,6 +5,8 @@
 //! be compared column by column. Federal results come from `FEDERAL_FIELDS`;
 //! any calculation can also record a value with `Trace::set`.
 
+use std::collections::HashMap;
+
 use crate::federal::Fed;
 
 /// A value read from the federal result of the reported pass.
@@ -18,12 +20,16 @@ fn flag(value: bool) -> f64 {
     }
 }
 
+fn analytic(f: &Fed, get: fn(&crate::analytic_rate::Law87) -> f64) -> f64 {
+    f.analytic.as_ref().map_or(0.0, get)
+}
+
 /// The federal results available by name. A field added to `Fed` (or its
 /// payroll or pre-1987 parts) is reported once it has a line here.
 pub const FEDERAL_FIELDS: &[(&str, FederalField)] = &[
     ("itemizes", |f| flag(f.itemizes)),
     // TAXSIM zeroes the zero bracket amount on the pass that forces itemizing.
-    ("zero_bracket_zeroed", |f| flag(f.forced_itemize)),
+    ("zero_bracket_zeroed", |f| flag(f.zero_bracket_zeroed)),
     ("standard_deduction", |f| f.standard_deduction),
     ("itemized_deduction", |f| f.itemized_deduction),
     ("itemized_before_limit", |f| f.itemized_before_limit),
@@ -65,8 +71,43 @@ pub const FEDERAL_FIELDS: &[(&str, FederalField)] = &[
     ("cares", |f| f.cares),
     ("eitc", |f| f.eitc),
     ("state_tax_deduction", |f| f.ded),
+    ("state_sales_or_income_tax_ded", |f| f.ded),
+    ("recovery_rebate_credit", |f| f.cares),
+    ("wages", |f| f.wages),
+    ("federal_earned_income", |f| f.earned_income),
+    ("ccc_expense", |f| f.ccc_expense),
+    ("elderly_credit", |f| f.elderly_credit),
+    ("economic_stimulus_rebate", |f| f.stimulus_rebate),
+    ("telephone_excise_credit", |f| f.telephone_excise_credit),
+    ("reported_child_credit", |f| f.odc),
+    ("reported_nonrefundable_credits", |f| f.nonrefundable_credits),
+    // The earned income credit.
+    ("num_children", |f| f.num_children),
+    ("rate_in", |f| f.eitc_rate_in),
+    ("max_credit", |f| f.eitc_schedule.map_or(0.0, |s| s.1)),
+    ("phaseout_start", |f| f.eitc_schedule.map_or(0.0, |s| s.0)),
+    ("rate_out", |f| f.eitc_schedule.map_or(0.0, |s| s.2)),
+    ("eitc_investment_income", |f| f.eitc_investment_income),
+    ("eitc_age_tested_before_filer_test", |f| f.eitc_age_tested_before_filer_test),
+    // What the analytic marginal rate read (1987-2000).
+    ("analytic_dagidw", |f| analytic(f, |a| a.dagidw)),
+    ("analytic_pssa", |f| analytic(f, |a| flag(a.pssa))),
+    ("analytic_pssa1", |f| analytic(f, |a| flag(a.pssa1))),
+    ("analytic_pded", |f| analytic(f, |a| flag(a.pded))),
+    ("analytic_pexem", |f| analytic(f, |a| flag(a.pexem))),
+    ("analytic_exemptions_base", |f| analytic(f, |a| a.exemptions_base)),
+    ("analytic_rsave", |f| analytic(f, |a| a.rsave)),
+    ("analytic_rxmp", |f| analytic(f, |a| a.rxmp)),
+    ("analytic_eitc_income", |f| analytic(f, |a| a.eitc_income)),
+    ("analytic_ccc_expense", |f| analytic(f, |a| a.ccc_expense)),
+    ("analytic_elder_excess", |f| analytic(f, |a| a.elder_excess)),
+    ("analytic_ctc", |f| analytic(f, |a| a.ctc)),
+    ("analytic_ctc_phasing", |f| analytic(f, |a| flag(a.ctc_phasing))),
+    ("analytic_alminc", |f| analytic(f, |a| a.alminc)),
+    ("analytic_amt_phasing", |f| analytic(f, |a| flag(a.amt_phasing))),
     // Payroll tax.
-    ("setax", |f| f.payroll.setax),
+    // The income tax's self-employment tax figure: none before 1987 law.
+    ("setax", |f| if f.law87 { f.payroll.setax } else { 0.0 }),
     ("setax_qbi", |f| f.payroll.setax_qbi),
     ("setax_sstb", |f| f.payroll.setax_sstb),
     ("addmed", |f| f.payroll.addmed),
@@ -74,6 +115,13 @@ pub const FEDERAL_FIELDS: &[(&str, FederalField)] = &[
     ("tfica", |f| f.payroll.tfica),
     ("ficar", |f| f.payroll.ficar),
     ("social_security_earnings", |f| f.payroll.social_security_earnings),
+    ("payroll_setax", |f| f.payroll.setax),
+    ("payroll_setax_primary", |f| f.payroll.setax_primary),
+    ("payroll_setax_secondary", |f| f.payroll.setax_secondary),
+    ("own_fica_primary", |f| f.payroll.own_fica_primary),
+    ("own_wage_fica_primary", |f| f.payroll.own_wage_fica_primary),
+    ("own_fica_secondary", |f| f.payroll.own_fica_secondary),
+    ("own_wage_fica_secondary", |f| f.payroll.own_wage_fica_secondary),
     // Pre-1987 law.
     ("credit", |f| f.pre87.credit),
     ("pre1987_taxbc", |f| f.pre87.taxbc),
@@ -91,6 +139,7 @@ pub const FEDERAL_FIELDS: &[(&str, FederalField)] = &[
     ("pre1987_gencr", |f| f.pre87.gencr),
     ("pre1987_alminy", |f| f.pre87.alminy),
     ("pre1987_taxinc", |f| f.pre87.taxinc),
+    ("pre1987_itemizes", |f| flag(f.pre87.itemizes)),
 ];
 
 /// The federal field of that name, if there is one.
@@ -98,32 +147,65 @@ pub fn federal_field(name: &str) -> Option<FederalField> {
     FEDERAL_FIELDS.iter().find(|(n, _)| *n == name).map(|(_, get)| *get)
 }
 
+/// Above this many requested names a lookup uses a hash table instead of a scan.
+const SCAN_LIMIT: usize = 8;
+
+/// The names a calculation records, built once per call.
+pub struct Names {
+    list: Vec<String>,
+    index: Option<HashMap<String, usize>>,
+}
+
+impl Names {
+    pub fn new(list: Vec<String>) -> Self {
+        let index = (list.len() > SCAN_LIMIT)
+            .then(|| list.iter().enumerate().map(|(k, n)| (n.clone(), k)).collect());
+        Self { list, index }
+    }
+
+    /// No names: the marginal-rate runs record nothing.
+    pub fn none() -> &'static Names {
+        static NONE: Names = Names { list: Vec::new(), index: None };
+        &NONE
+    }
+
+    pub fn len(&self) -> usize {
+        self.list.len()
+    }
+
+    #[inline]
+    fn position(&self, name: &str) -> Option<usize> {
+        match &self.index {
+            Some(index) => index.get(name).copied(),
+            None => self.list.iter().position(|n| n == name),
+        }
+    }
+}
+
 /// Values recorded by name during one pass of a household's calculation.
 /// Recording a name nobody asked for does nothing, and a trace with no names
 /// costs one comparison per `set`.
 pub struct Trace<'a> {
-    names: &'a [String],
+    names: Option<&'a Names>,
     values: Vec<f64>,
 }
 
 impl<'a> Trace<'a> {
     /// A trace of `names`, each 0 until set (as TAXSIM zeroes its worksheet).
-    pub fn new(names: &'a [String]) -> Self {
-        Self { names, values: vec![0.0; names.len()] }
+    pub fn new(names: &'a Names) -> Self {
+        let names = (names.len() > 0).then_some(names);
+        Self { values: vec![0.0; names.map_or(0, Names::len)], names }
     }
 
     /// A trace that records nothing.
     pub fn off() -> Trace<'static> {
-        Trace { names: &[], values: Vec::new() }
+        Trace { names: None, values: Vec::new() }
     }
 
     /// Record `value` under `name`, if it was asked for.
     #[inline]
     pub fn set(&mut self, name: &str, value: f64) {
-        if self.names.is_empty() {
-            return;
-        }
-        if let Some(k) = self.names.iter().position(|n| n == name) {
+        if let Some(k) = self.names.and_then(|names| names.position(name)) {
             self.values[k] = value;
         }
     }

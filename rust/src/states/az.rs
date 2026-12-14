@@ -304,7 +304,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &AzParams, t: &mut Trace) -> f64 {
     };
     let az_agi = if y <= 1989 {
         let credit = if y <= 1986 { f.pre87.credit } else { f.nonrefundable_credits };
-        agi_1 - (f.fiitax + earncr + credit).max(0.0)
+        let fedtax = (f.fiitax + earncr + credit).max(0.0);
+        t.set("az_fedtax", fedtax);
+        agi_1 - fedtax
     } else {
         agi_1
     };
@@ -359,10 +361,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &AzParams, t: &mut Trace) -> f64 {
     let raw_itemized = i.proptax + i.otheritem + i.mortgage;
     let xitded = if let Some((limit, cap)) = p.child_care_deduction {
         let childcare_ded = if household < limit / sep { i.childcare.max(0.0).min(cap) } else { 0.0 };
+        t.set("az_childcare_ded", childcare_ded);
         // TAXSIM counts other taxes twice.
         (raw_itemized + childcare_ded).max(0.0)
     } else {
         let base = f.salt_capped + i.mortgage;
+        t.set("az_xitded_base", base);
         match &p.itemized_limit {
             Some(l) => {
                 let phas = match &l.threshold_by_status {
@@ -370,6 +374,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &AzParams, t: &mut Trace) -> f64 {
                     None => l.threshold / sep,
                 };
                 let reduce = if az_agi > phas { (l.cap_rate * base).min(l.rate * (az_agi - phas)) } else { 0.0 };
+                t.set("az_phas", phas);
+                t.set("az_reduce_raw", reduce);
                 (base - l.reduction_share * reduce).max(0.0)
             }
             None => base,
@@ -385,6 +391,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &AzParams, t: &mut Trace) -> f64 {
         (Schedule::One(b), _) => {
             let taxy = if rich { taxinc / 2.0 } else { taxinc };
             let stat = aif * b.tax(taxy / aif);
+            t.set("az_taxy", taxy);
+            t.set("az_stat", stat);
             (if rich { stat * 2.0 } else { stat }, b.rate(taxy / aif))
         }
         (Schedule::ByRich { single, rich: rich_table }, _) => {
@@ -414,12 +422,16 @@ pub fn tax(i: &Inp, f: &Fed, p: &AzParams, t: &mut Trace) -> f64 {
             };
             fagi = if is_joint { joint_fagi } else if is_hoh { hoh_fagi } else { fagi };
         }
+        t.set("az_fagi", fagi);
+        t.set("az_famlim", famlim);
         famcr = if az_agi <= fagi { famlim.min((i.depx + txp_raw) * c.per_exemption) } else { 0.0 };
     }
     let mut ctc = 0.0;
     if let Some(d) = &p.dependent_credit {
         let raw = d.per_child * i.dep17 + d.per_other * (i.depx - i.dep17).max(0.0);
         let phase = d.phaseout_start * txp_raw;
+        t.set("az_ctc_raw", raw);
+        t.set("az_cphase", phase);
         ctc = (raw - ((az_agi - phase).max(0.0) / 1000.0) * d.reduction_per_1000).max(0.0);
     }
     let after_famcr = (regtax - famcr - ctc).max(0.0);
@@ -460,6 +472,34 @@ pub fn tax(i: &Inp, f: &Fed, p: &AzParams, t: &mut Trace) -> f64 {
         None => 0.0,
     };
     let az_credit = property_credit.max(renter_credit);
+    for (name, value) in [
+        ("az_after_famcr", after_famcr),
+        ("az_ag", az_agi.max(0.0)),
+        ("az_agi", az_agi),
+        ("az_agi_1", agi_1),
+        ("az_credit", az_credit),
+        ("az_ctc", ctc),
+        ("az_deduc", deduc),
+        ("az_div_addback", div_addback),
+        ("az_earncr", earncr),
+        ("az_excise", excise),
+        ("az_exemp", exemp),
+        ("az_famcr", famcr),
+        ("az_household_income", household),
+        ("az_nchild", nchild),
+        ("az_raw_itemized", raw_itemized),
+        ("az_regtax", regtax),
+        ("az_rich", if rich { 1.0 } else { 0.0 }),
+        ("az_sep", sep),
+        ("az_stded", stded),
+        ("az_taxinc", taxinc),
+        ("az_twoded_addback", twoded_addback),
+        ("az_txp", txp),
+        ("az_txp_raw", txp_raw),
+        ("az_xitded", xitded),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi: az_agi,
         exemptions: exemp,

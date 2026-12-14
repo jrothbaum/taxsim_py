@@ -426,6 +426,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &ArParams, t: &mut Trace) -> f64 {
                 None => l.threshold * l.index / sep,
             };
             let reduce = if agi > phas { (l.cap_rate * base).min(l.rate * (agi - phas)) } else { 0.0 };
+            t.set("ar_phas", phas);
+            t.set("ar_reduce", reduce);
             (base - reduce).max(0.0)
         }
         None if (1991..=2017).contains(&y) => base.max(0.0),
@@ -517,6 +519,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &ArParams, t: &mut Trace) -> f64 {
         } else {
             None
         };
+        t.set("ar_override", ov.unwrap_or(0.0));
         if let Some(v) = ov {
             statax = v;
         }
@@ -554,6 +557,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &ArParams, t: &mut Trace) -> f64 {
                 value = tier_val.unwrap_or(0.0);
             }
         }
+        t.set("ar_override", if applies { value } else { 0.0 });
         if applies {
             statax = value;
         }
@@ -592,6 +596,37 @@ pub fn tax(i: &Inp, f: &Fed, p: &ArParams, t: &mut Trace) -> f64 {
         chcr = chcr.min(cap * depx.clamp(0.0, 2.0));
     }
     let credit = chcr + gcred + extra;
+    for (name, value) in [
+        ("ar_ag", agi.max(0.0)),
+        ("ar_agi", agi),
+        ("ar_agi_higher_earner", agi_h),
+        ("ar_agi_lower_earner", agi_w),
+        ("ar_business", business),
+        ("ar_capgn", capgn),
+        ("ar_chcr", chcr),
+        ("ar_credit", credit),
+        ("ar_dedh", dedh),
+        ("ar_deduc", deduc),
+        ("ar_dedw", dedw),
+        ("ar_gcred", gcred),
+        ("ar_low_income_eligible", if eligible { 1.0 } else { 0.0 }),
+        ("ar_schede", schede),
+        ("ar_sep", sep),
+        ("ar_statax", statax),
+        ("ar_statutory_extra_credit", extra),
+        ("ar_stded", stded),
+        ("ar_taxinc", taxinc),
+        ("ar_taxinh", taxinh),
+        ("ar_taxinw", taxinw),
+        ("ar_taxpayers", txp),
+        ("ar_work", work),
+        ("ar_xitded", xitded),
+        ("ar_xitded_base", base),
+        ("ar_xitdh", xitdh),
+        ("ar_xitdw", xitdw),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi,
         standard_deduction: stded,

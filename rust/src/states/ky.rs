@@ -329,6 +329,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &KyParams, t: &mut Trace) -> f64 {
         let gcred = p.personal_per_person * (taxpayers + i.depx) + p.personal_per_aged * aged;
         statax = (statax - gcred).max(0.0);
         let chcr = ky_ccc * p.child_care_credit_share;
+        t.set("ky_gcred", gcred);
+        t.set("ky_chcr", chcr);
         detail.child_care_credit = chcr;
         detail.credits = gcred + chcr;
         if let Some(rows) = &p.low_income {
@@ -338,6 +340,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &KyParams, t: &mut Trace) -> f64 {
                 rate_lc = if ky_agi <= *ceiling { *rate } else { rate_lc };
             }
             let lowcrd = statax * rate_lc;
+            t.set("ky_lowcrd", lowcrd);
             detail.credits += lowcrd;
             statax = (statax - chcr - lowcrd).max(0.0);
         } else if y >= 2005 {
@@ -367,9 +370,27 @@ pub fn tax(i: &Inp, f: &Fed, p: &KyParams, t: &mut Trace) -> f64 {
                     gapcr = gap[n - 1].eval(modagi / index[n - 1]);
                 }
             }
+            t.set("ky_famcr", famcr);
+            t.set("ky_gapcr", gapcr);
             detail.credits += famcr + gapcr;
             statax = (statax - famcr - chcr).max(0.0);
         }
+    }
+    for (name, value) in [
+        ("ky_sep", sep),
+        ("ky_taxpayers", taxpayers),
+        ("ky_setax", setax),
+        ("ky_ccc", ky_ccc),
+        ("ky_agi", ky_agi),
+        ("ky_stded", stded),
+        ("ky_xitded", xitded),
+        ("ky_deduc", deduc),
+        ("ky_taxinc", taxinc),
+        ("ky_taxinh", taxinh),
+        ("ky_taxinw", taxinw),
+        ("ky_statax", statax),
+    ] {
+        t.set(name, value);
     }
     Detail {
         agi: ky_agi,

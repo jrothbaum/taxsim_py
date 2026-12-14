@@ -33,6 +33,7 @@ pub fn tax(i: &Inp, p: &NhParams, t: &mut Trace) -> f64 {
     let income = i.dividends + p.dividend_adjustment + i.intrec;
     let exemption = i.taxpayer_count() * p.exemption_per_taxpayer + i.aged_count() * p.exemption_per_aged;
     let taxinc = (income - exemption).max(0.0);
+    t.set("nh_income", income);
     Detail { agi: income, exemptions: exemption, taxable_income: taxinc, rate: p.rate, ..Detail::default() }.record(t);
     p.rate * taxinc * 1.0
 }

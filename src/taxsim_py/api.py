@@ -2,7 +2,7 @@
 
 
 from __future__ import annotations
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from enum import IntEnum
 from functools import lru_cache
@@ -28,6 +28,7 @@ from taxsim_py.engine import rust_backend
 from taxsim_py.engine.federal_state import StateCalculator, resolve_federal_and_state
 from taxsim_py.engine.inputs import SUPPORTED_MSTAT, with_input_defaults
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
+from taxsim_py.engine.variables import Requested, reported, requested_outputs
 
 StateIdType = Literal["taxsim", "fips"]
 
@@ -380,6 +381,7 @@ def calculate_taxes(
     mtr: int | MarginalInput | None = None,
     idtl: int | None = None,
     taxsim_names: bool = False,
+    outputs: Sequence[str] = (),
     calculation_mode: str | CalculationMode = CalculationMode.STATUTORY,
     engine: str | None = None,
 ) -> pl.DataFrame | pl.LazyFrame:
@@ -415,6 +417,12 @@ def calculate_taxes(
     detail columns to TAXSIM's compatibility labels (``credits``, ``v10``-
     ``v45``, ``staxbc`` and this package's ``qbid``) as the final output step.
 
+    ``outputs`` names further values to return beside the default outputs: any
+    calculated value in ``taxsim_py/variables.yaml`` (federal, the state worksheet or a
+    state's own), or a detailed-output line by its name or TAXSIM label. A value is 0 on
+    rows whose calculation does not set it; a name no calculation sets gives a warning
+    and a column of 0.
+
     ``calculation_mode="statutory"`` is the default and applies the canonical
     parameter tables plus independently verified corrections recorded in
     ``docs/statutory_corrections.md``. ``calculation_mode="taxsim"`` preserves
@@ -440,7 +448,7 @@ def calculate_taxes(
         return _calculate_taxes_rust(
             df, year=year, year_column=year_column, state_column=state_column, state_id_type=state_id_type,
             mtr=mtr, idtl=idtl, keep_intermediate=keep_intermediate, behavior=behavior,
-            taxsim_names=taxsim_names,
+            taxsim_names=taxsim_names, outputs=outputs,
         )
     frame = df.collect() if isinstance(df, pl.LazyFrame) else df
     columns = frame.columns
@@ -457,6 +465,8 @@ def calculate_taxes(
 
     years = [int(year)] if year is not None else frame.get_column(year_column).cast(pl.Int64).unique().to_list()
     year_outputs = _year_outputs(years)
+    requested = requested_outputs(outputs, (*columns, *OUTPUT_COLUMNS, *MARGINAL_RATE_LABELS, *year_outputs))
+    want_detail = 2 in detail_levels or bool(requested.detail)
 
     normalized_states = _normalized_states(frame.get_column(state_column), state_id_type)
     calculators = get_state_calculators(normalized_states)
@@ -474,9 +484,12 @@ def calculate_taxes(
 
     def resolve(rows: pl.DataFrame) -> pl.DataFrame:
         result_columns = None
-        if not keep_intermediate and 2 not in detail_levels:
+        if not keep_intermediate and not want_detail:
             internal = tuple(c for c in rows.columns if c.startswith("__taxsim_py_"))
-            result_columns = (*internal, *OUTPUT_COLUMNS, *year_outputs.values())
+            # Requested values are masked by state and year, so those stay too.
+            masking = ("state", *(() if year is not None else (year_column,))) if requested.calculated else ()
+            wanted = (*OUTPUT_COLUMNS, *year_outputs.values(), *requested.calculated, *masking)
+            result_columns = (*internal, *dict.fromkeys(wanted))
         return _resolve(
             rows,
             year,
@@ -486,7 +499,7 @@ def calculate_taxes(
             batch_rows,
             keep_intermediate,
             behavior,
-            keep_columns=tuple(STATE_DETAIL_SOURCES.values()) if 2 in detail_levels else (),
+            keep_columns=tuple(dict.fromkeys((*(STATE_DETAIL_SOURCES.values() if want_detail else ()), *requested.calculated))),
             result_columns=result_columns,
         ).sort(row_column)
 
@@ -524,7 +537,7 @@ def calculate_taxes(
             result = resolve(work)
             initial_changed = result.clear()
         detail_sources = tuple(
-            c for c in STATE_DETAIL_SOURCES.values() if 2 in detail_levels and c in initial_changed.columns
+            c for c in STATE_DETAIL_SOURCES.values() if want_detail and c in initial_changed.columns
         )
         rates, printed = _marginal_rates(
             work, result, codes, row_column, resolve, initial_changed, detail_sources
@@ -534,7 +547,7 @@ def calculate_taxes(
         result = resolve(work)
         printed = None
     detail_columns: tuple[str, ...] = ()
-    if 2 in detail_levels:
+    if want_detail:
         result = result.with_columns(*federal_detail(result, year_expr, behavior))
         if behavior.report_base_state_worksheet:
             # TAXSIM prints the state worksheet from the marginal-rate run.
@@ -547,11 +560,13 @@ def calculate_taxes(
                 state_household_income=pl.col("state_household_income")
                 + pl.col("__detail_hy_step").fill_null(0.0)
             ).drop("__detail_hy_step")
-        detail_columns = (*FEDERAL_DETAIL_COLUMNS, *STATE_DETAIL_COLUMNS)
+        detail_columns = (*FEDERAL_DETAIL_COLUMNS, *STATE_DETAIL_COLUMNS) if 2 in detail_levels else ()
         if taxsim_names:
             result = result.rename(DETAIL_NAME_TO_TAXSIM)
             detail_columns = tuple(DETAIL_NAME_TO_TAXSIM[c] for c in detail_columns)
+        result = result.with_columns(_requested_detail(requested, taxsim_names))
     result = result.with_columns(pl.col(column).alias(name) for name, column in year_outputs.items())
+    result = result.with_columns(_requested_values(requested, result.columns, year_expr))
     # Inputs come back exactly as supplied; only new columns are added.
     if keep_intermediate:
         added = [c for c in result.columns if c not in columns and not c.startswith("__taxsim_py_")]
@@ -563,7 +578,33 @@ def calculate_taxes(
             for c in (*OUTPUT_COLUMNS, *year_outputs, *MARGINAL_RATE_LABELS, *detail_columns)
             if c in result.columns and c not in columns
         ]
+    added += [c for c in requested.columns if c not in added]
     return frame.hstack(result.select(added))
+
+
+def _requested_detail(requested: Requested, taxsim_names: bool) -> list[pl.Expr]:
+    """The detailed-output lines asked for by name, under the name they were asked by."""
+    renamed = DETAIL_NAME_TO_TAXSIM if taxsim_names else {}
+    return [
+        pl.col(renamed.get(line, line)).alias(name)
+        for line, name in requested.detail.items()
+        if renamed.get(line, line) != name
+    ]
+
+
+def _requested_values(requested: Requested, present: Sequence[str], year: pl.Expr) -> list[pl.Expr]:
+    """The calculated values asked for (0 where the row's calculation does not set them), and 0 for unknown names."""
+    state = pl.col("state")
+    return [
+        *(
+            reported(name, pl.col(name) if name in present else pl.lit(0.0), year, state)
+            for name in requested.calculated
+        ),
+        *(pl.lit(0.0).alias(name) for name in requested.unknown),
+    ]
+
+
+
 
 
 def _check_frame(frame: pl.DataFrame, state_column: str, year: int | None, year_column: str) -> None:
@@ -601,6 +642,7 @@ def _calculate_taxes_rust(
     keep_intermediate: bool,
     behavior: BehaviorProfile,
     taxsim_names: bool,
+    outputs: Sequence[str] = (),
 ) -> pl.DataFrame | pl.LazyFrame:
     """The compiled calculator: a plan over the prepared inputs, collected unless the input was lazy."""
     eager = isinstance(df, pl.DataFrame)
@@ -644,11 +686,13 @@ def _calculate_taxes_rust(
         years = df.get_column(year_column).cast(pl.Int64).unique().to_list()
     else:
         years = list(range(FIRST_YEAR_FOR_OUTPUTS, LAST_SUPPORTED_YEAR + 1))
+    year_outputs = _year_outputs(years)
+    requested = requested_outputs(outputs, (*columns, *OUTPUT_COLUMNS, *MARGINAL_RATE_LABELS, *year_outputs))
     plan = rust_backend.lazy_taxes(
         lf, year=year, year_column=year_column, state_expr=state_expr, marginal=marginal,
-        marginal_values=marginal_values, year_outputs=_year_outputs(years), output_columns=OUTPUT_COLUMNS,
+        marginal_values=marginal_values, year_outputs=year_outputs, output_columns=OUTPUT_COLUMNS,
         supported_mstat=SUPPORTED_MSTAT, last_year=LAST_SUPPORTED_YEAR,
-        detail=detail, taxsim_names=taxsim_names, behavior=behavior,
+        detail=detail, taxsim_names=taxsim_names, behavior=behavior, requested=requested,
     )
     if not eager:
         return plan

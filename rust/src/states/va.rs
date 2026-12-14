@@ -266,6 +266,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &VaParams, t: &mut Trace) -> f64 {
         agi -= f.taxable_social_security;
     }
     let detail_agi = agi;
+    t.set("va_schede", va_schede);
+    t.set("va_agi", agi);
 
     // No return below the filing minimum.
     let must_file = match &p.filing_minimum {
@@ -303,6 +305,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &VaParams, t: &mut Trace) -> f64 {
         }
         agi -= elder;
     }
+    t.set("va_agi_after_age", agi);
+    t.set("va_elder", elder);
 
     // ---- standard deduction ----
     let stded = match &p.standard {
@@ -364,6 +368,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &VaParams, t: &mut Trace) -> f64 {
         Some(aged_exemption) => (txp + depx) * p.exemption + aged_exemption * aged,
     };
     let taxinc = (agi - deduc - exemp).max(0.0);
+    t.set("va_taxinc", taxinc);
+    t.set("va_xitded", xitded);
+    t.set("va_stded", stded);
 
     // ---- tax ----
     let mut statax = p.table.tax(taxinc);
@@ -395,6 +402,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &VaParams, t: &mut Trace) -> f64 {
     if zero {
         statax = 0.0;
     }
+    t.set("va_statax", statax);
 
     // ---- spouse tax adjustment (2000 on) ----
     let mut refundable_extra = 0.0;

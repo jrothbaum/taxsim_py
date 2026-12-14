@@ -228,6 +228,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &VtParams, t: &mut Trace) -> f64 {
     let vt_ui = unemployment_total(i);
     let vt_schede = i.otherprop + if y >= 1987 { i.scorp } else { 0.0 };
     let setax = f.payroll.setax;
+    t.set("vt_household_income", hh);
+    t.set("vt_ui", vt_ui);
+    t.set("vt_schede", vt_schede);
+    t.set("vt_setax", setax);
 
     let (regtax, almtax) = if y <= 1986 { (f.regular_tax, f.pre87.almtax) } else { (f.schedule_tax, f.amt) };
     let fed_ccc = f.federal_chcr;
@@ -310,6 +314,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &VtParams, t: &mut Trace) -> f64 {
             }
         }
     }
+
+    t.set("vt_taxinc", taxinc);
+    t.set("vt_tax_before_credits", statax);
 
     // ---- nonrefundable credits ----
     let lowcr = match &p.low_income {

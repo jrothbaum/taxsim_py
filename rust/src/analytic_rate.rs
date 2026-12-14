@@ -85,6 +85,7 @@ impl AnalyticParams {
 }
 
 /// The figures of a 1987 on federal return the analytic rate reads.
+#[derive(Clone, Copy)]
 pub struct Law87 {
     pub year: i64,
     pub sepret: f64,

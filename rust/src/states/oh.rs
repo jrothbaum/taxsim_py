@@ -207,6 +207,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams, t: &mut Trace) -> f64 {
         business_rate = b.brackets.rate(businc);
     }
 
+    t.set("oh_agi", agi);
+    t.set("oh_businc", businc);
+
     // ---- exemptions ----
     let e = &p.exemptions;
     let mut exemp = match e.dependent {
@@ -234,6 +237,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams, t: &mut Trace) -> f64 {
         exemp = 0.0;
     }
     let taxinc = (agi - busded_total - businc - exemp).max(0.0);
+    t.set("oh_taxinc", taxinc);
 
     // ---- child care credit (share of the federal credit before its tax limit) ----
     let chcrbc = f.ccc_uncapped;
@@ -292,6 +296,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams, t: &mut Trace) -> f64 {
         // TAXSIM does not test the filing status through 1988; the statutory rule limits it to joint returns.
         joint_eligible = joint_eligible && is_joint;
     }
+    t.set("oh_joint_eligible", if joint_eligible { 1.0 } else { 0.0 });
 
     let mut statax;
     let mut rate;
@@ -310,6 +315,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams, t: &mut Trace) -> f64 {
             stax1 = stax1.max(0.0);
             stax2 = stax2.max(0.0);
         }
+        t.set("oh_stax1", stax1);
+        t.set("oh_stax2", stax2);
         let method1 = joint_credit(p, stax1, taxinc, businc, joint_eligible);
         let method2 = joint_credit(p, stax2, taxinc, businc, joint_eligible);
         let final1 = (method1 - excred).max(0.0);
@@ -326,6 +333,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams, t: &mut Trace) -> f64 {
         statax += statb;
         statax = (statax - regcr).max(0.0);
         statax = (statax - excred).max(0.0);
+        t.set("oh_statax", statax);
         if let Some(c) = &p.eitc {
             earncr = c.rate * f.eitc;
             if let Some(limit) = c.income_limit {

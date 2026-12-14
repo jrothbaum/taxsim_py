@@ -232,6 +232,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &OkParams, t: &mut Trace) -> f64 {
     let fed_agi = f.agi;
     let hh = household_income(i, p.dividend_adjustment);
     let ok_ui = unemployment_total(i);
+    t.set("ok_household_income", hh);
+    t.set("ok_household_income_undeflated", hh);
+    t.set("ok_ui", ok_ui);
 
     // ---- AGI ----
     let mut agi = fed_agi;
@@ -260,6 +263,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OkParams, t: &mut Trace) -> f64 {
         agi = agi - f.taxable_unemployment + ok_ui;
     }
 
+    t.set("ok_agi", agi);
     let mut exemp = (txp + depx) * p.exemption_amount;
     exemp += match &p.aged_exemption_limit {
         None => aged * p.exemption_amount,
@@ -301,6 +305,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &OkParams, t: &mut Trace) -> f64 {
         let taxya = (agi - (deduc + exemp)).max(0.0);
         perc2 = if fed_agi > 0.0 { (agi / fed_agi).max(0.0).min(1.0) } else { 1.0 };
         let taxyb = (taxya - perc2 * fedtax).max(0.0);
+        t.set("ok_taxya", taxya);
+        t.set("ok_perc2", perc2);
+        t.set("ok_taxyb", taxyb);
         detail_xitded = xitded_federal;
         (statax, detail_taxinc, rate) = match &p.federal_tables {
             None => {
@@ -351,12 +358,14 @@ pub fn tax(i: &Inp, f: &Fed, p: &OkParams, t: &mut Trace) -> f64 {
             }
         }
         let taxinc = if fed_agi > 0.0 { (agi - deduc - exemp).max(0.0) } else { 0.0 };
+        t.set("ok_taxinc", taxinc);
         statax = by_table(&p.tables, taxinc, single_like);
         detail_xitded = reported_xitded;
         detail_taxinc = taxinc;
         rate = rate_by_table(&p.tables, taxinc, single_like);
     }
 
+    t.set("ok_tax_before_credits", statax);
     // ---- credits ----
     let chcr = match p.child_credit_agi_limit {
         None => p.child_care_rate * perc2 * fed_ccc.min(taxbc.max(0.0)),

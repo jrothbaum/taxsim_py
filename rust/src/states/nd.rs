@@ -204,6 +204,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NdParams, t: &mut Trace) -> f64 {
             Schedule::One(table) => (table.tax(taxinc), table.rate(taxinc)),
             Schedule::ByStatus { .. } => (0.0, 0.0),
         };
+        t.set("nd_agi", agi);
         detail.agi = agi;
         detail.exemptions = exemp;
         detail.standard_deduction = stded;
@@ -254,6 +255,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &NdParams, t: &mut Trace) -> f64 {
         };
     }
 
+    t.set("nd_taxinc", taxinc);
+    t.set("nd_tax_before_credits", statax);
+
     // ---- contribution credit (through 1999) ----
     if let Some((rate, share, cap)) = p.contribution_credit {
         let contcr = (rate * i.charity_cash).min(share * statax).min(cap);
@@ -275,6 +279,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &NdParams, t: &mut Trace) -> f64 {
             detail.credits += credit;
         }
     }
+
+    t.set("nd_statax", statax);
 
     // ---- marriage credit (2007 on, joint returns) ----
     if let Some(m) = &p.marriage {

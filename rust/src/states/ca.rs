@@ -387,6 +387,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &CaParams, t: &mut Trace) -> f64 {
             let oldex = (amount * aged - 0.5 * (totinc - limit).max(0.0)).max(0.0);
             totinc -= oldex;
         }
+        t.set("ca_cg", cg);
+        t.set("ca_gross_se", gross_se);
+        t.set("ca_totinc", totinc);
         totinc.max(0.0)
     } else {
         // Federal AGI less taxable unemployment compensation and Social Security.
@@ -394,6 +397,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CaParams, t: &mut Trace) -> f64 {
         if let Some(h) = &p.se_holiday {
             subtra -= if setax <= h.threshold { (h.rate - 0.5) * setax } else { h.flat };
         }
+        t.set("ca_subtra", subtra);
         f.agi - subtra
     };
 
@@ -415,6 +419,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CaParams, t: &mut Trace) -> f64 {
             let threshold = p.phaseout_threshold[fs as usize] * index;
             ca_reduce = if f.agi > threshold { (cap_rate * base).min(rate * (f.agi - threshold)) } else { 0.0 };
         }
+        t.set("ca_xitded_base", base);
         xitded = (base - ca_reduce).max(0.0);
         if y == 1999 && !f.forced_itemize {
             xitded = 0.0;
@@ -439,6 +444,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CaParams, t: &mut Trace) -> f64 {
     let mut excrd = match &p.exemption {
         ExemptionCredit::Amounts { per_taxpayer, per_dependent } => per_taxpayer * ca_txp + per_dependent * dep_reduced,
         ExemptionCredit::Personal { phase_start, step, per_person, per_dependent, per_credit } => {
+            t.set("ca_phaded2", phase_start[fs as usize]);
             let steps = ((f.agi - phase_start[fs as usize]).max(0.0) / (step / sep)).ceil();
             let reduction = steps * per_credit;
             (txp_raw + aged) * (per_person - reduction).max(0.0) + dep_reduced * (per_dependent - reduction).max(0.0)
@@ -449,6 +455,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CaParams, t: &mut Trace) -> f64 {
     if let Some(ph) = &p.phaseout {
         let index = p.phaseout_index.unwrap_or(1.0);
         let phaded2 = p.phaseout_threshold[fs as usize] * index;
+        t.set("ca_phaded2", phaded2);
         let excrd_over_agi = match ph.upper {
             Some(upper) => {
                 let excess_over = (f.agi - phaded2).max(0.0);
@@ -651,6 +658,33 @@ pub fn tax(i: &Inp, f: &Fed, p: &CaParams, t: &mut Trace) -> f64 {
             let young = if earned <= yc.threshold { young_low } else { young_high };
             young_credit = if gate { young } else { 0.0 };
         }
+    }
+    for (name, value) in [
+        ("ca_agi", ca_agi),
+        ("ca_ajnt", ajnt),
+        ("ca_amt", amt),
+        ("ca_chcr", chcr),
+        ("ca_deduc", deduc),
+        ("ca_earncr", earncr),
+        ("ca_excrd", excrd),
+        ("ca_hoh", if is_hoh { 1.0 } else { 0.0 }),
+        ("ca_household_income", hy),
+        ("ca_lowcr", lowcr),
+        ("ca_noncr", noncr),
+        ("ca_rcred", rcred),
+        ("ca_reduce", ca_reduce),
+        ("ca_regtax", regtax),
+        ("ca_sep", sep),
+        ("ca_setax", setax),
+        ("ca_statax", statax),
+        ("ca_stded", ca_stded),
+        ("ca_taxinc", taxinc),
+        ("ca_txp", ca_txp),
+        ("ca_txp_raw", txp_raw),
+        ("ca_xitded", xitded),
+        ("ca_young", young_credit),
+    ] {
+        t.set(name, value);
     }
     Detail {
         agi: ca_agi,

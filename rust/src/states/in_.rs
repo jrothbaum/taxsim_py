@@ -341,6 +341,21 @@ pub fn tax(i: &Inp, f: &Fed, p: &InParams, t: &mut Trace) -> f64 {
         refund_cr = if statax > 0.0 { amount * taxpayers } else { 0.0 };
         statax -= refund_cr;
     }
+    for (name, value) in [
+        ("in_household_income", hh),
+        ("in_sep", sep),
+        ("in_taxpayers", taxpayers),
+        ("in_untax", untax),
+        ("in_agi", agi),
+        ("in_deduc", deduc),
+        ("in_exemp", exemp),
+        ("in_taxinc", taxinc),
+        ("in_credit", credit),
+        ("in_refund_cr", refund_cr),
+        ("in_statax", statax),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi,
         exemptions: exemp,

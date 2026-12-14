@@ -344,6 +344,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OrParams, t: &mut Trace) -> f64 {
     let exemps = federal_exemption_count(y, i);
     let salt = f.ded;
     let ui = unemployment_total(i);
+    t.set("or_ui", ui);
 
     // ---- AGI ----
     let mut agi = fed_agi;
@@ -360,6 +361,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OrParams, t: &mut Trace) -> f64 {
         agi -= f.taxable_social_security;
     }
     let agi = agi.max(0.0);
+    t.set("or_agi", agi);
 
     // ---- federal values ----
     let (deducp, taxbc, fed_credit) = if y <= 1986 {
@@ -389,6 +391,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OrParams, t: &mut Trace) -> f64 {
         .find(|(bound, _)| agi < bound * units)
         .map_or(0.0, |(_, divisor)| p.fed_limit / sep / divisor);
     let fedtax = fedtax.max(0.0).min(fedlim);
+    t.set("or_fedtax", fedtax);
 
     // ---- standard deduction ----
     let mut stded = match &p.standard_share {
@@ -444,6 +447,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OrParams, t: &mut Trace) -> f64 {
     let deduc = stded.max(xitded);
     let exemp = p.exemption_amount.map_or(0.0, |amount| exemps * amount);
     let taxinc = (agi - deduc - exemp - fedtax).max(0.0);
+    t.set("or_taxinc", taxinc);
 
     // ---- tax ----
     let table_rate = match &p.schedule {
@@ -463,6 +467,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OrParams, t: &mut Trace) -> f64 {
         statax += if qualifies { m.table.tax(prefs) } else { 0.0 };
     }
     statax = statax.max(0.0);
+    t.set("or_taxbc", statax);
     let taxbc_state = statax;
 
     // ---- nonrefundable credits ----
@@ -558,6 +563,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &OrParams, t: &mut Trace) -> f64 {
         let share_by_size = w.tables[(numhh as usize).clamp(1, w.tables.len()) - 1].eval(fed_agi);
         famcr = if eligible { i.childcare * share_by_size } else { 0.0 };
     }
+    t.set("or_chcr", chcr);
+    t.set("or_gcred", gcred);
+    t.set("or_earncr", earncr);
+    t.set("or_famcr", famcr);
     let mut credit = ecred + chcr + gcred + rcred;
     if (1997..=2005).contains(&y) {
         credit += earncr;

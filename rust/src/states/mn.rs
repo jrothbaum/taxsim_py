@@ -990,6 +990,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
     let setax = f.payroll.setax;
     let hh = household_income(i, p.dividend_adjustment);
     let mn_business = i.pbusinc + i.pprofinc + i.sbusinc + i.sprofinc + i.scorp;
+    t.set("mn_setax", setax);
+    t.set("mn_household_income", hh);
+    t.set("mn_business", mn_business);
     let salt_ded = f.ded;
     let untax = f.taxable_unemployment;
     let ui_total = unemployment_total(i);
@@ -1043,6 +1046,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
         agi -= penexc;
     }
 
+    t.set("mn_agi", agi);
+    t.set("mn_fed_agi", fed_agi);
+
     // ---- deduction for federal income tax (through 1986) ----
     let mut fedtax = 0.0;
     if let Some((seless, semax)) = p.federal_tax {
@@ -1055,6 +1061,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
             agi -= fedtax;
         }
     }
+
+    t.set("mn_agi_after_fedtax", agi);
+    t.set("mn_fedtax", fedtax);
 
     // ---- exemptions ----
     let mult = p.phaseout_multiplier[fs as usize];
@@ -1141,6 +1150,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
     }
     let deduc = stded.max(xitded);
     let mut taxinc = agi - deduc - exemp;
+    t.set("mn_stded", stded);
+    t.set("mn_xitded", xitded);
+    t.set("mn_exemp", exemp);
 
     // ---- addition for state income tax deducted federally ----
     let add = if y <= 2017 {
@@ -1212,10 +1224,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
     }
     taxinc = taxinc.max(0.0);
     let first_taxinc = taxinc;
+    t.set("mn_taxinc", taxinc);
     if y <= 1986 {
         taxinc = (agi - deduc - exemp).max(0.0);
     }
     let mut statax = p.schedule_tax(taxinc, fedtax, fs);
+    t.set("mn_regular_tax", statax);
 
     // ---- alternative minimum tax ----
     if let Some((amt_rate, charity_floor, exclusion, phaseout_start, phaseout_rate)) = p.amt {
@@ -1226,6 +1240,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
         let alminc = (alminy - (excl - phaseout_rate * (alminy - phase).max(0.0)).max(0.0)).max(0.0);
         statax += (amt_rate * alminc - statax).max(0.0);
     }
+
+    t.set("mn_tax_after_amt", statax);
 
     // ---- nonrefundable credits ----
     let mut credit = 0.0;
@@ -1266,12 +1282,16 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
         credit += if is_joint { crmar } else { 0.0 };
     }
 
+    t.set("mn_credit", credit);
+
     // ---- working family credit ----
     let base_agi = fed_agi + if y == 2020 { ui_total - untax } else { 0.0 };
     let mut work = working_family_credit(p, f.earned_income, base_agi, fed_agi, is_joint, i, f);
     if dependent_filer {
         work = 0.0;
     }
+
+    t.set("mn_work", work);
 
     // ---- child and dependent care credit ----
     let deps = depx.min(2.0).floor();
@@ -1324,6 +1344,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
             };
             hhy = (hhy - if aged > 0.0 { aged_sub } else { dep_sub }).max(0.0);
         }
+        t.set("mn_refund_income", hhy);
         let renter = i.rentpaid > 0.0 && hhy <= r.renter_limit * r.renter_inflation;
         let renter_refund = if renter { property_refund_renter(r, hhy, i) } else { 0.0 };
         // A household that rented and owned claims both (Form M1PR).
@@ -1335,6 +1356,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
         pcred = 0.0;
     }
     pcred = pcred.max(0.0);
+    t.set("mn_chcr", chcr);
+    t.set("mn_pcred", pcred);
 
     // ---- 2009 motor fuels credit ----
     let mut crfuel = 0.0;

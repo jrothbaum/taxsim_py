@@ -173,6 +173,16 @@ pub fn tax(i: &Inp, f: &Fed, p: &AlParams, t: &mut Trace) -> f64 {
             };
             let excess = (agi - agimin).max(0.0);
             let tga = (stmax - stmin) / (agimax - agimin);
+            for (name, value) in [
+                ("al_agimin", agimin),
+                ("al_agimax", agimax),
+                ("al_stmin", stmin),
+                ("al_stmax", stmax),
+                ("al_excess", excess),
+                ("al_tga", tga),
+            ] {
+                t.set(name, value);
+            }
             stmax - excess.min(agimax - agimin) * tga
         }
     };
@@ -181,6 +191,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &AlParams, t: &mut Trace) -> f64 {
     let xitded = if y >= 1982 {
         // Additional Medicare tax is employee-only and already in `fica` once.
         let fica_addback = 0.5 * (f.payroll.fica - setax - f.payroll.addmed) + f.payroll.addmed;
+        t.set("al_fica_addback", fica_addback);
         (xitded_base + fica_addback + setax).max(0.0)
     } else {
         xitded_base
@@ -229,8 +240,34 @@ pub fn tax(i: &Inp, f: &Fed, p: &AlParams, t: &mut Trace) -> f64 {
     } else {
         let taxy = if fs == Fs::Joint { taxinc / 2.0 } else { taxinc };
         let stat = p.table.tax(taxy);
+        t.set("al_taxy", taxy);
+        t.set("al_stat", stat);
         (if fs == Fs::Joint { stat * 2.0 } else { stat }, p.table.rate(taxy))
     };
+    for (name, value) in [
+        ("al_agi", agi),
+        ("al_capital_loss_excess", capital_loss_excess),
+        ("al_deduc", deduc),
+        ("al_deduc_before_fedtax", deduc_before_fedtax),
+        ("al_dep_exemp", dep_exemption),
+        ("al_dividend_addback", dividend_addback),
+        ("al_exemp", exemp),
+        ("al_exemp_base", base),
+        ("al_fedtax", fedtax),
+        ("al_regtax", regtax),
+        ("al_sep", sep),
+        ("al_setax", setax),
+        ("al_setax_addback", setax_addback),
+        ("al_stded", stded),
+        ("al_taxable_ui", f.taxable_unemployment),
+        ("al_taxinc", taxinc),
+        ("al_taxpayers", taxpayers),
+        ("al_twoded_addback", twoded_addback),
+        ("al_xitded", xitded),
+        ("al_xitded_base", xitded_base),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi,
         exemptions: exemp,

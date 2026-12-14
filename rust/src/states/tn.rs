@@ -54,6 +54,7 @@ pub fn tax(i: &Inp, p: &TnParams, t: &mut Trace) -> f64 {
     Detail { agi: income, exemptions: exemp, taxable_income: taxinc, rate: p.rate, ..Detail::default() }.record(t);
     let limit = if i.fs() == Fs::Joint { p.limit_joint } else { p.limit_single };
     let household = household_income(i, p.dividend_adjustment);
+    t.set("tn_household_income", household);
     let exempt = if p.year <= 1985 { household <= limit } else { household < limit };
     if i.aged_count() > 0.0 && exempt {
         statax = 0.0;

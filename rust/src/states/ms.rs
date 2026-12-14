@@ -100,6 +100,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &MsParams, t: &mut Trace) -> f64 {
     let setax = f.payroll.setax;
     let fed_itemizes = f.itemizes;
     let ms_divexc = dividend_exclusion_addback(y, i, f, p.dividend_adjustment);
+    t.set("ms_setax", setax);
+    t.set("ms_divexc", ms_divexc);
 
     let agix = f.agi.max(0.0);
     let alim50 = if y == 2020 || y == 2021 { 1.0e20 } else { 0.5 * agix };
@@ -142,6 +144,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MsParams, t: &mut Trace) -> f64 {
     }
 
     // ---- exemptions ----
+    t.set("ms_agi", agi);
     let exemp = (p.exemption[i.fs() as usize] + i.depx * p.dependent_exemption + i.aged_count() * p.aged_exemption) / sep;
 
     // ---- standard deduction ----
@@ -188,6 +191,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &MsParams, t: &mut Trace) -> f64 {
     let deduc = stded.max(xitded);
     let taxinc = (agi - deduc - exemp).max(0.0);
     let mut statax = p.table.tax(taxinc);
+    t.set("ms_stded", stded);
+    t.set("ms_xitded", xitded);
+    t.set("ms_deduc", deduc);
+    t.set("ms_exemp", exemp);
+    t.set("ms_taxinc", taxinc);
+    t.set("ms_table_tax", statax);
 
     // ---- married couples: tax as separate returns if lower ----
     let wages_total = i.pwages.max(0.0) + i.swages.max(0.0);

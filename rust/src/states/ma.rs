@@ -203,6 +203,11 @@ pub fn tax(i: &Inp, f: &Fed, p: &MaParams, t: &mut Trace) -> f64 {
     let c183 = f.payroll.own_fica_primary - 0.5 * f.payroll.own_wage_fica_primary;
     let c183_spouse = f.payroll.own_fica_secondary - 0.5 * f.payroll.own_wage_fica_secondary;
     let schede = i.otherprop + if y >= 1987 { i.scorp } else { 0.0 };
+    t.set("ma_untax", untax);
+    t.set("ma_setax", setax);
+    t.set("ma_c183", c183);
+    t.set("ma_c183_spouse", c183_spouse);
+    t.set("ma_schede", schede);
     let x_flag = if y <= 1984 { if is_joint { 1.0 } else { 0.0 } } else if is_sep { 0.0 } else { 1.0 };
 
     // Negative wages count as self-employment income.

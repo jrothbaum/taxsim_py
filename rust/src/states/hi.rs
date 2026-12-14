@@ -399,6 +399,31 @@ pub fn tax(i: &Inp, f: &Fed, p: &HiParams, t: &mut Trace) -> f64 {
         None => 0.0,
     };
     statax -= hi_earncr;
+    for (name, value) in [
+        ("hi_agi", hi_agi),
+        ("hi_chcr", hi_chcr),
+        ("hi_credit", hi_credit),
+        ("hi_deduc", deduc),
+        ("hi_earncr", hi_earncr),
+        ("hi_exc", hi_exc),
+        ("hi_exema", exema),
+        ("hi_exemp", hi_exemp),
+        ("hi_foodcr", hi_foodcr),
+        ("hi_gencr", hi_gencr),
+        ("hi_lowcr", hi_lowcr),
+        ("hi_raw_itemized", raw_itemized),
+        ("hi_rcred", hi_rcred),
+        ("hi_sep", sep),
+        ("hi_statax", statax),
+        ("hi_stded", hi_stded),
+        ("hi_taxinc", taxinc),
+        ("hi_taxpayers", txp),
+        ("hi_taxycg", taxycg),
+        ("hi_taxyng", taxyng),
+        ("hi_xitded", xitded),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi: hi_agi,
         exemptions: hi_exemp,

@@ -2,7 +2,7 @@
 
 For every state and law year the compiled calculator accepts (statutory mode), run both
 engines on the state's validation cases for that year plus seeded random households (with
-marginal rates and the detailed outputs) and require the same results. Prints the combinations that match, the ones
+marginal rates, the detailed outputs and every catalog value of `taxsim_py/variables.yaml`) and require the same results. Prints the combinations that match, the ones
 that do not (exit status 1) and the ones the compiled calculator has no law for. Nothing is
 saved: `calculate_taxes` uses the compiled calculator whenever it is asked to.
 
@@ -33,6 +33,7 @@ from taxsim_py.api import LAST_SUPPORTED_YEAR  # noqa: E402
 from taxsim_py.calculators.states import STATE_CALCULATOR_PATHS  # noqa: E402
 from taxsim_py.engine import rust_backend  # noqa: E402
 from taxsim_py.engine.schema import PARAMETERS_ROOT, load_yaml  # noqa: E402
+from taxsim_py.engine.variables import catalog  # noqa: E402
 
 FIRST_YEAR = 1960
 FIRST_STATE_YEAR = 1977  # no state return before this year
@@ -63,9 +64,16 @@ def test_frame(module: str, state: int, year: int, rows: int) -> pl.DataFrame:
     return frame.with_row_index("taxsim_id", offset=1)
 
 
-def run(engine: str, frame: pl.DataFrame) -> pl.DataFrame:
+def catalog_names(modules: set[str]) -> list[str]:
+    """Every federal and state-worksheet value in the catalog, and those of the given state modules."""
+    data = catalog()
+    states = [name for module in sorted(modules) for name in data["states"].get(module.rstrip("_"), {})]
+    return [*data["federal"], *data["state_worksheet"], *states]
+
+
+def run(engine: str, frame: pl.DataFrame, outputs: list[str] = ()) -> pl.DataFrame:
     os.environ["TAXSIM_PY_ENGINE"] = engine
-    return calculate_taxes(frame, calculation_mode=MODE, mtr=MARGINAL_INPUT, idtl=2)
+    return calculate_taxes(frame, calculation_mode=MODE, mtr=MARGINAL_INPUT, idtl=2, outputs=outputs)
 
 
 def describe_mismatch(expected: pl.DataFrame, found: pl.DataFrame) -> str:
@@ -88,7 +96,7 @@ def supported_years(module: str) -> range:
 
 
 def validate(
-    selected: dict[int, str], years: list[int], rows: int, batch_rows: int = 300_000
+    selected: dict[int, str], years: list[int], rows: int, batch_rows: int = 20_000
 ) -> tuple[dict[int, list[int]], list[tuple[int, int, str]], dict[str, int]]:
     """Compare the engines on stacked households for every selected state and year; returns the matched years by
     state, the mismatches and the (state, year) combinations neither engine could calculate."""
@@ -108,7 +116,7 @@ def validate(
         """One supported state and year on its own, to say which engine fails; a failure is a failure."""
         for engine in ("rust", "python"):
             try:
-                outputs[engine] = run(engine, frame)
+                outputs[engine] = run(engine, frame, catalog_names({selected[code]}))
             except Exception as error:
                 failed.append((code, year, f"{engine} raised: {_reason(error)}"))
                 return
@@ -116,8 +124,10 @@ def validate(
 
     outputs: dict[str, pl.DataFrame] = {}
 
-    # Stack many states and years into one frame per engine, and compare the groups afterwards. A batch
-    # either engine refuses falls back to one state and year at a time.
+    # Stack many states and years into one frame per engine, and compare the groups afterwards. Batches run one
+    # after another, each parallel inside the engine; their size bounds memory, since every row carries the
+    # catalog values of all the batch's states. A batch either engine refuses falls back to one state and year at
+    # a time.
     combos = [(code, year) for code in selected for year in years if year in supported_years(selected[code])]
     batch: list[tuple[int, int, pl.DataFrame]] = []
     stacked_rows = 0
@@ -128,8 +138,9 @@ def validate(
             return
         stacked = pl.concat([frame for _, _, frame in batch], how="diagonal_relaxed").with_row_index("taxsim_id", offset=1)
         sizes = [frame.height for _, _, frame in batch]
+        names = catalog_names({selected[code] for code, _, _ in batch})
         try:
-            found_all, expected_all = run("rust", stacked), run("python", stacked)
+            found_all, expected_all = run("rust", stacked, names), run("python", stacked, names)
         except Exception as error:
             print(f"stacked batch of {len(batch)} state-years failed ({_reason(error)}); retrying one at a time", file=sys.stderr)
             for code, year, frame in batch:
@@ -159,7 +170,7 @@ def main() -> int:
     parser.add_argument("--states", nargs="*", help="state modules to compare, e.g. wv (default: every state)")
     parser.add_argument("--years", nargs="*", type=int, help="law years (default: all coded years)")
     parser.add_argument("--rows", type=int, default=3000, help="random households per state and year")
-    parser.add_argument("--batch-rows", type=int, default=300_000, help="households stacked into one call per engine")
+    parser.add_argument("--batch-rows", type=int, default=20_000, help="households stacked into one call per engine (bounds memory)")
     args = parser.parse_args()
 
     if rust_backend._plugin_path() is None:

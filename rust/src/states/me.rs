@@ -847,6 +847,29 @@ pub fn tax(i: &Inp, f: &Fed, p: &MeParams, t: &mut Trace) -> f64 {
     if p.eitc_rate.is_some() && p.eitc_refundable {
         statax -= earncr;
     }
+    for (name, value) in [
+        ("me_agi", me_agi),
+        ("me_chcr", chcr),
+        ("me_chcrr", chcrr),
+        ("me_credit", credit),
+        ("me_deduc", me_deduc),
+        ("me_earncr", earncr),
+        ("me_exemp", exemp),
+        ("me_household_income", hy),
+        ("me_pcred", property_credit),
+        ("me_ptfc", ptfc),
+        ("me_sep", sep),
+        ("me_setax", setax),
+        ("me_statax", statax),
+        ("me_stded", stded),
+        ("me_stfc", stfc),
+        ("me_taxinc", me_taxinc),
+        ("me_total_income", total_income),
+        ("me_txp", me_txp),
+        ("me_xitded", xitded),
+    ] {
+        t.set(name, value);
+    }
     Detail {
         agi: me_agi,
         exemptions: exemp,

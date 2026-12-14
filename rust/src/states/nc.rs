@@ -322,6 +322,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams, t: &mut Trace) -> f64 {
         let pw = i.pwages.max(0.0);
         let sw = i.swages.max(0.0);
         let mut yh = agi.min(pw.max(sw) + (agi - pw - sw) / 2.0);
+        t.set("nc_yh", yh);
         let mut yw = agi - yh;
         if let Some(amount) = e.interest_exclusion {
             let exclusion = amount.min(i.intrec / 2.0);
@@ -344,6 +345,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams, t: &mut Trace) -> f64 {
         let taxyw = (yw - dedw - ew).max(0.0);
         let mut staxh = look(taxyh);
         let mut staxw = look(taxyw);
+        for (name, value) in [
+            ("nc_xitded", xitded),
+            ("nc_yh_net", yh),
+            ("nc_yw_net", yw),
+            ("nc_taxyh", taxyh),
+            ("nc_taxyw", taxyw),
+            ("nc_staxh", staxh),
+            ("nc_staxw", staxw),
+        ] {
+            t.set(name, value);
+        }
 
         // Other returns.
         let agi_s = match e.interest_exclusion {
@@ -360,6 +372,15 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams, t: &mut Trace) -> f64 {
             staxh = (staxh - step_down(yh, rows)).max(0.0);
             staxw = (staxw - step_down(yw, rows)).max(0.0);
             detail.credits = if is_joint { step_down(yh, rows) + step_down(yw, rows) } else { step_down(agi_s, rows) };
+        }
+        for (name, value) in [
+            ("nc_single_agi", agi_s),
+            ("nc_single_taxinc", single_taxinc),
+            ("nc_single_tax", single_tax),
+            ("nc_staxh_lc", staxh),
+            ("nc_staxw_lc", staxw),
+        ] {
+            t.set(name, value);
         }
         statax = if is_joint { staxh + staxw } else { single_tax };
         // Joint returns report no standard deduction or exemptions and the average of the spouses' rates.
@@ -423,6 +444,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams, t: &mut Trace) -> f64 {
             }
         };
         let deduc_total = deduc + exemp;
+        t.set("nc_deduc", deduc_total);
         // Reported AGI nets taxable Social Security and the pension deduction.
         detail.agi = fed_agi - ss_taxable - pension_deduction;
         if let Some(addback) = p.charity_addback {
@@ -490,6 +512,21 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams, t: &mut Trace) -> f64 {
         }
         ch = if depx >= 2.0 { 2.0 } else if depx > 0.0 { 1.0 } else { 0.0 };
     }
+    for (name, value) in [
+        ("nc_agi", agi),
+        ("nc_ch", ch),
+        ("nc_ui", nc_ui),
+        ("nc_statax", statax),
+        ("nc_taxinc", detail.taxable_income),
+        ("nc_detail_agi", detail.agi),
+        ("nc_detail_exemp", detail.exemptions),
+        ("nc_detail_lcred", detail.credits),
+        ("nc_detail_rate", detail.rate),
+        ("nc_detail_stded", detail.standard_deduction),
+        ("nc_detail_xitded", detail.itemized_deductions),
+    ] {
+        t.set(name, value);
+    }
 
     // ---- child care credit ----
     let chcr = match &p.child_care {
@@ -500,6 +537,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NcParams, t: &mut Trace) -> f64 {
             eligible * if is_hoh { hoh.eval(fed_agi) } else if is_single { single.eval(fed_agi) } else { married.eval(fed_agi * sep) }
         }
     };
+    t.set("nc_chcr", chcr);
     statax = (statax - chcr).max(0.0);
     detail.child_care_credit = chcr;
     detail.credits += chcr;

@@ -371,17 +371,17 @@ pub fn tax(i: &Inp, f: &Fed, p: &DcParams, t: &mut Trace) -> f64 {
     // ---- tax ----
     let mut statax = p.brackets.tax(taxinc);
     // Joint returns: the lower of the joint tax and the tax on each earner's share.
+    let agih = higher_earner_share(i, dc_agi);
+    let agiw = dc_agi - agih;
+    let denom = dc_agi.max(1e-9);
+    let exemph = dc_exemp * agih / denom;
+    let exempw = dc_exemp - exemph;
+    let dedh_base = if dc_stded >= xitded { dc_stded } else { xitded };
+    let dedh = dedh_base * agih / denom;
+    let dedw = dedh_base - dedh;
+    let taxyh = (agih - dedh - exemph).max(0.0);
+    let taxyw = (agiw - dedw - exempw).max(0.0);
     if is_joint && dc_agi > 0.0 {
-        let agih = higher_earner_share(i, dc_agi);
-        let agiw = dc_agi - agih;
-        let denom = dc_agi.max(1e-9);
-        let exemph = dc_exemp * agih / denom;
-        let exempw = dc_exemp - exemph;
-        let dedh_base = if dc_stded >= xitded { dc_stded } else { xitded };
-        let dedh = dedh_base * agih / denom;
-        let dedw = dedh_base - dedh;
-        let taxyh = (agih - dedh - exemph).max(0.0);
-        let taxyw = (agiw - dedw - exempw).max(0.0);
         statax = statax.min(p.brackets.tax(taxyh) + p.brackets.tax(taxyw));
     }
 
@@ -519,6 +519,35 @@ pub fn tax(i: &Inp, f: &Fed, p: &DcParams, t: &mut Trace) -> f64 {
     if let Some((amount, reduction, thresholds)) = &p.child_credit {
         let steps = ((dc_agi - thresholds[fs as usize]).max(0.0) / 1000.0).ceil();
         result -= (amount * i.dep17 - reduction * steps).max(0.0);
+    }
+    for (name, value) in [
+        ("dc_agi", dc_agi),
+        ("dc_agi_higher_earner", agih),
+        ("dc_agi_lower_earner", agiw),
+        ("dc_chcr", dc_chcr),
+        ("dc_credit", credits),
+        ("dc_dedh", dedh),
+        ("dc_deduc", dc_deduc),
+        ("dc_dedw", dedw),
+        ("dc_earncr", earncr),
+        ("dc_exemp", dc_exemp),
+        ("dc_exemph", exemph),
+        ("dc_exempw", exempw),
+        ("dc_household_income", household),
+        ("dc_num", num_exemptions),
+        ("dc_pcred", pcred),
+        ("dc_raw_itemized", raw),
+        ("dc_sep", sep),
+        ("dc_statax", result),
+        ("dc_stded", dc_stded),
+        ("dc_taxinc", taxinc),
+        ("dc_taxpayers", txp),
+        ("dc_taxyh", taxyh),
+        ("dc_taxyw", taxyw),
+        ("dc_xitded", xitded),
+        ("dc_ycr", ycr),
+    ] {
+        t.set(name, value);
     }
     result
 }

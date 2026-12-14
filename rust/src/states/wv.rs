@@ -142,6 +142,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &WvParams, t: &mut Trace) -> f64 {
     let fed_agi = f.agi;
     let ss = f.taxable_social_security;
     let total_income = f.agi + 0.5 * f.payroll.setax;
+    t.set("wv_total_income", total_income);
     let y = p.year;
     // The federal exemption count: aged taxpayers add one through 1986.
     let exemps = if y <= 1986 {
@@ -186,6 +187,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &WvParams, t: &mut Trace) -> f64 {
         oldded = disabled.max(0.0);
     }
     let agi = (agi - oldded).max(0.0);
+    t.set("wv_agi", agi);
 
     // Deductions (none from 1987): a share of AGI or the federal itemized deductions less state income tax.
     let (stded, xitded) = match p.standard_deduction_share {
@@ -210,6 +212,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &WvParams, t: &mut Trace) -> f64 {
         }
     }
 
+    t.set("wv_taxinc", taxinc);
     let rate = if y <= 1986 {
         match &p.head_of_household_table {
             Some(hoh) if i.fs() == Fs::Hoh => hoh.rate(taxinc),
@@ -234,6 +237,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &WvParams, t: &mut Trace) -> f64 {
         }
     }
 
+    t.set("wv_tax_before_credits", statax);
     let mut credits = 0.0;
     let mut reported_pcred = 0.0;
     if let Some(fam) = &p.family {
