@@ -260,14 +260,17 @@ Any column a calculator creates is already returned with `keep_intermediate=True
 It can be requested by name with `outputs=` once it is in the catalog and the
 compiled calculator records it:
 
-1. rerun `scripts/build_variable_catalog.py`, which runs the Python engine over
+1. add a one-line description under the same name (federal, state worksheet or
+   the state's section) to `src/taxsim_py/variable_descriptions.yaml`;
+2. rerun `scripts/build_variable_catalog.py`, which runs the Python engine over
    every state and year and rewrites `variables.yaml` and the
-   [Calculated values](variables.md) page with the years each value is set;
-2. in the compiled calculator, record it under the same name: a federal value as a
+   [Calculated values](variables.md) page with the years each value is set and
+   its description (`--page-only` rebuilds just the page after editing descriptions);
+3. in the compiled calculator, record it under the same name: a federal value as a
    `FEDERAL_FIELDS` entry in `rust/src/trace.rs`, a state value with
    `t.set("name", value)` in `rust/src/states/<state>.rs` at the point where the
    Python column takes its final value (or where its `checkpoint` is taken);
-3. run `scripts/validate_rust.py`, which compares every catalog value between the
+4. run `scripts/validate_rust.py`, which compares every catalog value between the
    engines.
 
 The steps below make it a named, documented output. Keep the default set short:

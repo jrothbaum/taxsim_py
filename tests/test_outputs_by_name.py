@@ -3,16 +3,20 @@
 One table of requests, each run through every available engine on the same
 households: a New York and a California return. Each row lists the names asked
 for and what each column must hold. The engines must also agree with each other.
-A last check confirms the catalog `variables.yaml` still lists every column the
-Python calculation creates in a sample of states and years.
+The last checks confirm the catalog `variables.yaml` still lists every column the
+Python calculation creates in a sample of states and years, and that
+`variable_descriptions.yaml` describes exactly the catalog's names.
 """
 
 import unittest
 import warnings
+from pathlib import Path
 
 import polars as pl
+import yaml
 from polars.testing import assert_frame_equal
 
+import taxsim_py
 from taxsim_py import calculate_taxes
 from taxsim_py.calculators.states import STATE_CALCULATOR_PATHS
 from taxsim_py.engine import rust_backend
@@ -134,6 +138,18 @@ class OutputsByNameTests(unittest.TestCase):
             with self.subTest(state=module, year=year):
                 missing = [c for c in created if c not in known and c not in data["states"].get(module, {})]
                 self.assertEqual(missing, [], "rerun scripts/build_variable_catalog.py")
+
+    def test_every_catalog_name_has_a_description(self):
+        data = catalog()
+        descriptions = yaml.safe_load((Path(taxsim_py.__file__).parent / "variable_descriptions.yaml").read_text())
+        sections = [("federal", data["federal"], descriptions["federal"]),
+                    ("state_worksheet", data["state_worksheet"], descriptions["state_worksheet"])]
+        sections += [(state, names, (descriptions["states"].get(state) or {})) for state, names in data["states"].items()]
+        for section, names, described in sections:
+            with self.subTest(section=section):
+                self.assertEqual(sorted(set(names) - set(described)), [], "add a description")
+                self.assertEqual(sorted(set(described) - set(names)), [], "not in the catalog")
+                self.assertEqual([n for n, text in described.items() if not str(text or "").strip()], [])
 
 
 if __name__ == "__main__":

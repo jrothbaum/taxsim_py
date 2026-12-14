@@ -1,0 +1,760 @@
+# What each calculated value in variables.yaml means. Written by hand from the
+# calculation that sets it; scripts/build_variable_catalog.py puts these on the
+# Calculated values page, and a test requires one for every catalog name.
+# Dollar amounts are for the whole return unless a description says otherwise.
+
+federal:
+  actc: Additional child tax credit, the refundable part of the child tax credit.
+  amt: Alternative minimum tax, the amount owed on top of the regular tax.
+  amt_income: Alternative minimum taxable income before the exemption.
+  analytic_alminc: Analytic marginal rate (1987-2000) - AMT income above the exemption, which tells whether the AMT rate applies.
+  analytic_amt_phasing: Analytic marginal rate - 1 when the AMT exemption is phasing out, else 0.
+  analytic_ccc_expense: Analytic marginal rate - child care expenses that count for the child care credit.
+  analytic_ctc: Analytic marginal rate - child tax credit after the income phase-out.
+  analytic_ctc_phasing: Analytic marginal rate - 1 when the child tax credit is phasing out, else 0.
+  analytic_dagidw: Analytic marginal rate - how much AGI rises per dollar of wages (above 1 where Social Security benefits become taxable).
+  analytic_eitc_income: Analytic marginal rate - the income the EITC phase-out is measured on.
+  analytic_elder_excess: Analytic marginal rate - AGI above the elderly credit's income limit, for taxpayers 65 or older.
+  analytic_exemptions_base: Analytic marginal rate - personal exemptions before the phase-out.
+  analytic_pded: Analytic marginal rate - 1 when the itemized deduction limitation applies, else 0.
+  analytic_pexem: Analytic marginal rate - 1 when personal exemptions are phasing out, else 0.
+  analytic_pssa: Analytic marginal rate - 1 when Social Security benefits are being taxed at the 50% rate, else 0.
+  analytic_pssa1: Analytic marginal rate - 1 when Social Security benefits are being taxed at the 85% rate, else 0.
+  analytic_rsave: Analytic marginal rate (1988-1990) - the rate of the 33% bubble from phasing out the 15% bracket.
+  analytic_rxmp: Analytic marginal rate (1988-1996) - the added rate from the exemption surtax or phase-out.
+  cares: Recovery rebate credit (2020-2021 Economic Impact Payments).
+  ccc: Child and dependent care credit allowed, limited to tax.
+  ccc_expense: Child care expenses that count for the credit, after the dollar and earned income limits.
+  ccc_uncapped: Child and dependent care credit before the limit to tax.
+  credit: Through 1986 - nonrefundable credits (child care, general and elderly credits), limited to tax.
+  deduction_phaseout: Reduction of itemized deductions for high income (the Pease limitation).
+  economic_stimulus_rebate: 2008 economic stimulus rebate.
+  eitc: Federal earned income tax credit.
+  eitc_age_tested_before_filer_test: EITC that passes the age test, before the filing status test (read by Missouri).
+  eitc_before_age_test: EITC before the age test for filers without children (read by Maine and others).
+  eitc_before_filer_test: EITC before the filing status test (married filing separately, dependent filers).
+  eitc_investment_disqualified: 1 when investment income is over the EITC limit, else 0.
+  eitc_investment_income: Investment income measured for the EITC limit.
+  elderly_credit: Credit for the elderly, limited to tax.
+  elderly_credit_raw: Credit for the elderly before the limit to tax.
+  exemption_phaseout: Personal exemptions lost to the high-income phase-out.
+  exemption_surtax: 1988-1990 surtax recapturing the benefit of personal exemptions.
+  federal_chcr: Federal child and dependent care credit as the states read it.
+  federal_earned_income: Earned income - wages plus self-employment income, less the deduction for half of self-employment tax.
+  federal_elder: Federal credit for the elderly as the states read it.
+  federal_source_rate: Federal marginal rate on the income a state taxes, as some states use it.
+  itemized_before_limit: Itemized deductions before the high-income limitation.
+  itemized_deduction: Itemized deductions allowed.
+  itemizes: 1 when the return itemizes, else 0.
+  ltg: Long-term gains and qualified dividends taxed at the capital gains rates.
+  making_work_pay: Making Work Pay credit (2009-2010).
+  max_credit: EITC maximum credit for the household's number of children and filing status.
+  niit: Net investment income tax (3.8% from 2013).
+  nonrefundable_credits: Nonrefundable credits other than the child credits.
+  num_children: Children counted for the EITC (0 to 3).
+  odc: Nonrefundable child tax credit, including the credit for other dependents.
+  own_fica_primary: The primary earner's own payroll tax - the employee share on wages plus self-employment tax.
+  own_fica_secondary: The spouse's own payroll tax - the employee share on wages plus self-employment tax.
+  own_wage_fica_primary: The employee share of payroll tax on the primary earner's wages.
+  own_wage_fica_secondary: The employee share of payroll tax on the spouse's wages.
+  payroll_setax: Self-employment tax.
+  payroll_setax_primary: The primary earner's self-employment tax.
+  payroll_setax_secondary: The spouse's self-employment tax.
+  personal_exemptions: Personal exemptions allowed, after the phase-out.
+  phaseout_start: Income at which the EITC starts to phase out, for the household's children and filing status.
+  pre1987_alminy: Through 1986 - income subject to the alternative minimum tax.
+  pre1987_almtax: Through 1986 - minimum tax added to the regular tax.
+  pre1987_amex: Through 1986 - personal exemptions.
+  pre1987_capded: Through 1986 - capital gains deduction (the excluded share of long-term gains).
+  pre1987_capgn: Through 1986 - net capital gain included in AGI.
+  pre1987_chcr: Through 1986 - child and dependent care credit.
+  pre1987_deduc: Through 1986 - itemized deductions when the return itemizes, else 0.
+  pre1987_earncr: Through 1986 - earned income credit.
+  pre1987_gencr: Through 1986 - general tax credit.
+  pre1987_itemizes: Through 1986 - 1 when the return itemizes, else 0.
+  pre1987_pref: Through 1986 - tax preference income, as the states read it.
+  pre1987_pretax: Through 1986 - the largest of the tax measures (regular, before credits, minimum tax, final), as some states read it.
+  pre1987_taxbc: Through 1986 - income tax before credits.
+  pre1987_taxinc: Through 1986 - taxable income.
+  pre1987_twoded: 1982-1986 - deduction for two-earner married couples.
+  pre1987_zbr: Through 1986 - zero bracket amount (the standard deduction built into the tax tables).
+  qbi_deduction: Qualified business income deduction (2018 on).
+  rate_in: EITC phase-in rate for the household's children.
+  rate_out: EITC phase-out rate for the household's children.
+  recovery_rebate_credit: Recovery rebate credit (2020-2021 Economic Impact Payments).
+  reported_child_credit: The nonrefundable child credit as TAXSIM reports it in its credit total.
+  reported_nonrefundable_credits: Nonrefundable credits as TAXSIM reports them.
+  salt_capped: State and local taxes deducted, after the cap from 2018.
+  schedule_tax: Tax from the rate schedule, before surtaxes and the capital gains rates.
+  se_adjustment: Deduction for half of self-employment tax.
+  senior_deduction: Deduction for taxpayers 65 or older (2025-2028).
+  setax: Self-employment tax as the income tax uses it (1987 on; 0 before).
+  setax_qbi: Self-employment tax on qualified business income, which reduces that income for the QBI deduction.
+  setax_sstb: Self-employment tax on income from specified service businesses, for the QBI deduction.
+  social_security_earnings: Earnings subject to the Social Security wage base.
+  standard_deduction: Standard deduction, including the additional amounts for age and blindness.
+  state_sales_or_income_tax_ded: State income tax (or sales tax) deducted on the federal return.
+  tax_before_credits: Income tax before credits, including the AMT.
+  taxable_social_security: Taxable Social Security benefits.
+  telephone_excise_credit: 2006 telephone excise tax refund.
+  wages: Wages of primary and spouse.
+  zero_bracket_zeroed: 1 on the forced-itemizing pass before 2024, when states may not use the federal standard deduction, else 0.
+
+state_worksheet:
+  state_adjusted_gross_income: State adjusted gross income.
+  state_child_and_dependent_care_credit: State child and dependent care credit.
+  state_earned_income_tax_credit: State earned income tax credit.
+  state_exemptions: State personal exemptions.
+  state_itemized_deductions: State itemized deductions.
+  state_marginal_rate: State statutory marginal rate on the last dollar of taxable income (a share, not percent).
+  state_property_credit: State property tax credit.
+  state_standard_deduction: State standard deduction.
+  state_taxable_income: State taxable income.
+  state_total_credits: State credits in total.
+
+states:
+  ak:
+    ak_flat_credit: Flat tax credit per return, doubled for joint returns (1977-1979).
+    ak_regtax: Tax from the rate schedule.
+    ak_stded: Standard deduction.
+    ak_taxinc: Taxable income - federal AGI less the standard deduction.
+  al:
+    al_agi: Alabama AGI - federal AGI with the federal-only adjustments added back, less exempt pensions.
+    al_agimax: Income at which the standard deduction reaches its minimum (2007-2021).
+    al_agimin: Income at which the standard deduction starts to phase down (2007-2021).
+    al_capital_loss_excess: Capital loss beyond the federal limit, which Alabama deducts in full.
+    al_deduc: Total deductions - the larger of standard and itemized, plus federal income tax.
+    al_deduc_before_fedtax: The larger of the standard and itemized deductions.
+    al_dep_exemp: Dependent exemptions.
+    al_dividend_addback: Federal dividend exclusion added back (through 1986).
+    al_excess: AGI above the start of the standard deduction phase-down (2007-2021).
+    al_exemp: Personal plus dependent exemptions.
+    al_exemp_base: Personal exemption for the filing status.
+    al_fedtax: Federal income tax deducted.
+    al_fica_addback: Payroll tax on wages that Alabama allows as an itemized deduction.
+    al_regtax: Alabama income tax.
+    al_sep: 2 for married filing separately, else 1.
+    al_setax: Self-employment tax.
+    al_setax_addback: Federal deduction for half of self-employment tax, added back.
+    al_stat: Tax on half of taxable income for joint returns (doubled for the total), or on all of it otherwise.
+    al_stded: Standard deduction.
+    al_stmax: Largest standard deduction, below the phase-down (2007-2021).
+    al_stmin: Smallest standard deduction, above the phase-down (2007-2021).
+    al_taxable_ui: Unemployment compensation taxed federally, which Alabama exempts.
+    al_taxinc: Taxable income.
+    al_taxpayers: Number of taxpayers (1 or 2).
+    al_taxy: Income the tax table is applied to - half of taxable income for joint returns.
+    al_tga: Standard deduction lost per dollar of AGI in the phase-down (2007-2021).
+    al_twoded_addback: Federal two-earner deduction added back (1982-1986).
+    al_xitded: Itemized deductions, including payroll taxes paid.
+    al_xitded_base: Itemized deductions before payroll taxes.
+  ar:
+    ar_ag: Arkansas AGI, floored at 0.
+    ar_agi: Arkansas gross income - wages, dividends, interest, capital gains, business, pension and Schedule E income, less exempt pensions.
+    ar_agi_higher_earner: The higher earner's share of Arkansas income, for spouses filing separately on one return.
+    ar_agi_lower_earner: The lower earner's share of Arkansas income.
+    ar_business: Business and professional income of both spouses.
+    ar_capgn: Capital gain included in income (the taxable share of long-term gains from 1999).
+    ar_chcr: Child and dependent care credit.
+    ar_credit: Credits subtracted from tax - child care, personal and other credits.
+    ar_dedh: The higher earner's deduction - half the standard deduction or their share of itemized deductions.
+    ar_deduc: The larger of the standard and itemized deductions.
+    ar_dedw: The lower earner's deduction.
+    ar_gcred: Personal tax credits for taxpayers, dependents and age.
+    ar_low_income_eligible: 1 when the low-income tax tables can apply (not married filing separately), else 0.
+    ar_override: Tax from the low-income tax tables where they apply, else 0 (1991-2021).
+    ar_phas: Income at which itemized deductions start to be limited.
+    ar_reduce: Reduction of itemized deductions for high income.
+    ar_schede: Schedule E income - other property income and S corporation income.
+    ar_sep: 2 for married filing separately, else 1.
+    ar_statax: Tax before credits, after the low-income tables and the capital gains credit.
+    ar_statutory_extra_credit: Other income-tested credits (tax relief credits) under the law of the year.
+    ar_stded: Standard deduction.
+    ar_taxinc: Taxable income.
+    ar_taxinh: The higher earner's taxable income on a split joint return.
+    ar_taxinw: The lower earner's taxable income on a split joint return.
+    ar_taxpayers: Number of taxpayers (1 or 2).
+    ar_work: Working taxpayer credit (through the 1980s).
+    ar_xitded: Itemized deductions allowed.
+    ar_xitded_base: Itemized deductions before the high-income limitation.
+    ar_xitdh: The higher earner's share of itemized deductions.
+    ar_xitdw: The lower earner's share of itemized deductions.
+  az:
+    az_after_famcr: Tax after the family and dependent credits.
+    az_ag: Arizona AGI, floored at 0.
+    az_agi: Arizona AGI - after the federal income tax deduction through 1989.
+    az_agi_1: Federal AGI with Arizona's additions and subtractions, before the federal tax deduction.
+    az_childcare_ded: Child care expenses deducted (through 1990).
+    az_cphase: Income at which the dependent credit starts to phase out (2019 on).
+    az_credit: Property tax credit or renter credit, whichever is larger.
+    az_ctc: Dependent tax credit after the phase-out (2019 on).
+    az_ctc_raw: Dependent tax credit before the phase-out.
+    az_deduc: The larger of the standard and itemized deductions.
+    az_div_addback: Federal dividend exclusion added back (through 1980).
+    az_earncr: Federal earned income credit, deducted with federal tax (through 1989).
+    az_excise: Excise tax credit for low-income households.
+    az_exemp: Personal, dependent and age exemptions.
+    az_fagi: Income limit for the family income tax credit.
+    az_famcr: Family income tax credit.
+    az_famlim: Most the family income tax credit can be.
+    az_fedtax: Federal income tax deducted (through 1989).
+    az_household_income: Household income, for the property tax credit.
+    az_nchild: Dependents counted for exemptions.
+    az_phas: Income at which itemized deductions start to be limited (1991-2017).
+    az_raw_itemized: Property tax, other taxes and mortgage interest.
+    az_reduce_raw: Reduction of itemized deductions for high income, before the share applied.
+    az_regtax: Tax from the rate schedule.
+    az_rich: 1 for joint and head of household returns, which use the higher brackets, else 0.
+    az_sep: 2 for married filing separately, else 1.
+    az_stat: Tax on half of taxable income for joint and head of household returns (2019 on).
+    az_stded: Standard deduction.
+    az_taxinc: Taxable income.
+    az_taxy: Income the tax table is applied to - half of taxable income for joint and head of household returns.
+    az_twoded_addback: Federal two-earner deduction added back.
+    az_txp: Taxpayers counted for exemptions - 2 for head of household.
+    az_txp_raw: Number of taxpayers (1 or 2).
+    az_xitded: Itemized deductions allowed.
+    az_xitded_base: Itemized deductions before the high-income limitation.
+  ca:
+    ca_agi: California AGI.
+    ca_ajnt: 2 for joint returns, which are taxed as twice the tax on half the income, else 1.
+    ca_amt: Alternative minimum tax (1987 on).
+    ca_cg: Capital gain included in income (through 1986).
+    ca_chcr: Child and dependent care credit.
+    ca_deduc: Deduction taken - the larger of standard and itemized (1982-1986 the itemized excess over the standard).
+    ca_earncr: California earned income tax credit.
+    ca_excrd: Exemption credits for taxpayers, age and dependents, after the phase-out.
+    ca_gross_se: Self-employment income of both spouses (through 1986).
+    ca_hoh: 1 for head of household returns, else 0.
+    ca_household_income: Household income, for the low-income credit.
+    ca_lowcr: Low-income credit.
+    ca_noncr: Nonrefundable credits - exemption credits plus the low-income credit.
+    ca_phaded2: Income at which exemption credits start to phase out.
+    ca_rcred: Renter's credit.
+    ca_reduce: Reduction of itemized deductions for high income (1987 on).
+    ca_regtax: Tax from the rate schedule.
+    ca_sep: 2 for married filing separately, else 1.
+    ca_setax: Self-employment tax.
+    ca_statax: Tax after credits and the AMT, before the EITC and young child credit.
+    ca_stded: Standard deduction.
+    ca_subtra: Subtractions from federal AGI - unemployment compensation and Social Security (1987 on).
+    ca_taxinc: Taxable income.
+    ca_totinc: Total income built from its parts (through 1986).
+    ca_txp: Taxpayers counted for the standard deduction - 2 for head of household.
+    ca_txp_raw: Number of taxpayers (1 or 2).
+    ca_xitded: Itemized deductions allowed.
+    ca_xitded_base: Itemized deductions before the high-income limitation (1987 on).
+    ca_young: Young child tax credit.
+  co:
+    co_ag: Colorado AGI, floored at 0 (through 1986).
+    co_agi: Colorado AGI (federal AGI from 1987).
+    co_agi_1: Colorado AGI before the pension exclusion (through 1986).
+    co_altax: Alternative minimum tax at Colorado's flat rate on the federal AMT base (1987 on).
+    co_amt: Minimum tax as a separate figure; always 0 (it is part of the tax).
+    co_chcr: Child and dependent care credit.
+    co_deduc: The larger of the standard and itemized deductions (through 1986).
+    co_earncr: Colorado earned income tax credit.
+    co_exemp: Personal exemptions (through 1986).
+    co_exemps: Number of exemptions - taxpayers, dependents and age.
+    co_fedded: Federal income tax deducted (through 1986).
+    co_foodcr: Food sales tax credit.
+    co_fuelcr: Heating fuel credit for taxpayers 65 or older.
+    co_household_income: Household income, for the property tax and heating credits.
+    co_pension_exclusion: Pension and Social Security subtraction.
+    co_propcr: Property tax credit for taxpayers 65 or older.
+    co_salesrefund: Sales tax refund (TABOR refund) and senior housing credit.
+    co_sep: 2 for married filing separately, else 1.
+    co_statax: Tax after the nonrefundable credits, before refundable credits.
+    co_stded: Standard deduction (through 1986).
+    co_taxinc: Taxable income.
+    co_taxpayers: Number of taxpayers (1 or 2).
+    co_xitded: Itemized deductions (through 1986).
+  ct:
+    ct_agi: Connecticut AGI - federal AGI less the pension deduction and exempt Social Security.
+    ct_amcred: Minimum tax credit allowed, when there is federal AMT.
+    ct_amt: Net minimum tax added, when there is federal AMT (1993 on).
+    ct_amt_final: Minimum tax before the test for federal AMT (2013 on).
+    ct_cgtax: Tax on capital gains (through 1990 the capital gains tax; 0 under the brackets).
+    ct_credp: Personal tax credit, as a share of tax (1991 on).
+    ct_divtax: Tax on dividends and interest (through 1990).
+    ct_earncr: Connecticut earned income tax credit.
+    ct_exemp: Personal exemption after the phase-out.
+    ct_household_income: Household income.
+    ct_inctax: Income tax after the personal credit (1991 on).
+    ct_pcred: Property tax credit.
+    ct_rich: 1 for joint and head of household returns, else 0.
+    ct_sep: 2 for married filing separately, else 1.
+    ct_statax: Tax after the minimum tax and property tax credit, before the EITC.
+    ct_taxinc: Taxable income.
+    ct_tmt: Federal tentative minimum tax, rebuilt for Connecticut's minimum tax (2013 on).
+    ct_tmt_base: Federal AMT income less the exemption (2013 on).
+    ct_tmt_income: Federal AMT income, with the separate-return addback (2013 on).
+    ct_tmt_ltg: Long-term gains taxed at capital gains rates under the AMT (2013 on).
+    ct_tmt_regular_ordinary: Ordinary taxable income under the regular tax (2013 on).
+    ct_xln11: Minimum tax income less the exemption.
+    ct_xln12: Tentative minimum tax on that income.
+    ct_xprefs: Minimum tax income, with the separate-return adjustment.
+    ct_xprefs_raw: Minimum tax income - AGI less mortgage interest for itemizers.
+    ct_xtax: Tax from the rate schedule, with the add-back and recapture (1991 on).
+  dc:
+    dc_agi: District of Columbia AGI.
+    dc_agi_higher_earner: The higher earner's share of AGI, for the joint-return split.
+    dc_agi_lower_earner: The lower earner's share of AGI.
+    dc_chcr: Child and dependent care credit.
+    dc_credit: Credits - child care, the EITC or low-income credit taken, and the property tax credit.
+    dc_dedh: The higher earner's share of the deduction.
+    dc_deduc: Deduction taken - itemized when itemizing federally, else standard.
+    dc_dedw: The lower earner's share of the deduction.
+    dc_earncr: D.C. earned income tax credit.
+    dc_exemp: Personal exemptions after the phase-out.
+    dc_exemph: The higher earner's share of exemptions.
+    dc_exempw: The lower earner's share of exemptions.
+    dc_household_income: Household income, for the property tax credit.
+    dc_num: Number of exemptions - taxpayers, dependents and age.
+    dc_pcred: Property tax credit (Schedule H).
+    dc_raw_itemized: Itemized deductions before removing state income tax.
+    dc_sep: 2 for married filing separately, else 1.
+    dc_statax: D.C. income tax after all credits.
+    dc_stded: Standard deduction.
+    dc_taxinc: Taxable income.
+    dc_taxpayers: Number of taxpayers (1 or 2).
+    dc_taxyh: The higher earner's taxable income, for the joint-return split.
+    dc_taxyw: The lower earner's taxable income.
+    dc_xitded: Itemized deductions allowed.
+    dc_ycr: Low-income credit.
+  de:
+    de_agi: Delaware AGI - federal AGI less taxable Social Security and the pension exclusion.
+    de_agi_higher_earner: The higher earner's share of AGI, for the joint-return split (through 1995).
+    de_agi_lower_earner: The lower earner's share of AGI (through 1995).
+    de_agi_pre: AGI before the pension exclusions (1996 on).
+    de_chcr: Child and dependent care credit.
+    de_credit: Child care credit plus personal credits.
+    de_dedh: The higher earner's deduction on a split joint return.
+    de_deduc: The larger of the standard and itemized deductions.
+    de_dedw: The lower earner's deduction.
+    de_earncr: Delaware earned income tax credit.
+    de_exemp: Personal exemptions (through 1995).
+    de_exemps_raw: Federal exemption count.
+    de_num: Exemptions counted for personal credits.
+    de_pecred: Personal credits (1996 on).
+    de_raw_itemized: Itemized deductions before removing state income tax.
+    de_retdeds: The spouse's pension exclusion (1996 on).
+    de_retdedt: The taxpayer's pension exclusion (1996 on).
+    de_sep: 2 for married filing separately, else 1.
+    de_statax: Delaware income tax after credits.
+    de_stded: Standard deduction.
+    de_taxinc: Taxable income.
+    de_taxinh: The higher earner's taxable income on a split joint return.
+    de_taxinw: The lower earner's taxable income.
+    de_taxpayers: Number of taxpayers (1 or 2).
+    de_xitded: Itemized deductions allowed.
+    de_xitded_base: Itemized deductions before the high-income limitation.
+  ga:
+    ga_agi: Georgia AGI - federal AGI with state adjustments, less the retirement exclusion and taxable Social Security.
+    ga_chcr: Child and dependent care credit.
+    ga_deduc: The larger of the standard and itemized deductions.
+    ga_exemp: Personal, dependent and age exemptions.
+    ga_sep: 2 for married filing separately, else 1.
+    ga_statax: Tax, after the child care, low-income and other credits.
+    ga_stded: Standard deduction.
+    ga_taxinc: Taxable income.
+    ga_taxpayers: Number of taxpayers (1 or 2).
+    ga_xitded: Itemized deductions, less state income or sales tax, when the return itemizes federally.
+    ga_ycred: Low-income credit.
+    state_tax_before_credits: Tax before credits, which limits the one-time rebate.
+  hi:
+    hi_agi: Hawaii AGI - federal AGI less taxable Social Security and unemployment.
+    hi_chcr: Child and dependent care credit.
+    hi_credit: Total of the general, renter, excise, food, child care and low-income credits.
+    hi_deduc: The larger of the standard and itemized deductions.
+    hi_earncr: Earned income credit - a share of the federal EITC.
+    hi_exc: Excise tax (food/excise) credit from the AGI table.
+    hi_exema: Exemptions before the high-income phase-out.
+    hi_exemp: Personal, dependent and age exemptions allowed.
+    hi_foodcr: Food tax credit per exemption.
+    hi_gencr: General income tax credit.
+    hi_lowcr: Low-income household credit.
+    hi_raw_itemized: Property tax, mortgage interest and other itemized deductions, before limits.
+    hi_rcred: Renter credit.
+    hi_sep: 2 for married filing separately, else 1.
+    hi_statax: Tax after credits and the earned income credit.
+    hi_stded: Standard deduction.
+    hi_taxinc: Taxable income.
+    hi_taxpayers: Number of taxpayers (1 or 2).
+    hi_taxycg: Capital gain part of taxable income, taxed at the capital gains rate.
+    hi_taxyng: Ordinary (non-gain) part of taxable income for the capital gains alternative tax.
+    hi_xitded: Itemized deductions allowed.
+  id:
+    id_agi: Idaho AGI - federal AGI less taxable Social Security and other subtractions.
+    id_credit: Child tax credit plus grocery credit.
+    id_ctcred: Child tax credit.
+    id_deduc: The larger of the standard and itemized deductions.
+    id_exemp: The federal personal exemption amount.
+    id_grcred: Grocery credit per exemption, plus the aged amount.
+    id_household_income: Household income, used for the permanent building fund tax.
+    id_raw_itemized: Property tax, mortgage interest and other itemized deductions, before limits.
+    id_sep: 2 for married filing separately, else 1.
+    id_statax: Tax after credits and the permanent building fund tax.
+    id_stded: Standard deduction.
+    id_taxinc: Taxable income.
+    id_taxpayers: Number of taxpayers (1 or 2).
+    id_xitded: Itemized deductions, less state income or sales tax.
+    id_xitded_detail: Itemized deductions as reported in the detail output.
+  il:
+    il_agi: Illinois base income - federal AGI with add-backs, less exempt retirement income.
+    il_capgains_addback: Through 1986 - the federal capital gains deduction, added back.
+    il_dividend_addback: The federal dividend exclusion, added back.
+    il_eitc: Earned income credit allowed.
+    il_eitc_ceiling: 2000-2002 - the cap on the earned income credit (the tax after the property tax credit).
+    il_eitc_raw: Earned income credit before any cap - a share of the federal EITC.
+    il_exemps: Number of exemptions.
+    il_exemption: Exemption amount (zero above the income limit in years with one).
+    il_income_cap_multiplier: Number of taxpayers, multiplying the property tax credit income limit.
+    il_property_tax_credit: Property tax credit.
+    il_proptax: Property tax paid.
+    il_ptax_deduction: Property tax deduction (years it was a deduction).
+    il_tax_after_eitc: Tax after the property tax, earned income and child credits and any rebate.
+    il_tax_after_property_credit: Tax after the property tax credit.
+    il_tax_before_credits: Flat-rate tax on taxable income.
+    il_taxinc: Taxable income.
+  in:
+    in_agi: Indiana AGI - federal AGI less taxable Social Security and the unemployment deduction.
+    in_credit: Property tax, elderly and earned income credits.
+    in_deduc: Renter, homeowner property tax and low-income deductions.
+    in_exemp: Personal, dependent and age exemptions.
+    in_household_income: Household income, used for the property and elderly credits.
+    in_refund_cr: Automatic taxpayer refund credit, paid when there is tax.
+    in_sep: 2 for married filing separately, else 1.
+    in_statax: Tax after credits.
+    in_taxinc: Taxable income.
+    in_taxpayers: Number of taxpayers (1 or 2).
+    in_untax: Unemployment compensation taxable federally.
+  ia:
+    ia_addph: The Social Security benefits added back in years that taxed half of them.
+    ia_agi: Iowa net income - federal AGI with half the self-employment tax added back, less exclusions.
+    ia_agi_higher_earner: The higher earner's income on a split joint return.
+    ia_agi_lower_earner: The lower earner's income on a split joint return.
+    ia_chcr: Child and dependent care credit.
+    ia_deduc: The larger of the standard and itemized deductions.
+    ia_earncr: Earned income credit - a share of the federal EITC.
+    ia_gcred: Personal exemption credit for taxpayers, dependents and the aged.
+    ia_penexc: Pension exclusion.
+    ia_sep: 2 for married filing separately, else 1.
+    ia_sepcmb: 1 when married filing separately on a combined return gives less tax than joint.
+    ia_setax: Self-employment tax.
+    ia_statax: Tax before credits.
+    ia_stath: The higher earner's tax when filing separately on a combined return.
+    ia_statj: Tax on the joint return.
+    ia_statw: The lower earner's tax when filing separately on a combined return.
+    ia_stded: Standard deduction.
+    ia_taxinc: Taxable income - after the federal tax and business income deductions and the standard or itemized deduction.
+    ia_taxinh: The higher earner's taxable income on a split joint return.
+    ia_taxinw: The lower earner's taxable income on a split joint return.
+    ia_taxpayers: Number of taxpayers (1 or 2).
+    ia_xitded: Itemized deductions, less state income or sales tax.
+    ia_yad: Income after the federal tax and business income deductions, before the standard or itemized deduction.
+  ks:
+    ks_agi: Kansas AGI - federal AGI with state adjustments.
+    ks_chcr: Child and dependent care credit.
+    ks_deduc: The larger of the standard and itemized deductions.
+    ks_earncr: Earned income credit - a share of the federal EITC.
+    ks_exemp: Personal and dependent exemptions.
+    ks_fd: Food sales tax refund.
+    ks_household_income: Household income, used for the homestead and food refunds.
+    ks_pcred: Homestead property tax refund.
+    ks_sep: 2 for married filing separately, else 1.
+    ks_setax: Self-employment tax.
+    ks_statax: Tax before credits.
+    ks_stded: Standard deduction.
+    ks_taxinc: Taxable income, after the federal income tax deduction in years with one.
+    ks_taxpayers: Number of taxpayers (1 or 2).
+    ks_xitded: Itemized deductions allowed.
+  ky:
+    ky_agi: Kentucky AGI - federal AGI with state adjustments and the pension exclusion.
+    ky_ccc: The federal child and dependent care credit.
+    ky_chcr: Child and dependent care credit - a share of the federal credit.
+    ky_deduc: The larger of the standard and itemized deductions.
+    ky_famcr: Family size tax credit - a share of tax by income relative to the poverty level.
+    ky_gapcr: Income gap credit.
+    ky_gcred: Personal tax credit per person, plus the aged amount.
+    ky_lowcrd: Low-income credit - a share of the tax.
+    ky_sep: 2 for married filing separately, else 1.
+    ky_setax: Self-employment tax.
+    ky_statax: Tax after credits.
+    ky_stded: Standard deduction.
+    ky_taxinc: Taxable income.
+    ky_taxinh: The higher earner's taxable income on a split joint return.
+    ky_taxinw: The lower earner's taxable income on a split joint return.
+    ky_taxpayers: Number of taxpayers (1 or 2).
+    ky_xitded: Itemized deductions allowed.
+  la:
+    la_agi: Louisiana AGI - federal AGI less state subtractions.
+    la_deduc: Excess federal itemized deductions allowed.
+    la_exemp: Combined standard deduction and personal exemption, plus dependent and age exemptions.
+    la_sep: 2 for married filing separately, else 1.
+    la_statax: Tax before credits.
+    la_taxinc: Taxable income, after the federal income tax deduction.
+    la_txp: 2 for joint and head of household returns, else 1.
+  ma:
+    ma_c183: The primary earner's Social Security and Medicare tax, for the payroll tax deduction.
+    ma_c183_spouse: The spouse's Social Security and Medicare tax, for the payroll tax deduction.
+    ma_schede: Federal Schedule E income - other property income plus S corporation income.
+    ma_setax: Self-employment tax.
+    ma_untax: Unemployment compensation taxable federally.
+  md:
+    md_agi: Maryland AGI - federal AGI less the child care and pension subtractions.
+    md_deduc: The larger of the standard and itemized deductions.
+    md_exemp: Personal, dependent and age exemptions.
+    md_pretax: Tax after the earned income credit, floored at 0.
+    md_senior_credit: Senior tax credit, up to the tax.
+    md_sep: 2 for married filing separately, else 1.
+    md_statax: Tax after credits.
+    md_stded: Standard deduction - a share of AGI between a floor and a ceiling.
+    md_taxbc: Tax before credits.
+    md_taxinc: Taxable income.
+    md_taxpayers: Number of taxpayers (1 or 2).
+    md_txpded: Taxpayers plus 1 for head of household, the multiplier for the standard deduction limits.
+    md_xitded: Itemized deductions, less state and local tax.
+  me:
+    me_agi: Maine AGI - federal AGI with state adjustments.
+    me_chcr: Child and dependent care credit, nonrefundable part.
+    me_chcrr: Child and dependent care credit, refundable part.
+    me_credit: Nonrefundable credits - child care, dependent, per-exemption and other credits.
+    me_deduc: The larger of the standard and itemized deductions.
+    me_earncr: Earned income credit - a share of the federal EITC.
+    me_exemp: Personal and dependent exemptions.
+    me_household_income: Household income, used for the property tax credits.
+    me_pcred: 1977-1988 - property tax credit for taxpayers 65 or older.
+    me_ptfc: Property tax fairness credit (refundable).
+    me_sep: 2 for married filing separately, else 1.
+    me_setax: Self-employment tax.
+    me_statax: Tax before credits.
+    me_stded: Standard deduction.
+    me_stfc: Sales tax fairness credit (refundable).
+    me_taxinc: Taxable income.
+    me_total_income: Federal AGI plus half the self-employment tax.
+    me_txp: 2 for joint returns, else 1.
+    me_xitded: Itemized deductions allowed.
+  mi:
+    mi_household_income: Household income for the homestead property tax credit (deflated in projected years).
+    mi_household_income_undeflated: Household income for the homestead credit, before deflation.
+    mi_setax: Self-employment tax.
+  mn:
+    mn_agi: Minnesota income before the federal tax deduction - federal AGI with state adjustments.
+    mn_agi_after_fedtax: Minnesota income after the federal income tax deduction (years with one).
+    mn_business: Business income, counted in earnings for the marriage credit.
+    mn_chcr: Child and dependent care credit.
+    mn_credit: Nonrefundable credits - personal, elderly, low-income and marriage credits.
+    mn_exemp: Personal and dependent exemptions.
+    mn_fed_agi: Federal AGI as Minnesota uses it.
+    mn_fedtax: Federal income tax deducted (years with the deduction).
+    mn_household_income: Household income.
+    mn_pcred: Property tax refund.
+    mn_refund_income: Household income for the property tax refund - federal AGI plus nontaxable Social Security, losses added back.
+    mn_regular_tax: Tax from the rate schedule.
+    mn_setax: Self-employment tax.
+    mn_stded: Standard deduction.
+    mn_tax_after_amt: Tax after adding the Minnesota alternative minimum tax.
+    mn_taxinc: Taxable income.
+    mn_work: Working family credit.
+    mn_xitded: Itemized deductions allowed.
+  mo:
+    mo_deduc: The standard deduction, or itemized deductions when the return itemizes federally and they are larger.
+    mo_exemp: Personal and dependent exemptions.
+    mo_fedtax: Federal income tax deducted, within the cap.
+    mo_household_income: Household income, used for the property tax credit.
+    mo_setax: Self-employment tax.
+    mo_taxinc: Taxable income.
+    mo_taxinc_h: The higher earner's share of taxable income on a joint return.
+    mo_taxinc_w: The lower earner's share of taxable income on a joint return.
+  ms:
+    ms_agi: Mississippi gross income less adjustments.
+    ms_deduc: The larger of the standard and itemized deductions.
+    ms_divexc: The federal dividend exclusion, added back.
+    ms_exemp: Personal, dependent and age exemptions.
+    ms_setax: Self-employment tax.
+    ms_stded: Standard deduction.
+    ms_table_tax: Tax from the rate schedule.
+    ms_taxinc: Taxable income.
+    ms_xitded: Itemized deductions allowed.
+  mt:
+    mt_agi: Montana AGI - federal AGI with state adjustments and Montana's taxable Social Security.
+    mt_capgn: Net capital gain, with losses limited as federally.
+    mt_half_setax: Half the self-employment tax.
+    mt_household_income_undeflated: Household income for the elderly homeowner/renter credit, before deflation.
+    mt_stded: Standard deduction.
+    mt_table_tax: Tax from the rate schedule (the two-rate ordinary and capital gain tax from 2024).
+    mt_tax: Tax including the surtax in years with one.
+    mt_taxinc: Taxable income.
+    mt_ui: Unemployment compensation.
+    mt_xitded: Itemized deductions allowed.
+  nc:
+    nc_agi: North Carolina income - federal AGI with state adjustments.
+    nc_ch: Children counted for the child care credit (through 1988 a joint return uses the husband's share).
+    nc_chcr: Child and dependent care credit.
+    nc_deduc: The standard or itemized deduction plus the exemptions, taken from income.
+    nc_detail_agi: AGI as reported in the detail output (the spouses' combined income on a joint return).
+    nc_detail_exemp: Exemptions as reported (0 on a joint return through 1988).
+    nc_detail_lcred: 1986-1988 - low-income credit as reported.
+    nc_detail_rate: Marginal rate as reported (through 1988 the average of the spouses' rates on a joint return).
+    nc_detail_stded: Standard deduction as reported (0 on a joint return through 1988).
+    nc_detail_xitded: Itemized deductions as reported.
+    nc_single_agi: Through 1988 - income on a return that is not joint.
+    nc_single_tax: Through 1988 - tax on a return that is not joint, after the low-income credit.
+    nc_single_taxinc: Through 1988 - taxable income on a return that is not joint.
+    nc_statax: Tax before credits (through 1988 the sum of the spouses' taxes on a joint return).
+    nc_staxh: Through 1988 - the husband's tax on a joint return.
+    nc_staxh_lc: Through 1988 - the husband's tax after the low-income credit.
+    nc_staxw: Through 1988 - the wife's tax on a joint return.
+    nc_staxw_lc: Through 1988 - the wife's tax after the low-income credit.
+    nc_taxinc: Taxable income (through 1988 the sum of the spouses' on a joint return).
+    nc_taxyh: Through 1988 - the husband's taxable income on a joint return.
+    nc_taxyw: Through 1988 - the wife's taxable income on a joint return.
+    nc_ui: Unemployment compensation.
+    nc_xitded: Through 1988 - itemized deductions.
+    nc_yh: Through 1988 - the husband's share of joint AGI - his own wages plus half the other income.
+    nc_yh_net: Through 1988 - the husband's income after adjustments.
+    nc_yw_net: Through 1988 - the wife's income after adjustments.
+  nd:
+    nd_agi: Through 1986 - North Dakota AGI.
+    nd_statax: Tax after credits.
+    nd_tax_before_credits: Tax before credits.
+    nd_taxinc: Taxable income.
+  ne:
+    ne_rt: Marginal rate from the rate schedule.
+    ne_table_tax: Tax from the rate schedule.
+    ne_tax_before_credits: Tax before credits.
+    ne_taxinc: Taxable income.
+  nh:
+    nh_income: Interest and dividends subject to the interest and dividends tax.
+  nj:
+    nj_agi: New Jersey gross income.
+    nj_capgn: Net capital gain.
+    nj_dividends: Dividends.
+    nj_household_income_undeflated: Household income for the property tax credit, before deflation.
+    nj_schede: Federal Schedule E income - other property income plus S corporation income.
+    nj_tax: Tax before credits (0 at or below the filing threshold).
+    nj_taxinc: Taxable income before the property tax deduction.
+    nj_taxinc_final: Taxable income (0 at or below the filing threshold).
+    nj_taxinc_property: Taxable income after the property tax deduction.
+  nm:
+    nm_agi: New Mexico income - federal AGI with state adjustments.
+    nm_business: Positive business, professional and S corporation income.
+    nm_deduc: The larger of the standard and itemized deductions.
+    nm_fed_agi: Federal AGI as New Mexico uses it.
+    nm_household_income: Household income.
+    nm_modagi: Modified gross income for the low-income rebates - all income including Social Security.
+    nm_stded: Standard deduction.
+    nm_table_tax: Tax from the rate schedule.
+    nm_taxinc: Taxable income, after the elderly, dependent and other deductions.
+    nm_xitded: Itemized deductions allowed.
+  ny:
+    ny_after_child_care: Tax after the household and child care credits.
+    ny_after_credits: Tax after nonrefundable credits, plus the minimum income tax.
+    ny_after_household: Tax after the household credit.
+    ny_agi: New York AGI - federal AGI with state adjustments, less exempt pensions and Social Security.
+    ny_agieic: New York AGI before the pension and Social Security subtractions, used for the earned income credit.
+    ny_before_relief: Tax after the refundable earned income, Empire State child and property tax credits.
+    ny_capgn: Net capital gain.
+    ny_chcr: Child and dependent care credit.
+    ny_chcr1: 2018-2024 - the federal refundable child credit as computed for the Empire State child credit.
+    ny_ctcred: 2018-2024 - the federal nonrefundable child credit as computed for the Empire State child credit.
+    ny_deduc: The larger of the standard and itemized deductions.
+    ny_dividends: Dividends.
+    ny_eitc: The federal earned income credit New York matches.
+    ny_exemp: Dependent exemptions.
+    ny_famded: Family adjustment for married couples (years it existed).
+    ny_fed_agi: Federal AGI as New York uses it.
+    ny_hcred: Household credit.
+    ny_household_income_undeflated: Household income for the real property tax credit, before deflation.
+    ny_pcred: Real property tax credit.
+    ny_precrd: 2018-2024 - the federal child tax credit, per child less the phase-out, for the Empire State child credit.
+    ny_reald: 1979 - real property tax deduction for taxpayers 65 or older.
+    ny_recaptured: Tax after the recapture of the lower brackets' benefit at high incomes.
+    ny_rt: Marginal rate from the rate schedule.
+    ny_stded: Standard deduction.
+    ny_table_tax: Tax from the rate schedule.
+    ny_taxbc: Tax before credits (0 for those below the filing threshold).
+    ny_taxbca: Federal tax before credits - regular tax plus AMT.
+    ny_taxinc: Taxable income.
+    ny_taxy: Taxable income for the family adjustment (doubled for married filing separately).
+    ny_ui: Unemployment compensation.
+    ny_xitded: Itemized deductions allowed.
+  oh:
+    oh_agi: Ohio AGI - federal AGI with state adjustments, less taxable Social Security.
+    oh_businc: Business income taxed separately after the business income deduction.
+    oh_joint_eligible: 1 when both spouses have enough income for the joint filing credit.
+    oh_statax: Tax after credits.
+    oh_stax1: 1983-1988 - tax with a deduction per exemption (method 1).
+    oh_stax2: 1983-1988 - tax with a credit per exemption (method 2).
+    oh_taxinc: Taxable income, after exemptions and the business income deduction.
+  ok:
+    ok_agi: Oklahoma AGI - federal AGI with state adjustments.
+    ok_household_income: Household income for the sales tax relief credit (deflated in projected years).
+    ok_household_income_undeflated: Household income, before deflation.
+    ok_perc2: Through 2005 - Oklahoma's share of federal AGI, which scales the federal tax deduction.
+    ok_tax_before_credits: Tax before credits.
+    ok_taxinc: Taxable income.
+    ok_taxya: Through 2005 - taxable income before the federal tax deduction.
+    ok_taxyb: Through 2005 - taxable income after the federal tax deduction.
+    ok_ui: Unemployment compensation.
+  or:
+    or_agi: Oregon income - federal AGI with state adjustments.
+    or_chcr: Child and dependent care credit.
+    or_earncr: Earned income credit - a share of the federal EITC.
+    or_famcr: Working family child care credit.
+    or_fedtax: Federal income tax subtraction, up to the limit.
+    or_gcred: Personal exemption credit.
+    or_taxbc: Tax before credits.
+    or_taxinc: Taxable income, after the federal tax subtraction.
+    or_ui: Unemployment compensation.
+  pa:
+    pa_schede: Federal Schedule E income - other property income plus S corporation income.
+    pa_taxinc: Taxable income - the sum of the positive income classes.
+  ri:
+    ri_agi: Rhode Island AGI - federal AGI with state adjustments.
+    ri_household_income_undeflated: Household income for the property tax relief credit, before deflation.
+    ri_statax: Tax after credits.
+    ri_taxinc: Taxable income.
+    ri_ui: Unemployment compensation.
+  sc:
+    sc_agi: South Carolina AGI - federal AGI with state adjustments.
+    sc_federal_tax_1980: 1981-1984 - the federal tax as South Carolina reads it.
+    sc_tax_before_credits: Tax before credits.
+    sc_taxinc: Taxable income.
+    sc_ui: Unemployment compensation.
+  tn:
+    tn_household_income: Household income.
+  ut:
+    ut_taxinc: Taxable income.
+  va:
+    va_agi: Virginia AGI - federal AGI with state adjustments.
+    va_agi_after_age: Virginia AGI after the age deduction.
+    va_elder: Age deduction (retirement subtraction in 1989).
+    va_schede: Federal Schedule E income.
+    va_statax: Tax after credits.
+    va_stded: Standard deduction.
+    va_taxinc: Taxable income.
+    va_xitded: Itemized deductions allowed.
+  vt:
+    vt_household_income: Household income.
+    vt_schede: Federal Schedule E income.
+    vt_setax: Self-employment tax.
+    vt_tax_before_credits: Tax before credits.
+    vt_taxinc: Taxable income.
+    vt_ui: Unemployment compensation.
+  wi:
+    wi_after_amt: Tax including the Wisconsin alternative minimum tax.
+    wi_agi: Wisconsin income - federal AGI with state adjustments.
+    wi_amt: Wisconsin alternative minimum tax.
+    wi_household_income_undeflated: Household income for the homestead credit, before deflation.
+    wi_stded: Standard deduction.
+    wi_tax_before_credits: Tax before credits.
+    wi_taxinc: Taxable income.
+    wi_ui: Unemployment compensation.
+    wi_xitded: Itemized deductions, used for the itemized deduction credit.
+  wv:
+    wv_agi: West Virginia AGI - federal AGI with state adjustments.
+    wv_tax_before_credits: Tax before credits.
+    wv_taxinc: Taxable income.
+    wv_total_income: Federal total income.
