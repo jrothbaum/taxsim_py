@@ -113,6 +113,40 @@ def build() -> dict:
     }
 
 
+EXAMPLE = [
+    "## Example",
+    "",
+    "A married couple with two children and $24,000 of wages in 2024, once in New York",
+    "(state 33) and once in California (state 5), asking for the federal EITC and three",
+    "New York values:",
+    "",
+    "```python",
+    "import polars as pl",
+    "from taxsim_py import calculate_taxes",
+    "",
+    "households = pl.DataFrame({",
+    '    "taxsim_id": [1, 2], "year": [2024, 2024], "state": [33, 5],',
+    '    "mstat": [2, 2], "depx": [2, 2], "age1": [6, 6], "age2": [9, 9],',
+    '    "pwages": [24000.0, 24000.0],',
+    "})",
+    'result = calculate_taxes(households, outputs=["eitc", "ny_agi", "ny_taxinc", "ny_eitc"])',
+    'result.select("taxsim_id", "state", "siitax", "eitc", "ny_agi", "ny_taxinc", "ny_eitc")',
+    "```",
+    "",
+    "| taxsim_id | state | siitax | eitc | ny_agi | ny_taxinc | ny_eitc |",
+    "|---|---|---|---|---|---|---|",
+    "| 1 | 33 | -2510.00 | 6960.00 | 24000.00 | 5950.00 | 6960.00 |",
+    "| 2 | 5 | -333.42 | 6960.00 | 0.00 | 0.00 | 0.00 |",
+    "",
+    "The requested columns come back beside the usual outputs (`siitax` here). The",
+    "New York household has its New York AGI, its taxable income ($24,000 less the",
+    "$16,050 standard deduction and two $1,000 dependent exemptions) and the federal",
+    "EITC that New York's credit is based on; the California household has 0 in the",
+    "New York columns, since its calculation does not set them.",
+    "",
+]
+
+
 def _table(values: dict[str, str], descriptions: dict[str, str]) -> list[str]:
     return [
         "| Name | Years | Meaning |",
@@ -134,6 +168,7 @@ def page(catalog: dict, descriptions: dict) -> str:
         "year's dollars, as the calculation holds them; yes/no values are 1 or 0. The",
         "detailed outputs (`idtl=2`, see [Outputs](outputs.md)) can be requested by name too.",
         "",
+        *EXAMPLE,
         "## Detailed outputs",
         "",
         "| Name | TAXSIM label |",
