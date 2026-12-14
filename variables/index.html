@@ -603,6 +603,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#detailed-outputs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1501,6 +1512,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#detailed-outputs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2084,6 +2106,59 @@ listed. A name that is not on this page gives a warning and a column of 0.</p>
 <p>The names are the calculation's own working names. Dollar amounts are in the law
 year's dollars, as the calculation holds them; yes/no values are 1 or 0. The
 detailed outputs (<code>idtl=2</code>, see <a href="../outputs/">Outputs</a>) can be requested by name too.</p>
+<h2 id="example">Example</h2>
+<p>A married couple with two children and $24,000 of wages in 2024, once in New York
+(state 33) and once in California (state 5), asking for the federal EITC and three
+New York values:</p>
+<pre><code class="language-python">import polars as pl
+from taxsim_py import calculate_taxes
+
+households = pl.DataFrame({
+    &quot;taxsim_id&quot;: [1, 2], &quot;year&quot;: [2024, 2024], &quot;state&quot;: [33, 5],
+    &quot;mstat&quot;: [2, 2], &quot;depx&quot;: [2, 2], &quot;age1&quot;: [6, 6], &quot;age2&quot;: [9, 9],
+    &quot;pwages&quot;: [24000.0, 24000.0],
+})
+result = calculate_taxes(households, outputs=[&quot;eitc&quot;, &quot;ny_agi&quot;, &quot;ny_taxinc&quot;, &quot;ny_eitc&quot;])
+result.select(&quot;taxsim_id&quot;, &quot;state&quot;, &quot;siitax&quot;, &quot;eitc&quot;, &quot;ny_agi&quot;, &quot;ny_taxinc&quot;, &quot;ny_eitc&quot;)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>taxsim_id</th>
+<th>state</th>
+<th>siitax</th>
+<th>eitc</th>
+<th>ny_agi</th>
+<th>ny_taxinc</th>
+<th>ny_eitc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>33</td>
+<td>-2510.00</td>
+<td>6960.00</td>
+<td>24000.00</td>
+<td>5950.00</td>
+<td>6960.00</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>-333.42</td>
+<td>6960.00</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table>
+<p>The requested columns come back beside the usual outputs (<code>siitax</code> here). The
+New York household has its New York AGI, its taxable income ($24,000 less the
+$16,050 standard deduction and two $1,000 dependent exemptions) and the federal
+EITC that New York's credit is based on; the California household has 0 in the
+New York columns, since its calculation does not set them.</p>
 <h2 id="detailed-outputs">Detailed outputs</h2>
 <table>
 <thead>
