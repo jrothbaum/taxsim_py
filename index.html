@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -49,7 +49,7 @@
       
     
     
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1211,8 +1211,9 @@ locally in the page through Pyodide; see <a href="browser/">Browser</a>.</p>
 <ul>
 <li><strong>Years:</strong> federal tax 1960-2026, state tax 1977-2026. Other years raise an error.</li>
 <li><strong>States:</strong> all 50 states and DC. States without an income tax return 0.</li>
-<li><strong>Inputs:</strong> all of TAXSIM's inputs, with the same meanings and units
-  (<a href="inputs/">Inputs</a>).</li>
+<li><strong>Inputs:</strong> all of TAXSIM's inputs, with the same meanings and units, plus optional
+  finer ones: service-business S corporation income, retirement-plan deferrals and other
+  state and local taxes (<a href="inputs/">Inputs</a>).</li>
 <li><strong>Speed:</strong> a million mixed-state rows with marginal rates take about 7 seconds
   (<a href="performance/">Performance</a>).</li>
 </ul>

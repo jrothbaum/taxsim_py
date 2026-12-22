@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1152,7 +1152,11 @@ untouched.</p>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>pwages</code>, <code>swages</code></td>
-<td style="text-align: left;">Wages of the taxpayer and spouse.</td>
+<td style="text-align: left;">Wages of the taxpayer and spouse subject to income tax (W-2 box 1).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pdeferral</code>, <code>sdeferral</code></td>
+<td style="text-align: left;">Elective deferrals of the taxpayer and spouse to 401(k), 403(b) and 457 plans (W-2 box 5 less box 1). Optional; not part of TAXSIM's inputs. They are payroll-tax wages: social security and Medicare tax, the additional Medicare tax and the OASDI wage base count them. They are not income-tax wages, so AGI, the EITC and other earned-income tests leave them out. Pennsylvania, which taxes deferrals, adds them back to compensation.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>psemp</code>, <code>ssemp</code></td>
@@ -1172,7 +1176,7 @@ untouched.</p>
 </tr>
 <tr>
 <td style="text-align: left;"><code>nonprop</code></td>
-<td style="text-align: left;">Other non-property income, such as alimony received.</td>
+<td style="text-align: left;">Other non-property income, such as alimony received. A negative amount stands for adjustments to income: it lowers AGI and the income that determines how much Social Security is taxable, but not earned income (in taxsim mode it lowers earned income before 2024, as TAXSIM does).</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>pensions</code></td>
@@ -1192,7 +1196,11 @@ untouched.</p>
 </tr>
 <tr>
 <td style="text-align: left;"><code>scorp</code></td>
-<td style="text-align: left;">S-corporation income.</td>
+<td style="text-align: left;">S-corporation income from businesses other than specified service trades. It gets no self-employment tax, and the full qualified business income deduction at every income level (the W-2 wage and property limits above the threshold are not modeled).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>scorpprof</code></td>
+<td style="text-align: left;">S-corporation income from specified service trades. Optional; not part of TAXSIM's inputs. It is taxed like <code>scorp</code> except that its qualified business income deduction phases out like <code>pprofinc</code>'s.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>pbusinc</code>, <code>sbusinc</code></td>
@@ -1222,8 +1230,12 @@ untouched.</p>
 <td style="text-align: left;">Real estate taxes paid.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>othersalt</code></td>
+<td style="text-align: left;">Other deductible state and local taxes, such as personal property (vehicle) taxes and local income taxes. Optional; not part of TAXSIM's inputs. They are an itemized deduction only: they share the state and local tax cap with <code>proptax</code> and the state income tax, the AMT adds them back, and the states that start from the federal deduction count them as they count <code>proptax</code>. Property tax credits and deductions limited to real property tax read <code>proptax</code> alone.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>otheritem</code></td>
-<td style="text-align: left;">Other itemized deductions, such as state and local taxes, medical expenses and charity.</td>
+<td style="text-align: left;">Other itemized deductions, such as charity, medical expenses above the income floor and casualty losses. They are deducted in full: the state and local tax cap does not limit them and the AMT allows them. Leave out state income tax, which taxsim-py calculates and deducts itself, real estate taxes, which go in <code>proptax</code>, and other state and local taxes, which go in <code>othersalt</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>childcare</code></td>

@@ -21,6 +21,9 @@ add_nebraska_single_additional_tax_once:
 allocate_delaware_credits_freely_between_spouses_per_statute:
   source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
   status: logic
+allow_separate_return_eitc_with_children_from_2021:
+  source: 'IRC 32(d)(2) as amended by the American Rescue Plan Act of 2021 section 9621 (tax years after 2020): a married individual filing separately may claim the credit if a qualifying child lived with them more than half the year and they lived apart from the spouse for the last six months or were legally separated; no credit without a qualifying child'
+  status: verified
 apply_1979_dividend_exclusion:
   source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
   status: logic
@@ -31,6 +34,9 @@ apply_colorado_earned_income_credit_minimum_age_per_statute:
 apply_colorado_pension_subtraction_by_statute_from_2021:
   source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
   status: logic
+apply_dependent_standard_deduction_limit_once:
+  source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
+  status: logic
 apply_elderly_credit_before_1987:
   source: '26 CFR 1.37-2 (2002 edition, govinfo.gov, Treasury regulation for the former IRC 37 credit for the elderly, with 1977 examples): credit is 15 percent of the section 37 amount; initial amount
     $2,500 for a single person and $3,750 on a joint return of two people 65 or older; reduced by Social Security and railroad retirement benefits and by one-half of AGI over $7,500 (single) or $10,000
@@ -38,6 +44,9 @@ apply_elderly_credit_before_1987:
     married separate returns half the joint amounts); 1984-86 amounts $5,000 / $7,500 / $3,750 and the $7,500 / $10,000 / $5,000 income limits are IRC 22 (law.cornell.edu/uscode/text/26/22); the 1977 regulation
     examples show the amounts for 1977, and the amounts are taken as unchanged through 1983 (not separately checked for each year)'
   status: verified
+apply_excess_business_loss_threshold_to_dependents:
+  source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
+  status: logic
 apply_federal_investment_income_limit_to_wisconsin_eitc_per_statute:
   source: Wisconsin's EITC is a share of the federal credit, and the federal disqualified investment income limit is $10,000 for 2021 and $10,300 for 2022 (IRC 32(i), Rev. Proc. 2020-45 and 2021-45, from
     memory, documents not opened this session), not TAXSIM's $3,650 / $3,800
@@ -99,6 +108,9 @@ charge_minnesota_alternative_minimum_tax_from_2024:
 charge_new_york_minimum_tax_on_preferences_only:
   source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
   status: logic
+compute_2008_recovery_rebate_per_worksheet:
+  source: '2008 Form 1040 instructions (irs.gov/pub/irs-prior/i1040gi--2008.pdf), Recovery Rebate Credit Worksheet lines 5-27: line 7 is Form 1040 line 56 plus line 52 (tax after nonrefundable credits other than the child tax credit), up to $600 ($1,200 joint); $300 ($600 joint) minimum and $300 per qualifying child when qualifying income (earned income plus Social Security benefits) is at least $3,000, or line 7 is more than zero and gross income exceeds $8,950 single or separate, $17,900 joint, $11,500 head of household; less 5% of AGI over $75,000 ($150,000 joint)'
+  status: verified
 compute_california_2021_earned_income_credit_per_statute:
   source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
   status: logic
@@ -315,6 +327,9 @@ keep_california_salt_addback_cents_per_statute:
 keep_itemized_inputs_when_taking_standard_deduction:
   source: 'IRC 63(b), (e): a taxpayer who elects the standard deduction takes no itemized deductions'
   status: verified
+keep_itemizing_without_federal_benefit:
+  source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
+  status: logic
 leave_missouri_federal_tax_deduction_uncapped_before_1994:
   source: 'RSMo 143.171 (as amended; text quoted in Missouri bills such as SB 806 (2014) and HB 571 (2017)): the $5,000 per-individual cap applies to tax years beginning on or after January 1, 1994, so
     earlier years are uncapped as statutory mode computes'
@@ -322,6 +337,9 @@ leave_missouri_federal_tax_deduction_uncapped_before_1994:
 leave_out_one_time_state_rebates:
   source: Rebates are payments by the state, not tax liability, so statutory mode leaves them out by design; not a legal question
   status: partial
+leave_s_corporation_income_out_of_holiday_earned_income:
+  source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
+  status: logic
 limit_arkansas_low_income_table_to_its_range:
   source: 'Arkansas AR1000F instructions (2023): the low-income tax tables apply when total income from all sources is within the table''s limits; the table range and the step table below it were not compared
     with the form'
@@ -329,6 +347,9 @@ limit_arkansas_low_income_table_to_its_range:
 limit_california_young_child_credit_to_eitc_filers_per_statute:
   source: 'Found by the CPS check and the Fortran (`caleitc`: from 2022 the young child credit is paid whenever a child under 6 is present, with no CalEITC, income or loss test); R&TC 17052.1 ties it to
     CalEITC eligibility or the small-loss test, which statutory mode applies'
+  status: logic
+limit_child_care_expenses_by_each_spouses_earned_income:
+  source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
   status: logic
 limit_colorado_child_tax_credit_refund_by_earnings_per_statute:
   source: 'Found by the CPS check and the Fortran (`cotax22`: x11-x13 compute the federal earned income limit on the refundable part and `x10=min(x8,x9)` never uses it); the Colorado DR 0104CN worksheet
@@ -355,6 +376,9 @@ limit_maine_dependent_filer_standard_deduction_per_statute:
   source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or by interpolation instead of steps); the row in statutory_corrections.md describes
     it. No form check needed; the parameter values the statutory side uses are listed under the state's parameters
   status: logic
+limit_maryland_child_care_subtraction_by_federal_earnings:
+  source: 'Maryland Personal Tax Tip 50 (marylandtaxes.gov/forms/Personal_Tax_Tips/tip50.pdf): complete federal Form 2441 and transfer the child or dependent care expenses claimed there (not the credit) to Form 502 line 9, up to $3,000 for one child or $6,000 for two or more; Form 2441 limits the expenses to earned income, self-employment included'
+  status: verified
 limit_minnesota_child_care_credit_by_maximum_after_2017:
   source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
   status: logic
@@ -380,6 +404,9 @@ limit_virginia_itemized_deductions_without_other_items:
   source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
   status: logic
 limit_wisconsin_capital_loss_to_statutory_amount:
+  source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
+  status: logic
+measure_excess_business_loss_on_business_income:
   source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
   status: logic
 omit_georgia_itemizer_credit_per_statute:
@@ -498,6 +525,9 @@ reduce_iowa_single_tax_before_2017:
     it. No form check needed; the parameter values the statutory side uses are listed under the state's parameters
   status: logic
 replace_federal_unemployment_in_oregon_1981_1984:
+  source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
+  status: logic
+report_state_credit_totals:
   source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
   status: logic
 require_age_65_for_ohio_retirement_credit:
@@ -669,6 +699,9 @@ use_delaware_published_tax_brackets:
 use_form_8995a_qbi_streams:
   source: IRS Form 8995-A and its instructions (qualified business income by trade or business, separate W-2 wage and UBIA limits)
   status: verified
+use_holiday_self_employment_oasdi_rate_per_statute:
+  source: 'Tax Relief, Unemployment Insurance Reauthorization, and Job Creation Act of 2010 section 601 (2011) and Middle Class Tax Relief and Job Creation Act of 2012 section 1001 (2012): self-employment OASDI rate 10.4% (12.4% less 2 points); 2011 Schedule SE line 5 multiplies by 13.3%'
+  status: verified
 use_idaho_building_fund_limits_per_statute:
   source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
   status: logic
@@ -741,6 +774,15 @@ measure_minnesota_credit_earnings_per_statute:
 apply_wisconsin_retirement_exclusion_per_statute:
   source: 'Wisconsin Department of Revenue Publication 106 and the retirement benefits FAQ (revenue.wi.gov/Pages/FAQS/pcs-retired.aspx): up to $5,000 of retirement income for taxpayers 65 or older with federal AGI under $15,000
     ($30,000 joint), in place since tax year 2009'
+  status: verified
+use_modified_agi_for_earned_income_credit_only_1996_2001:
+  source: 'Pub. 596 for 1995: the phase-out uses AGI (Form 1040 line 31). Pub. 596 for 1996: modified AGI is AGI plus losses on Form 1040 line 13 and Schedule E lines 26 (royalties) and 36, and one-half of business, farm, rental real estate, partnership and S corporation losses. Pub. 596 for 2002 (irs.gov/pub/irs-prior/p596--2002.pdf): "Elimination of modified adjusted gross income ... Your EIC is figured using your AGI"'
+  status: verified
+use_payroll_tax_step_of_additional_child_credit_2011_2012:
+  source: Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed
+  status: logic
+use_published_2026_excess_business_loss_threshold:
+  source: 'Rev. Proc. 2025-32 (irs.gov/pub/irs-drop/rp-25-32.pdf) section 4.31: for taxable years beginning in 2026 the section 461(l)(3)(A)(ii)(II) amount is $256,000 ($512,000 for joint returns)'
   status: verified
 use_published_maine_2024_senior_fairness_base_per_statute:
   source: 'Maine Department of Administrative and Financial Services, 2024 tax relief overview: the 2024 property tax fairness credit benefit base for filers 65 or older is $4,000, indexed for tax years after 2024 (TAXSIM

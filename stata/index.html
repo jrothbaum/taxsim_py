@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1288,7 +1288,8 @@ summarize fiitax siitax fica
 </code></pre>
 <p>If the data have no <code>taxsimid</code>, one is created from the observation number. <code>year</code> and
 <code>mstat</code> are required; <code>state</code> is 0 (no state tax) when absent, and absent dollar amounts are
-0. Variable names are TAXSIM's, listed under <a href="../inputs/">Inputs</a>. Input variables must be
+0. Variable names are TAXSIM's, listed under <a href="../inputs/">Inputs</a>, which also describes the
+optional <code>scorpprof</code>, <code>pdeferral</code>, <code>sdeferral</code> and <code>othersalt</code>. Input variables must be
 numeric; a missing value is an error unless you add <code>missing_to_zero</code>.</p>
 <p>The results are <code>fiitax siitax fica frate srate ficar tfica</code>, with <code>taxsim35</code>'s variable
 labels. See <a href="../outputs/">Outputs</a>.</p>

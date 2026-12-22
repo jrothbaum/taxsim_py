@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2447,6 +2447,11 @@ New York columns, since its calculation does not set them.</p>
 <td>Child and dependent care credit before the limit to tax.</td>
 </tr>
 <tr>
+<td><code>child_care_earnings_limit</code></td>
+<td>1977-2026</td>
+<td>Earnings limit on child care expenses (Form 2441), the lower spouse's on a joint return.</td>
+</tr>
+<tr>
 <td><code>credit</code></td>
 <td>1960-2026</td>
 <td>Through 1986 - nonrefundable credits (child care, general and elderly credits), limited to tax.</td>
@@ -2502,6 +2507,11 @@ New York columns, since its calculation does not set them.</p>
 <td>Credit for the elderly before the limit to tax.</td>
 </tr>
 <tr>
+<td><code>excess_business_loss</code></td>
+<td>1987-2026</td>
+<td>Net business loss beyond the Form 461 threshold, disallowed in AGI.</td>
+</tr>
+<tr>
 <td><code>exemption_phaseout</code></td>
 <td>1987-2026</td>
 <td>Personal exemptions lost to the high-income phase-out.</td>
@@ -2518,7 +2528,7 @@ New York columns, since its calculation does not set them.</p>
 </tr>
 <tr>
 <td><code>federal_earned_income</code></td>
-<td>1987-2026</td>
+<td>1960-2026</td>
 <td>Earned income - wages plus self-employment income, less the deduction for half of self-employment tax.</td>
 </tr>
 <tr>
@@ -4651,6 +4661,11 @@ New York columns, since its calculation does not set them.</p>
 <td>Standard deduction.</td>
 </tr>
 <tr>
+<td><code>ia_taxbc_detail</code></td>
+<td>1977-2026</td>
+<td>Tax before credits as the reported total credits are measured.</td>
+</tr>
+<tr>
 <td><code>ia_taxinc</code></td>
 <td>1977-2026</td>
 <td>Taxable income - after the federal tax and business income deductions and the standard or itemized deduction.</td>
@@ -5696,6 +5711,11 @@ New York columns, since its calculation does not set them.</p>
 <td><code>ny_hcred</code></td>
 <td>1977-2026</td>
 <td>Household credit.</td>
+</tr>
+<tr>
+<td><code>ny_hcred_taken</code></td>
+<td>1977-2026</td>
+<td>Household credit taken (limited to the tax).</td>
 </tr>
 <tr>
 <td><code>ny_household_income_undeflated</code></td>

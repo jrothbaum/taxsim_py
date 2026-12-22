@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -999,10 +999,10 @@ in TAXSIM's tables differs from the published value, need a source to confirm th
 behavior is not actually wrong (a modelling choice, or a rule the inputs cannot decide), statutory mode is moved back to
 TAXSIM's behavior in both modes: the switch is removed (a switch exists only to let TAXSIM mode override the correct behavior to reproduce a bug) and listed at the end.</p>
 <ul>
-<li>Switches: 446. Logic errors (no confirmation needed): 378. Parameter errors verified against a primary
-  source: 40; partly verified: 27; still to verify: 1. Switch removed because TAXSIM's behavior
+<li>Switches: 472. Logic errors (no confirmation needed): 392. Parameter errors verified against a primary
+  source: 51; partly verified: 28; still to verify: 1. Switch removed because TAXSIM's behavior
   is not a bug: 4.</li>
-<li>Switches whose flip changes at least one household in the sample: 163. The rest change nobody in the sample.</li>
+<li>Switches whose flip changes at least one household in the sample: 167. The rest change nobody in the sample.</li>
 </ul>
 <p>How the impact was measured: for each switch, statutory mode is run on CPS households (40 per state, law years 1985, 2000,
 2012, 2022 and 2025) with only that switch set to TAXSIM's behavior. "Changed" counts households whose federal or state tax moves by more than $1;
@@ -1044,12 +1044,12 @@ confirmed in part; <strong>unverified</strong> = a parameter error whose publish
 </tr>
 <tr>
 <td style="text-align: left;"><code>use_form_8995a_qbi_streams</code></td>
-<td style="text-align: center;">logic</td>
+<td style="text-align: center;">parameter</td>
 <td style="text-align: center;">all</td>
 <td style="text-align: center;">62/2040</td>
 <td style="text-align: right;">1736</td>
 <td style="text-align: center;">verified</td>
-<td style="text-align: left;">Form 8995-A streams.</td>
+<td style="text-align: left;">Form 8995-A streams. Each stream is reduced by half of its own self-employment tax; professional and service-business S corporation income (</td>
 <td style="text-align: left;">IRS Form 8995-A and its instructions (qualified business income by trade or business, separate W-2 wage and UBIA limits)</td>
 <td style="text-align: left;"></td>
 </tr>
@@ -1461,6 +1461,17 @@ confirmed in part; <strong>unverified</strong> = a parameter error whose publish
 <td style="text-align: left;">confirmed: compiled TAXSIM equals taxsim mode on 100% of 25 affected households, statutory on 0%</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>limit_california_young_child_credit_to_eitc_filers_per_statute</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">CA</td>
+<td style="text-align: center;">2/200</td>
+<td style="text-align: right;">1136</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">R&amp;TC 17052.1 (CalEITC eligibility or the small-loss test).</td>
+<td style="text-align: left;">Found by the CPS check and the Fortran (<code>caleitc</code>: from 2022 the young child credit is paid whenever a child under 6 is present, with no CalEITC, income or loss test); R&amp;TC 17052.1 ties it to CalEITC eligibility or the small-loss test, which statutory mode applies</td>
+<td style="text-align: left;">confirmed: compiled TAXSIM equals taxsim mode on 100% of 5 affected households, statutory on 0%</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>pay_hawaii_credits_below_zero_tax</code></td>
 <td style="text-align: center;">logic</td>
 <td style="text-align: center;">HI</td>
@@ -1723,6 +1734,17 @@ confirmed in part; <strong>unverified</strong> = a parameter error whose publish
 <td style="text-align: left;">after the earned income credit.</td>
 <td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or by interpolation instead of steps); the row in statutory_corrections.md describes it. No form check needed; the parameter values the statutory side uses are listed under the state's parameters</td>
 <td style="text-align: left;">confirmed: compiled TAXSIM equals taxsim mode on 98% of 141 affected households, statutory on 0%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>use_holiday_self_employment_oasdi_rate_per_statute</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">31/2040</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">10.4% OASDI.</td>
+<td style="text-align: left;">Tax Relief, Unemployment Insurance Reauthorization, and Job Creation Act of 2010 section 601 (2011) and Middle Class Tax Relief and Job Creation Act of 2012 section 1001 (2012): self-employment OASDI rate 10.4% (12.4% less 2 points); 2011 Schedule SE line 5 multiplies by 13.3%</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>require_age_65_for_michigan_investment_deduction_per_statute</code></td>
@@ -2088,6 +2110,17 @@ confirmed in part; <strong>unverified</strong> = a parameter error whose publish
 <td style="text-align: left;">confirmed: compiled TAXSIM equals taxsim mode on 97% of 39 affected households, statutory on 3%</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>cap_massachusetts_2022_household_dependent_credit_per_statute</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">MA</td>
+<td style="text-align: center;">3/200</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: center;">partial</td>
+<td style="text-align: left;">$180 per dependent, at most two.</td>
+<td style="text-align: left;">Massachusetts 2021 Form 1 instructions and the tax expenditure budget: the Household Dependent Tax Credit is $180 for one dependent and $360 for two or more; TAXSIM 2022 pays $180 for each child under 13 with no limit; the 2022 instructions text was not retrieved</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>credit_iowa_dependents_before_1998</code></td>
 <td style="text-align: center;">logic</td>
 <td style="text-align: center;">IA</td>
@@ -2350,6 +2383,17 @@ confirmed in part; <strong>unverified</strong> = a parameter error whose publish
 <td style="text-align: left;">taxpayers 65 or older with the stated limits.</td>
 <td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or by interpolation instead of steps); the row in statutory_corrections.md describes it. No form check needed; the parameter values the statutory side uses are listed under the state's parameters</td>
 <td style="text-align: left;">confirmed: compiled TAXSIM equals taxsim mode on 100% of 6 affected households, statutory on 0%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>apply_colorado_earned_income_credit_minimum_age_per_statute</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">CO</td>
+<td style="text-align: center;">2/200</td>
+<td style="text-align: right;">104</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">the federal earnings limit and the state minimum age.</td>
+<td style="text-align: left;">Found by running every CPS household through the compiled TAXSIM (scripts/cps_full_state_check.py): it pays Colorado's earned income credit on the federal credit before its age test to filers as young as 15; the statutory minimum age (19 in 2022) follows the parameters</td>
+<td style="text-align: left;">confirmed: compiled TAXSIM equals taxsim mode on 100% of 5 affected households, statutory on 0%</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>pay_missouri_working_family_credit_by_statute</code></td>
@@ -2897,7 +2941,7 @@ confirmed in part; <strong>unverified</strong> = a parameter error whose publish
 <td style="text-align: center;">0/2040</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: center;">logic</td>
-<td style="text-align: left;">separate or single.</td>
+<td style="text-align: left;">from 2021, a separate return with a qualifying child claims it with the single-filer schedule and one without never does. Taxsim mode's head-of-household treatm</td>
 <td style="text-align: left;">Found by reading TAXSIM's source; no form or statute check needed</td>
 <td style="text-align: left;">confirmed: compiled TAXSIM equals taxsim mode on 96% of 9987 affected households, statutory on 0%</td>
 </tr>
@@ -4019,7 +4063,7 @@ confirmed in part; <strong>unverified</strong> = a parameter error whose publish
 <td style="text-align: center;">0/2040</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: center;">logic</td>
-<td style="text-align: left;">part of the loss (50% in 1997, 75% from 1998) is added back.</td>
+<td style="text-align: left;">part of the loss (50% in 1996-1997, 75% in 1998-2001) is added back.</td>
 <td style="text-align: left;">Found by reading TAXSIM's source; no form or statute check needed</td>
 <td style="text-align: left;">confirmed: compiled TAXSIM equals taxsim mode on 100% of 1 affected households, statutory on 0%</td>
 </tr>
@@ -5936,6 +5980,248 @@ confirmed in part; <strong>unverified</strong> = a parameter error whose publish
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Found by reading TAXSIM's source; no form or statute check needed</td>
 <td style="text-align: left;">not reached by the CPS sample</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>leave_s_corporation_income_out_of_holiday_earned_income</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">earned income is unchanged by S corporation income.</td>
+<td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed</td>
+<td style="text-align: left;">taxsim mode equals compiled TAXSIM on only 84% of 37 affected households (residual logged in pending_issues.md)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>compute_2008_recovery_rebate_per_worksheet</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">the Recovery Rebate Credit Worksheet. Tax after nonrefundable credits other than the child tax credit, up to $600 per taxpayer, raised to at least $300 per taxp</td>
+<td style="text-align: left;">2008 Form 1040 instructions (irs.gov/pub/irs-prior/i1040gi--2008.pdf), Recovery Rebate Credit Worksheet lines 5-27: line 7 is Form 1040 line 56 plus line 52 (tax after nonrefundable credits other than the child tax credit), up to $600 ($1,200 joint); $300 ($600 joint) minimum and $300 per qualifying child when qualifying income (earned income plus Social Security benefits) is at least $3,000, or line 7 is more than zero and gross income exceeds $8,950 single or separate, $17,900 joint, $11,500 head of household; less 5% of AGI over $75,000 ($150,000 joint)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>keep_itemizing_without_federal_benefit</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">a return that itemizes keeps itemizing; it may elect to (IRC 63(e)) and some states require it to itemize on the state return.</td>
+<td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed</td>
+<td style="text-align: left;">not reached by the CPS sample</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>measure_arizona_property_credit_income_per_statute</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">AZ</td>
+<td style="text-align: center;">0/200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">household income less Social Security, pension or Social Security required, the single table plus 750 for family returns.</td>
+<td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or by interpolation instead of steps); the row in statutory_corrections.md describes it. No form check needed; the parameter values the statutory side uses are listed under the state's parameters</td>
+<td style="text-align: left;">taxsim mode equals compiled TAXSIM on only 76% of 126 affected households (residual logged in pending_issues.md)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>phase_out_washington_working_families_credit_per_statute</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">the statute's rate (the minimum credit is reached at the ceiling), on the larger of earned income and AGI, with the published amounts and ceilings (2025 added).</td>
+<td style="text-align: left;">RCW 82.08.0206(3) (app.leg.wa.gov): maximum $300 / $600 / $900 / $1,200 (indexed from 2024, rounded to $5), reduced starting $2,500 (no children) or $5,000 below the federal phase-out income, at rates adjusted each year so that the minimum $50 is reached at the maximum qualifying income, rounded to the dollar; amounts for 2025 $335 / $660 / $995 / $1,330 and income ceilings $19,104 / $50,434 / $57,310 / $61,555 single and $26,214 / $57,554 / $64,430 / $68,675 joint from the Department of Revenue (workingfamiliescredit.wa.gov/eligibility and its January 2026 announcement); TAXSIM types its own phase-out rates (0.120 / 0.120 / 0.180 / 0.240 in 2025) and the 2025 amounts were missing from the parameters (added)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>update_rhode_island_property_tax_relief_limit_per_statute</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">RI</td>
+<td style="text-align: center;">0/200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">the published tables and limits (35,000 in 2022, 37,870 in 2023, 39,275 in 2024, 40,730 in 2025). TAXSIM mode keeps its 2022 limit and its retirement-age test.</td>
+<td style="text-align: left;">Rhode Island Division of Taxation: ADV 2022-24 (the income limit rises from $30,000 to $35,000 and the maximum credit is $600 for 2022, then both are indexed), ADV 2024-26 (2023 table limit $37,870 and maximum $650; 2024 limit $39,275 and maximum $675) and the 2025 Form RI-1040H (limit $40,730, maximum $700, 3% / 4% / 5% / 6% bands up to 6,991 / 10,480 / 13,970 and 17,460); TAXSIM keeps the old $30,000 limit in 2022 (the statutory side now has the published limits for 2022-2025)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>limit_colorado_child_tax_credit_refund_by_earnings_per_statute</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">CO</td>
+<td style="text-align: center;">0/200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">the federal earnings limit and the state minimum age.</td>
+<td style="text-align: left;">Found by the CPS check and the Fortran (<code>cotax22</code>: x11-x13 compute the federal earned income limit on the refundable part and <code>x10=min(x8,x9)</code> never uses it); the Colorado DR 0104CN worksheet follows the federal rules, so statutory mode keeps the earnings limit</td>
+<td style="text-align: left;">taxsim mode equals compiled TAXSIM on only 85% of 126 affected households (residual logged in pending_issues.md)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>allow_separate_return_eitc_with_children_from_2021</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">from 2021, a separate return with a qualifying child claims it with the single-filer schedule and one without never does. Taxsim mode's head-of-household treatm</td>
+<td style="text-align: left;">IRC 32(d)(2) as amended by the American Rescue Plan Act of 2021 section 9621 (tax years after 2020): a married individual filing separately may claim the credit if a qualifying child lived with them more than half the year and they lived apart from the spouse for the last six months or were legally separated; no credit without a qualifying child</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>compute_georgia_retirement_exclusion_per_statute</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">GA</td>
+<td style="text-align: center;">0/200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">wages up to the cap plus pensions, dividends, interest, business income and capital gains, split between the spouses.</td>
+<td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or by interpolation instead of steps); the row in statutory_corrections.md describes it. No form check needed; the parameter values the statutory side uses are listed under the state's parameters</td>
+<td style="text-align: left;">taxsim mode equals compiled TAXSIM on only 79% of 498 affected households (residual logged in pending_issues.md)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>measure_minnesota_credit_earnings_per_statute</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">MN</td>
+<td style="text-align: center;">0/200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">wages and net self-employment earnings only.</td>
+<td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or by interpolation instead of steps); the row in statutory_corrections.md describes it. No form check needed; the parameter values the statutory side uses are listed under the state's parameters</td>
+<td style="text-align: left;">not reached by the CPS sample</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>use_published_maine_2024_senior_fairness_base_per_statute</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">ME</td>
+<td style="text-align: center;">0/200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">4,000.</td>
+<td style="text-align: left;">Maine Department of Administrative and Financial Services, 2024 tax relief overview: the 2024 property tax fairness credit benefit base for filers 65 or older is $4,000, indexed for tax years after 2024 (TAXSIM uses 4,100)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>bar_virginia_income_based_credits_with_age_deduction_per_statute</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">VA</td>
+<td style="text-align: center;">0/200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">no credit with the age deduction or the aged exemption. TAXSIM mode keeps TAXSIM's behavior and the 2026 split.</td>
+<td style="text-align: left;">Virginia Tax, Low Income Individuals Credit and earned income credit page (tax.virginia.gov/low-income-individuals-credit): none of the credit for low income individuals, the non-refundable earned income credit and the refundable earned income credit may be claimed by a taxpayer who claims the age deduction or the additional exemption for aged taxpayers (the page does not say whether a filer may skip the deduction to take the credit, which statutory mode does not model); TAXSIM's 2021 on routines pay them anyway</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>apply_wisconsin_retirement_exclusion_per_statute</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">WI</td>
+<td style="text-align: center;">0/200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">2009-2024, age 65.</td>
+<td style="text-align: left;">Wisconsin Department of Revenue Publication 106 and the retirement benefits FAQ (revenue.wi.gov/Pages/FAQS/pcs-retired.aspx): up to $5,000 of retirement income for taxpayers 65 or older with federal AGI under $15,000 ($30,000 joint), in place since tax year 2009</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>report_state_credit_totals</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">the credits taken.</td>
+<td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed</td>
+<td style="text-align: left;">not reached by the CPS sample</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>use_payroll_tax_step_of_additional_child_credit_2011_2012</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">the greater of the earnings formula and the employee's payroll tax (W-2 boxes 4 and 6: 4.2% Social Security plus 1.45% Medicare) plus half of self-employment ta</td>
+<td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed</td>
+<td style="text-align: left;">taxsim mode equals compiled TAXSIM on only 80% of 15 affected households (residual logged in pending_issues.md)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>limit_child_care_expenses_by_each_spouses_earned_income</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">each spouse's earned income on a joint return (IRC 44A(e)(1), 21(d)); earned income is wages plus Schedule SE line 3, reduced by a loss, less the deduction for</td>
+<td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed</td>
+<td style="text-align: left;">confirmed: compiled TAXSIM equals taxsim mode on 95% of 1541 affected households, statutory on 0%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>apply_dependent_standard_deduction_limit_once</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">one limit, the greater of the published minimum and earned income plus the addition (IRC 63(c)(5)).</td>
+<td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed</td>
+<td style="text-align: left;">confirmed: compiled TAXSIM equals taxsim mode on 100% of 9 affected households, statutory on 0%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>use_published_2026_excess_business_loss_threshold</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">$256,000 ($512,000 joint) (Rev. Proc. 2025-32, section 4.31).</td>
+<td style="text-align: left;">Rev. Proc. 2025-32 (irs.gov/pub/irs-drop/rp-25-32.pdf) section 4.31: for taxable years beginning in 2026 the section 461(l)(3)(A)(ii)(II) amount is $256,000 ($512,000 for joint returns)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>apply_excess_business_loss_threshold_to_dependents</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">a dependent's return has the single threshold (IRC 461(l)(3)(A)).</td>
+<td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed</td>
+<td style="text-align: left;">taxsim mode equals compiled TAXSIM on only 84% of 519 affected households (residual logged in pending_issues.md)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>measure_excess_business_loss_on_business_income</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: left;">the business income in AGI, self-employment, business and professional inputs and Schedule E, without other non-property income (Form 461, Part II).</td>
+<td style="text-align: left;">Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed</td>
+<td style="text-align: left;">not reached by the CPS sample</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>use_modified_agi_for_earned_income_credit_only_1996_2001</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">all</td>
+<td style="text-align: center;">0/2040</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">modified AGI (capital, rental and other Schedule E losses added back, an S corporation loss in the partial business-loss add-back) only in 1996-2001; AGI otherw</td>
+<td style="text-align: left;">Pub. 596 for 1995: the phase-out uses AGI (Form 1040 line 31). Pub. 596 for 1996: modified AGI is AGI plus losses on Form 1040 line 13 and Schedule E lines 26 (royalties) and 36, and one-half of business, farm, rental real estate, partnership and S corporation losses. Pub. 596 for 2002 (irs.gov/pub/irs-prior/p596--2002.pdf): "Elimination of modified adjusted gross income ... Your EIC is figured using your AGI"</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>limit_maryland_child_care_subtraction_by_federal_earnings</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">MD</td>
+<td style="text-align: center;">0/200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">the expense claimed on federal Form 2441, limited by earned income (self-employment included) as the federal credit is.</td>
+<td style="text-align: left;">Maryland Personal Tax Tip 50 (marylandtaxes.gov/forms/Personal_Tax_Tips/tip50.pdf): complete federal Form 2441 and transfer the child or dependent care expenses claimed there (not the credit) to Form 502 line 9, up to $3,000 for one child or $6,000 for two or more; Form 2441 limits the expenses to earned income, self-employment included</td>
+<td style="text-align: left;"></td>
 </tr>
 </tbody>
 </table>

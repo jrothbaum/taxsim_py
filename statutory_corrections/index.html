@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1357,12 +1357,12 @@ or the Census Bureau Federal and State Tax Parameter Workbook) for a wrong numbe
 source for a logic error, or "Not yet confirmed". It is filled from <code>docs/data/statutory_audit_status.yaml</code>
 by <code>scripts/annotate_corrections.py</code>; the full text of each source is in the
 <a href="../statutory_audit/">audit ledger</a>.</p>
-<p>Line numbers refer to <code>taxsim_2024_09_21.f</code>, and "the executable" means
-<code>taxsim2024.exe</code>. A Line cell written <code>a → b</code> gives the 2024 line <code>a</code> and the line <code>b</code> where
-the same statement sits in <code>taxsim_2026_11_09.f</code>; <code>2026: a-b</code> is the 2026 source's routine for
-that state and those years. A blank Line cell means the row was confirmed against the compiled
-2026 program but its source line is not recorded. In the section on the 2026 build, all line
-numbers are for <code>taxsim_2026_11_09.f</code>.</p>
+<p>Line numbers refer to <code>taxsim_2026_11_09.f</code>, the NBER source that taxsim mode reproduces, and
+"the executable" means <code>taxsim2026.exe</code>, compiled from it by <code>scripts/build_oracle.sh</code>
+(<code>taxsim2026_mtr.exe</code>, the same source with its marginal-rate loop repaired, for marginal rates).
+<code>2026: a-b</code> is the source's routine for that state and those years, and a name in backticks is a
+routine. A blank Line cell means the row was confirmed against the executable but its source
+line is not recorded.</p>
 <p>The <strong>taxsim-py</strong> column says how each error is handled:</p>
 <ul>
 <li><strong>Statutory</strong>: <code>calculation_mode="statutory"</code>, the default, follows the law, and
@@ -1418,6 +1418,13 @@ applies it per spouse, as the Schedule SE instructions require). Code:
 <td style="text-align: left;">Statutory, FED-PAYROLL-008: the base is shared with wages. <code>apply_payroll_wage_bases_correctly</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 5 affected households</td>
 </tr>
+<tr>
+<td style="text-align: left;">2011-2012</td>
+<td style="text-align: left;">37054</td>
+<td style="text-align: left;">The self-employment tax rate is 14.3% (11.4% OASDI), where the payroll tax holiday cut it to 13.3% (10.4% OASDI); a single filer with $50,000 of self-employment income in 2011 pays $6,603 instead of $6,141</td>
+<td style="text-align: left;">Statutory, FED-PAYROLL-010: 10.4% OASDI. <code>use_holiday_self_employment_oasdi_rate_per_statute</code></td>
+<td style="text-align: left;">Confirmed: 2011 Schedule SE (irs.gov/pub/irs-prior/f1040sse--2011.pdf) line 5: $106,800 or less, multiply line 4 by 13.3% (.133); long Schedule SE line 10 multiplies by 10.4%</td>
+</tr>
 </tbody>
 </table>
 <h3 id="income-tax-and-credits">Income tax and credits</h3>
@@ -1434,63 +1441,63 @@ applies it per spouse, as the Schedule SE instructions require). Code:
 <tbody>
 <tr>
 <td style="text-align: left;">1977-1978</td>
-<td style="text-align: left;">23742 → 41298</td>
+<td style="text-align: left;">41298</td>
 <td style="text-align: left;">Itemizers' preference income for the maximum tax on earned income includes wages and unemployment compensation (Maryland reads this figure too)</td>
 <td style="text-align: left;">Statutory, FED-INCOME-014: neither is a tax-preference item. <code>exclude_wages_from_1977_preference_income</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 92% of 1363 affected households</td>
 </tr>
 <tr>
 <td style="text-align: left;">1977-1986</td>
-<td style="text-align: left;">23926 → 41482</td>
+<td style="text-align: left;">41482</td>
 <td style="text-align: left;">The credit for the elderly is capped at <code>data(32)</code>, an input that is never filled, so it is always $0</td>
 <td style="text-align: left;">Statutory, FED-INCOME-012: 15% of $2,500 ($3,750 for a couple both 65 or older; from 1984 $5,000 and $7,500) less nontaxable Social Security and half of AGI over $7,500 ($10,000 joint) (IRC 37 as amended in 1976; IRC 22 from 1984); before 1984 a married person gets it only on a joint return. <code>apply_elderly_credit_before_1987</code></td>
 <td style="text-align: left;">Confirmed: 26 CFR 1.37-2 (2002 edition, govinfo.gov, Treasury regulation for the former IRC 37 credit for the elderly, with 1977 examples): credit is 15 percent of the section 37 amount; initial amount $2,500 for a single person and $3,750 on a joint return of two people 65 or older; reduced by Social Security and railroad retirement ... (full text in the audit ledger)</td>
 </tr>
 <tr>
 <td style="text-align: left;">1979</td>
-<td style="text-align: left;">23398 → 40932</td>
+<td style="text-align: left;">40932</td>
 <td style="text-align: left;">The dividend exclusion is set to <code>data(13)</code>, never filled, so it is $0</td>
 <td style="text-align: left;">Statutory, FED-INCOME-011: $100 ($200 joint). The states that add the exclusion back read the same rule (<code>engine.state.federal_dividend_exclusion_limit</code>). <code>apply_1979_dividend_exclusion</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 98% of 57 affected households</td>
 </tr>
 <tr>
 <td style="text-align: left;">1983-1986</td>
-<td style="text-align: left;">24106 → 41655</td>
+<td style="text-align: left;">41655</td>
 <td style="text-align: left;">The minimum-tax base leaves out qualified housing interest</td>
 <td style="text-align: left;">Statutory, FED-INCOME-013: deducted, as the law allowed. <code>deduct_mortgage_interest_from_1983_minimum_tax</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 99% of 327 affected households</td>
 </tr>
 <tr>
 <td style="text-align: left;">1987-1997</td>
-<td style="text-align: left;">25883-25910 → 43430</td>
+<td style="text-align: left;">43430</td>
 <td style="text-align: left;">The child and dependent care credit and the credit for the elderly are computed but never subtracted (the code sits inside the 1998 child tax credit block)</td>
 <td style="text-align: left;">Statutory, FED-INCOME-005: both apply and are reported as the nonrefundable credit total, which supersedes FED-INCOME-001. <code>apply_nonrefundable_credits_before_1998</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 3 affected households</td>
 </tr>
 <tr>
 <td style="text-align: left;">1991-1992</td>
-<td style="text-align: left;">25257 → 42819</td>
+<td style="text-align: left;">42819</td>
 <td style="text-align: left;">AMT income adds back the itemized-deduction limit, as if the limit applied to the AMT. A 1991 single itemizer with $150,000 of wages has $1,500 more AMT income</td>
 <td style="text-align: left;">Statutory, FED-INCOME-007: no add-back; the AMT was exempt from the limit from 1991. <code>exempt_amt_from_itemized_limit_1991_1992</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 98% of 41 affected households</td>
 </tr>
 <tr>
 <td style="text-align: left;">All</td>
-<td style="text-align: left;">25662 → 39604, 43210</td>
+<td style="text-align: left;">39604, 43210</td>
 <td style="text-align: left;">The elderly credit's AGI threshold is $7,500 for a joint return with one spouse 65 or older</td>
 <td style="text-align: left;">Statutory, FED-INCOME-006: $10,000 for any joint return (IRC 22(d)). <code>use_joint_elderly_credit_threshold</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 44 affected households</td>
 </tr>
 <tr>
 <td style="text-align: left;">1998-2000</td>
-<td style="text-align: left;">25768-25778 → 43317-?</td>
+<td style="text-align: left;">43317</td>
 <td style="text-align: left;">The additional child tax credit for 3 or more children uses a payroll figure that is never set, so it is always $0 (and detailed output v42 is always 0)</td>
 <td style="text-align: left;">Statutory, FED-INCOME-009: the unused credit up to the employee share of payroll tax (and half of self-employment tax) less the EITC (IRC 24(d) as enacted by P.L. 105-34). <code>allow_additional_child_credit_before_2001</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 3 affected households</td>
 </tr>
 <tr>
 <td style="text-align: left;">2022</td>
-<td style="text-align: left;">27549 → 46084</td>
+<td style="text-align: left;">46084</td>
 <td style="text-align: left;">The regular-tax 20% capital gains threshold for single filers is $459,650; the AMT copy uses $459,750</td>
 <td style="text-align: left;">Statutory, FED-INCOME-015: $459,750 for both (Rev. Proc. 2021-45). <code>use_published_capital_gains_thresholds</code></td>
 <td style="text-align: left;">Confirmed: Rev. Proc. 2025-32 (irs.gov/pub/irs-drop/rp-25-32.pdf) section 3.03 (2026: 0% to $98,900 joint, $49,450 single or separate, $66,200 head of household; 15% to $613,700 / $545,500 / $306,850 / $579,600), matching the parameters; earlier years Rev. Proc. 2021-45 (2022: 20% above $459,750 single) and later yearly revenue procedures</td>
@@ -1501,6 +1508,83 @@ applies it per spouse, as the Schedule SE instructions require). Code:
 <td style="text-align: left;">Dependent standard deduction minimum $600 (law $650) in 1995-1996 and stuck at $1,100 for 2022-2023 (law $1,150 and $1,250)</td>
 <td style="text-align: left;">Statutory, FED-INCOME-016: the published amounts. <code>use_published_dependent_standard_deduction_minimum</code></td>
 <td style="text-align: left;">Confirmed: IRC 63(c)(5)(A) and the yearly revenue procedures: minimum $650 in 1995-1996, $1,150 in 2022, $1,250 in 2023, $1,350 in 2026 (Rev. Proc. 2025-32 section 3.14)</td>
+</tr>
+<tr>
+<td style="text-align: left;">2021 on</td>
+<td style="text-align: left;">38679</td>
+<td style="text-align: left;">Every separate return may claim the earned income credit in 2021, with or without a qualifying child, and none may from 2022</td>
+<td style="text-align: left;">Statutory, FED-INCOME-017: from 2021, a separate return with a qualifying child claims it with the single-filer schedule and one without never does. Taxsim mode's head-of-household treatment of separate returns with dependents (<code>honor_separate_and_unmarried_codes_with_dependents</code>) is unchanged. <code>allow_separate_return_eitc_with_children_from_2021</code></td>
+<td style="text-align: left;">Confirmed: IRC 32(d)(2) as amended by ARPA section 9621 (tax years after 2020): a separate filer qualifies only with a qualifying child who lived with them more than half the year</td>
+</tr>
+<tr>
+<td style="text-align: left;">2008</td>
+<td style="text-align: left;">43800</td>
+<td style="text-align: left;">The recovery rebate base is tax less the child care and child tax credits (not the elderly credit), up to $600 per taxpayer, with no $300 minimum; it adds $300 per child whenever wages and Social Security exceed $3,000, there is tax, or AGI exceeds the zero bracket amount, which is $0 on the pass that forces itemizing. A single worker with $10,000 of wages gets $105 instead of $300, and a filer with $1 of wages and two children gets $600 instead of nothing</td>
+<td style="text-align: left;">Statutory, FED-INCOME-018: the Recovery Rebate Credit Worksheet. Tax after nonrefundable credits other than the child tax credit, up to $600 per taxpayer, raised to at least $300 per taxpayer plus $300 per child when earned income and Social Security benefits reach $3,000 or there is tax and AGI (standing in for gross income) exceeds the basic standard deduction plus exemptions. <code>compute_2008_recovery_rebate_per_worksheet</code></td>
+<td style="text-align: left;">Confirmed: 2008 Form 1040 instructions (irs.gov/pub/irs-prior/i1040gi--2008.pdf), Recovery Rebate Credit Worksheet lines 5-27</td>
+</tr>
+<tr>
+<td style="text-align: left;">2011-2012</td>
+<td style="text-align: left;">42045-42054</td>
+<td style="text-align: left;">Earned income subtracts S corporation income, which it never added, so a single filer with $40,000 of wages and $60,000 of S corporation income in 2011 has no earned income and loses a $1,250 additional child tax credit (the unfloored child credit phaseout leaves $1,250 to refund)</td>
+<td style="text-align: left;">Statutory, FED-INCOME-019: earned income is unchanged by S corporation income. <code>leave_s_corporation_income_out_of_holiday_earned_income</code></td>
+<td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode</td>
+</tr>
+<tr>
+<td style="text-align: left;">1987-2023</td>
+<td style="text-align: left;">42546</td>
+<td style="text-align: left;">Itemizing is dropped, and the itemized total reported as $0 to the states, when taxable income is 0 and AGI is below exemptions plus the zero bracket amount, which is $0 on the pass that forces itemizing</td>
+<td style="text-align: left;">Statutory, FED-INCOME-020: a return that itemizes keeps itemizing; it may elect to (IRC 63(e)) and some states require it to itemize on the state return. <code>keep_itemizing_without_federal_benefit</code></td>
+<td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode</td>
+</tr>
+<tr>
+<td style="text-align: left;">2011-2012</td>
+<td style="text-align: left;">43318-43323</td>
+<td style="text-align: left;">With three or more children the payroll-tax step of the additional child tax credit uses a payroll figure that is never set (<code>ssearn</code>), so only the earnings formula counts. A single parent of three with $4,000 of wages and $4,000 of interest (no EITC) gets $150 instead of $226</td>
+<td style="text-align: left;">Statutory, FED-INCOME-021: the greater of the earnings formula and the employee's payroll tax (W-2 boxes 4 and 6: 4.2% Social Security plus 1.45% Medicare) plus half of self-employment tax, less the EITC (2012 Form 8812, Part II). <code>use_payroll_tax_step_of_additional_child_credit_2011_2012</code></td>
+<td style="text-align: left;">TAXSIM source (logic error, no form check needed)</td>
+</tr>
+<tr>
+<td style="text-align: left;">All</td>
+<td style="text-align: left;">40652-40662, 43150-43156</td>
+<td style="text-align: left;">Child care expenses are limited by earned income figured its own way. Before 1987, wages plus self-employment income combined even on a joint return, so a 1984 couple with one earner gets $480. From 1987, a joint return uses each spouse's wages plus 92.35% of that spouse's positive self-employment income, ignoring losses and the deduction for half the self-employment tax</td>
+<td style="text-align: left;">Statutory, FED-INCOME-022: each spouse's earned income on a joint return (IRC 44A(e)(1), 21(d)); earned income is wages plus Schedule SE line 3, reduced by a loss, less the deduction for half the self-employment tax (2015 Form 2441 instructions, lines 4 and 5). <code>limit_child_care_expenses_by_each_spouses_earned_income</code></td>
+<td style="text-align: left;">TAXSIM source (logic error, no form check needed)</td>
+</tr>
+<tr>
+<td style="text-align: left;">1987-2023</td>
+<td style="text-align: left;">41820-41828, 42361-42366, 42502-42518</td>
+<td style="text-align: left;">A dependent's standard deduction is limited twice: first to the greater of the minimum and wages plus positive self-employment and business income plus the addition (the reported standard deduction), then in taxable income to the greater of a second minimum (<code>dstded</code>, a table offset from the published one by up to three years: $1,250 for 2015, $850 for 2000) and earned income plus the addition. A 2015 dependent with $1,000 of wages and a $900 self-employment loss deducts $1,250 instead of $1,050</td>
+<td style="text-align: left;">Statutory, FED-INCOME-023: one limit, the greater of the published minimum and earned income plus the addition (IRC 63(c)(5)). <code>apply_dependent_standard_deduction_limit_once</code></td>
+<td style="text-align: left;">TAXSIM source (logic error, no form check needed)</td>
+</tr>
+<tr>
+<td style="text-align: left;">2026</td>
+<td style="text-align: left;">38897</td>
+<td style="text-align: left;">The excess business loss threshold is $313,000 ($626,000 joint), the 2025 amount</td>
+<td style="text-align: left;">Statutory, FED-INCOME-024: $256,000 ($512,000 joint) (Rev. Proc. 2025-32, section 4.31). <code>use_published_2026_excess_business_loss_threshold</code></td>
+<td style="text-align: left;">Confirmed: Rev. Proc. 2025-32 (irs.gov/pub/irs-drop/rp-25-32.pdf) section 4.31</td>
+</tr>
+<tr>
+<td style="text-align: left;">2021 on</td>
+<td style="text-align: left;">39046, 41990, 47432-47434</td>
+<td style="text-align: left;">The excess business loss threshold is multiplied by the count of taxpayers, which is 0 on a dependent's return, so any net business loss is disallowed. A 2024 dependent with $1,000 of wages, a $900 self-employment loss and $10,000 of interest has AGI of $11,000 instead of $10,100</td>
+<td style="text-align: left;">Statutory, FED-INCOME-025: a dependent's return has the single threshold (IRC 461(l)(3)(A)). <code>apply_excess_business_loss_threshold_to_dependents</code></td>
+<td style="text-align: left;">TAXSIM source (logic error, no form check needed)</td>
+</tr>
+<tr>
+<td style="text-align: left;">2021 on</td>
+<td style="text-align: left;">39045, 41989</td>
+<td style="text-align: left;">The excess business loss nets self-employment, other non-property and Schedule E income, leaving out the business and professional inputs (which count in income from 2024)</td>
+<td style="text-align: left;">Statutory, FED-INCOME-026: the business income in AGI, self-employment, business and professional inputs and Schedule E, without other non-property income (Form 461, Part II). <code>measure_excess_business_loss_on_business_income</code></td>
+<td style="text-align: left;">TAXSIM source (logic error, no form check needed)</td>
+</tr>
+<tr>
+<td style="text-align: left;">All years</td>
+<td style="text-align: left;">38483-38493 (<code>eiccr</code>)</td>
+<td style="text-align: left;">The earned income credit's phase-out income adds back a capital loss in every year through 2002 and the net Schedule E loss, S corporation income included, in every year from 1997, but no Schedule E loss in 1996. A 2012 parent with $20,000 of wages, $2,000 of interest and a $1,500 S corporation loss gets $2,385.98 instead of $2,625.68</td>
+<td style="text-align: left;">Statutory, FED-INCOME-027: modified AGI (capital, rental and other Schedule E losses added back, an S corporation loss in the partial business-loss add-back) only in 1996-2001; AGI otherwise. <code>use_modified_agi_for_earned_income_credit_only_1996_2001</code></td>
+<td style="text-align: left;">Confirmed: Pub. 596 for 1995 (phase-out on AGI, Form 1040 line 31), for 1996 (modified AGI: AGI plus losses on Form 1040 line 13 and Schedule E lines 26 and 36, and one-half of business, farm and rental real estate, partnership and S corporation losses) and for 2002 ("Elimination of modified adjusted gross income"; irs.gov/pub/irs-prior/p596--2002.pdf)</td>
 </tr>
 </tbody>
 </table>
@@ -1523,19 +1607,19 @@ skips would count the EITC slope twice.</p>
 <tbody>
 <tr>
 <td style="text-align: left;">1977-1978</td>
-<td style="text-align: left;">23705-23724 → 41261-41280, 23874 → 41430</td>
+<td style="text-align: left;">41261-41280, 41430</td>
 <td style="text-align: left;">The alternative capital gains rate is 0 for moderate gains, so Nebraska 1977 reports 0 for such couples</td>
 <td style="text-align: left;">TAXSIM source and the compiled program</td>
 </tr>
 <tr>
 <td style="text-align: left;">1979-1982</td>
-<td style="text-align: left;">24100-24135 → 41649-41684</td>
+<td style="text-align: left;">41649-41684</td>
 <td style="text-align: left;">The minimum-tax rate is used only if the zero-bracket amount is 0, which never happens; 1982 nets to minus 60% of the minimum-tax rate for some itemizers</td>
 <td style="text-align: left;">TAXSIM source and the compiled program</td>
 </tr>
 <tr>
 <td style="text-align: left;">1981</td>
-<td style="text-align: left;">23628-23632 → 41163-41167</td>
+<td style="text-align: left;">41163-41167</td>
 <td style="text-align: left;">The 1.25% rate-reduction credit is overwritten on the next line, so it reaches the tax but not the rate</td>
 <td style="text-align: left;">TAXSIM source and the compiled program</td>
 </tr>
@@ -1547,13 +1631,13 @@ skips would count the EITC slope twice.</p>
 </tr>
 <tr>
 <td style="text-align: left;">1994 on</td>
-<td style="text-align: left;">25925-25937 → 43473-43485</td>
+<td style="text-align: left;">43473-43485</td>
 <td style="text-align: left;">The Social Security term compares a percent with a fraction, so the alternative formula never runs (not changed, see above)</td>
 <td style="text-align: left;">TAXSIM source and the compiled program</td>
 </tr>
 <tr>
 <td style="text-align: left;">All</td>
-<td style="text-align: left;">25946 → 43494</td>
+<td style="text-align: left;">43494</td>
 <td style="text-align: left;">The elderly-credit term subtracts a percent from 50 inside a fraction</td>
 <td style="text-align: left;">TAXSIM source and the compiled program</td>
 </tr>
@@ -1581,10 +1665,17 @@ skips would count the EITC slope twice.</p>
 </tr>
 <tr>
 <td style="text-align: left;">KS, MO, VT; MO 1977-1993</td>
-<td style="text-align: left;">231-280 → 106-?</td>
+<td style="text-align: left;">106</td>
 <td style="text-align: left;">The payroll tax these states deduct (<code>socsec</code>) charges 1.45% on wages above the Social Security base in every year (about $296 too much on $60,000 in Missouri 1985)</td>
 <td style="text-align: left;">Statutory, STATE-SOCSEC-001: stops at the Medicare base (the same base before 1991). <code>cap_medicare_in_state_payroll_deduction</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 1 affected households</td>
+</tr>
+<tr>
+<td style="text-align: left;">MD 2022 on, NY 1977 on, OH 1977-1988, WI 1977-2022</td>
+<td style="text-align: left;">MD 14713, NY 26264-26265, OH 28565-28590</td>
+<td style="text-align: left;">Detailed output only: the state's total credits (<code>v40</code>) is not the credits taken. Ohio through 1988 reports the tax after credits, negated, because its tax before credits is set only from 1989. Wisconsin through 2022, and New York from 2022, never set the total, so it is 0. New York through 2021 adds the household credit twice. Maryland from 2022 overwrites the total with the child tax credit. Taxes are not affected</td>
+<td style="text-align: left;">Statutory, STATE-CREDIT-001: the credits taken. <code>report_state_credit_totals</code></td>
+<td style="text-align: left;">TAXSIM source (logic error, no form check needed); the compiled program agrees with taxsim mode on every correction-table row</td>
 </tr>
 <tr>
 <td style="text-align: left;">SC 2018 on, VA 2000 on</td>
@@ -1795,7 +1886,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">MA</td>
 <td style="text-align: left;">1985 on</td>
-<td style="text-align: left;">8374 → 14843</td>
+<td style="text-align: left;">14843</td>
 <td style="text-align: left;"><code>mst.ne.3.or.mst.ne.6</code> is always true, so unused exemptions carry over to unearned income for every filer, including separate returns</td>
 <td style="text-align: left;">Statutory, MA-003: not on separate returns. <code>exclude_separate_returns_from_massachusetts_exemption_carryover</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 27 affected households</td>
@@ -1803,7 +1894,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">MA</td>
 <td style="text-align: left;">2011-2020</td>
-<td style="text-align: left;">8473 → 14942</td>
+<td style="text-align: left;">14942</td>
 <td style="text-align: left;">The test <code>law.eq.2010.and.law.le.2020</code> gives the child care expense deduction only in 2010</td>
 <td style="text-align: left;">Statutory, MA-002: through 2020 (Form 1 line 10b). <code>allow_massachusetts_child_care_deduction_2011_2020</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 90% of 208 affected households</td>
@@ -1851,7 +1942,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">MN</td>
 <td style="text-align: left;">1978-1984</td>
-<td style="text-align: left;">9892 → 18399</td>
+<td style="text-align: left;">18399</td>
 <td style="text-align: left;">The $50 homemaker credit is zeroed unless the filer is someone's dependent (the test looks reversed)</td>
 <td style="text-align: left;">Statutory, MN-002: filers who are not dependents. <code>pay_minnesota_homemaker_credit_to_nondependents</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 1 affected households</td>
@@ -1859,7 +1950,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">MN</td>
 <td style="text-align: left;">2012</td>
-<td style="text-align: left;">10043-10093 → 18568-18618</td>
+<td style="text-align: left;">18568-18618</td>
 <td style="text-align: left;">Married couples miss the higher joint Working Family Credit thresholds in 2012 only</td>
 <td style="text-align: left;">Statutory, MN-004: joint thresholds. <code>use_minnesota_2012_joint_working_family_thresholds</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 2 affected households</td>
@@ -1867,7 +1958,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">MN</td>
 <td style="text-align: left;">2014-2018</td>
-<td style="text-align: left;">10007-10035 → 18554-18560</td>
+<td style="text-align: left;">18554-18560</td>
 <td style="text-align: left;">The Working Family Credit phaseout for 2 or more children (single) reads the one-child start (the 2019 build fixed 2019 on): a 2015 single parent of two starts losing it at $21,520 instead of $25,530</td>
 <td style="text-align: left;">Statutory, MN-005: each table's own start. <code>use_minnesota_working_family_tables_by_children</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 14 affected households</td>
@@ -1899,7 +1990,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">MS</td>
 <td style="text-align: left;">1977-1978</td>
-<td style="text-align: left;">11204-11206 → 19774</td>
+<td style="text-align: left;">19774</td>
 <td style="text-align: left;">Excess charity is not floored at zero, so 20% of AGI is added to itemized deductions ($410 of tax instead of $540 at $20,000)</td>
 <td style="text-align: left;">Statutory, MS-001: floored at 0. <code>floor_mississippi_excess_charity</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 481 affected households</td>
@@ -1923,7 +2014,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">MT</td>
 <td style="text-align: left;">1984-1986, 2009</td>
-<td style="text-align: left;">11771 → 20949</td>
+<td style="text-align: left;">20949</td>
 <td style="text-align: left;">All unemployment compensation is subtracted, not just the federally taxed part</td>
 <td style="text-align: left;">Statutory, MT-001: the part in federal AGI. <code>subtract_only_taxable_unemployment_in_montana</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 97% of 31 affected households</td>
@@ -1931,7 +2022,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">MT</td>
 <td style="text-align: left;">1984 on</td>
-<td style="text-align: left;">11779-11782 → 20956</td>
+<td style="text-align: left;">20956</td>
 <td style="text-align: left;">Separate filers' capital losses are subtracted again ($3,000 off for a $5,000 loss)</td>
 <td style="text-align: left;">Statutory, MT-002: once. <code>subtract_montana_separate_capital_loss_once</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 91% of 99 affected households</td>
@@ -1939,7 +2030,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">MT</td>
 <td style="text-align: left;">2011-2012</td>
-<td style="text-align: left;">11840 → 21019</td>
+<td style="text-align: left;">21019</td>
 <td style="text-align: left;">The test <code>law.eq.2010.and.law.le.2012</code> keeps the itemized-deduction limit in 2011-2012</td>
 <td style="text-align: left;">Statutory, MT-003: suspended 2010-2012 (the 2011 Form 2 has none). <code>suspend_montana_itemized_limit_through_2012</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 14 affected households</td>
@@ -1947,7 +2038,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">NC</td>
 <td style="text-align: left;">1977-1988</td>
-<td style="text-align: left;">15366 → 27254</td>
+<td style="text-align: left;">27254</td>
 <td style="text-align: left;">The child count is reused for the husband's dependent share: 2 children get a $154 joint child care credit instead of $308</td>
 <td style="text-align: left;">Statutory, NC-001: all children. <code>count_all_children_for_north_carolina_joint_child_care</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 40 affected households</td>
@@ -1955,7 +2046,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">NC</td>
 <td style="text-align: left;">1981-1988</td>
-<td style="text-align: left;">15688-15689 → 27579-27580</td>
+<td style="text-align: left;">27579-27580</td>
 <td style="text-align: left;">The joint child care credit can come off both spouses</td>
 <td style="text-align: left;">Statutory, NC-002: off the larger tax once. <code>take_north_carolina_child_care_credit_once</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 9 affected households</td>
@@ -1963,7 +2054,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">NC</td>
 <td style="text-align: left;">1989-1990</td>
-<td style="text-align: left;">15558 → 27448-27454</td>
+<td style="text-align: left;">27448-27454</td>
 <td style="text-align: left;">The married table is applied with income splitting, so the 6% bracket runs to $43,500 instead of $21,750</td>
 <td style="text-align: left;">Statutory, NC-003: the married table without splitting. <code>use_north_carolina_married_table_without_splitting</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 11 affected households</td>
@@ -1971,7 +2062,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">ND</td>
 <td style="text-align: left;">1987-2000</td>
-<td style="text-align: left;">15957 → 27937</td>
+<td style="text-align: left;">27937</td>
 <td style="text-align: left;">The long form adds back state income tax even for standard-deduction filers</td>
 <td style="text-align: left;">Statutory, ND-001: only when deducted federally. <code>add_back_north_dakota_state_tax_for_itemizers_only</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 3 affected households</td>
@@ -1979,7 +2070,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">NE</td>
 <td style="text-align: left;">1993-2017</td>
-<td style="text-align: left;">12660-12674 → 22160-?</td>
+<td style="text-align: left;">22160</td>
 <td style="text-align: left;">Single filers' additional high-income tax is added twice (about $310 twice at $200,000 in 1995)</td>
 <td style="text-align: left;">Statutory, NE-001: once. <code>add_nebraska_single_additional_tax_once</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 27 affected households</td>
@@ -2099,7 +2190,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">NJ</td>
 <td style="text-align: left;">2018</td>
-<td style="text-align: left;">12910-12916 → 22677-22681</td>
+<td style="text-align: left;">22677-22681</td>
 <td style="text-align: left;">The 2018 schedule has no 10.75% bracket over $5 million (top rate 8.97%), so $6 million of 2018 wages is under-taxed by about $17,800; 2019 on matches the law</td>
 <td style="text-align: left;">Statutory: the published schedule (10.75% top rate). <code>tax_new_jersey_top_rate_after_1982_per_statute</code>; taxsim mode keeps TAXSIM's 8.97%</td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 18 affected households</td>
@@ -2131,7 +2222,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">NY</td>
 <td style="text-align: left;">1977-1986</td>
-<td style="text-align: left;">14262 → 25179</td>
+<td style="text-align: left;">25179</td>
 <td style="text-align: left;">The head-of-household standard deduction table is zero</td>
 <td style="text-align: left;">Statutory, NY-002 (1985-1986): the single amount (no head-of-household status before 1987). <code>use_single_standard_deduction_for_new_york_head_of_household_before_1987</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 2 affected households</td>
@@ -2139,7 +2230,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">NY</td>
 <td style="text-align: left;">1987-1988</td>
-<td style="text-align: left;">14931 → 25860</td>
+<td style="text-align: left;">25860</td>
 <td style="text-align: left;"><code>law.eq.1987.and.law.eq.1988</code> is never true, so the unearned-income tax is never charged</td>
 <td style="text-align: left;">Statutory, NY-004: 3% (1987) and 2% (1988) of dividends, interest and gains, phased in from $100,000 of AGI. <code>charge_new_york_unearned_income_tax_1987_1988</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 99% of 124 affected households</td>
@@ -2147,7 +2238,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">NY</td>
 <td style="text-align: left;">2012 on</td>
-<td style="text-align: left;">14787-14877 → 25713-25802</td>
+<td style="text-align: left;">25713-25802</td>
 <td style="text-align: left;">Several worksheets phase in from another worksheet's bound or one missing the inflation factor (150,000 for 300,000; 200,000 for 2,000,000)</td>
 <td style="text-align: left;">Statutory, NY-006 (2012-2020): each worksheet's own bound. <code>use_own_bounds_in_new_york_worksheets</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 25 affected households</td>
@@ -2155,7 +2246,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">NY</td>
 <td style="text-align: left;">All</td>
-<td style="text-align: left;">15176-15179 → 26272-?</td>
+<td style="text-align: left;">26272</td>
 <td style="text-align: left;">The minimum tax is computed after refundable credits, so tax below -$5,000 creates a minimum tax ($53.39 in a 2021 example)</td>
 <td style="text-align: left;">Statutory, NY-005: none without preference items. <code>charge_new_york_minimum_tax_on_preferences_only</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 2 affected households</td>
@@ -2163,7 +2254,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">OH</td>
 <td style="text-align: left;">1983-1988</td>
-<td style="text-align: left;">16505-16514 → 28490-28493</td>
+<td style="text-align: left;">28490-28493</td>
 <td style="text-align: left;">The $20 exemption credit is subtracted twice, and a couple using the credit method loses the joint credit</td>
 <td style="text-align: left;">Statutory, OH-002: once; both methods get the joint credit and the lower tax applies. <code>subtract_ohio_exemption_credit_once</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 26 affected households</td>
@@ -2203,7 +2294,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">OR</td>
 <td style="text-align: left;">1981-1984</td>
-<td style="text-align: left;">17336 → 29843</td>
+<td style="text-align: left;">29843</td>
 <td style="text-align: left;">Federal taxable unemployment is added again (Oregon AGI $32,000 on $28,000 of income)</td>
 <td style="text-align: left;">Statutory, OR-004: Oregon's taxable amount replaces it. <code>replace_federal_unemployment_in_oregon_1981_1984</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 10 affected households</td>
@@ -2211,7 +2302,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">OR</td>
 <td style="text-align: left;">2015, 2017</td>
-<td style="text-align: left;">17709 → 30263</td>
+<td style="text-align: left;">30263</td>
 <td style="text-align: left;">The surplus credit (kicker) is computed into a variable that is never used</td>
 <td style="text-align: left;">Statutory, OR-005: 5.6% of tax. <code>pay_oregon_2015_2017_kickers</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 40 affected households</td>
@@ -2283,7 +2374,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">PA</td>
 <td style="text-align: left;">All</td>
-<td style="text-align: left;">17749 → 30664</td>
+<td style="text-align: left;">30664</td>
 <td style="text-align: left;">Tax forgiveness ignores nontaxable income such as unemployment and phases out smoothly rather than in 10% steps</td>
 <td style="text-align: left;">Statutory, PA-001: eligibility income adds unemployment compensation and exempt pensions; 10% steps. <code>apply_pennsylvania_forgiveness_rules</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 51 affected households</td>
@@ -2299,7 +2390,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">RI</td>
 <td style="text-align: left;">2003-2010</td>
-<td style="text-align: left;">18020-18021 → 30997-?</td>
+<td style="text-align: left;">30997</td>
 <td style="text-align: left;">Married filing separately gets the full married standard deduction</td>
 <td style="text-align: left;">Statutory, RI-002: half. <code>halve_rhode_island_separate_standard_deduction</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 99% of 122 affected households</td>
@@ -2307,7 +2398,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">RI</td>
 <td style="text-align: left;">2003-2010</td>
-<td style="text-align: left;">18133-18134 → 31099</td>
+<td style="text-align: left;">31099</td>
 <td style="text-align: left;">The regular tax is subtracted twice in the minimum tax without gains</td>
 <td style="text-align: left;">Statutory, RI-003: once. <code>subtract_rhode_island_tax_once_in_minimum_tax</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 5 affected households</td>
@@ -2331,7 +2422,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">SC</td>
 <td style="text-align: left;">1981-1984</td>
-<td style="text-align: left;">18383-18386 → 31634-?</td>
+<td style="text-align: left;">31634</td>
 <td style="text-align: left;">The federal tax deduction meant to use 1980 law reads the current year's tax ($220.20 instead of $215.00 in a 1983 example)</td>
 <td style="text-align: left;">Statutory, SC-001: tax under 1980 law. <code>deduct_south_carolina_federal_tax_under_1980_law</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 20 affected households</td>
@@ -2339,7 +2430,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">VA</td>
 <td style="text-align: left;">2003</td>
-<td style="text-align: left;">19433-19437 → 33662-?</td>
+<td style="text-align: left;">33662</td>
 <td style="text-align: left;">The year ranges skip 2003, so there is no child care deduction</td>
 <td style="text-align: left;">Statutory, VA-001: the $3,000 federal expense limit. <code>allow_virginia_child_care_deduction_2003</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 96% of 106 affected households</td>
@@ -2347,7 +2438,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">VA</td>
 <td style="text-align: left;">2021</td>
-<td style="text-align: left;">19409-19411 → 33630</td>
+<td style="text-align: left;">33630</td>
 <td style="text-align: left;">The itemized-deduction limit's threshold is scaled by 1.25 in the test but not in the reduction</td>
 <td style="text-align: left;">Statutory, VA-002: in the reduction too. <code>scale_virginia_itemized_limit_threshold</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 12 affected households</td>
@@ -2411,7 +2502,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">VT</td>
 <td style="text-align: left;">1977-1988</td>
-<td style="text-align: left;">19135 → 32992</td>
+<td style="text-align: left;">32992</td>
 <td style="text-align: left;">The $10 student credit goes to every filer who is not a dependent</td>
 <td style="text-align: left;">Statutory, VT-001: none (TAXSIM has no student input). <code>omit_vermont_student_credit</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 98% of 58 affected households</td>
@@ -2419,7 +2510,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">WI</td>
 <td style="text-align: left;">1979 on</td>
-<td style="text-align: left;">20756-20762 → 35784-?</td>
+<td style="text-align: left;">35784</td>
 <td style="text-align: left;">The renter's school property credit multiplies by a yes/no renter flag instead of rent, so renters get about 2 cents</td>
 <td style="text-align: left;">Statutory, WI-004: based on rent. <code>base_wisconsin_renter_credit_on_rent</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 98% of 2524 affected households</td>
@@ -2427,7 +2518,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">WI</td>
 <td style="text-align: left;">1983</td>
-<td style="text-align: left;">20952-20956 → 36005-36009</td>
+<td style="text-align: left;">36005-36009</td>
 <td style="text-align: left;">The homestead test repeats <code>.le.10</code> where <code>.gt.10</code> was meant, so credit amounts above $10 get nothing</td>
 <td style="text-align: left;">Statutory, WI-003: 80%. <code>credit_wisconsin_1983_homestead_excess</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 88% of 40 affected households</td>
@@ -2435,7 +2526,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">WI</td>
 <td style="text-align: left;">1987-2018</td>
-<td style="text-align: left;">20876-20906 → 35953-?</td>
+<td style="text-align: left;">35953</td>
 <td style="text-align: left;">Separate filers get the full married AMT exemption, and the minimum tax is added again after the married couple credit</td>
 <td style="text-align: left;">Statutory, WI-008: half the exemption (<code>halve_wisconsin_separate_amt_exemption</code>). WI-009: added once (<code>add_wisconsin_minimum_tax_once</code>)</td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 58 affected households TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 79% of 53 affected households</td>
@@ -2443,7 +2534,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">WI</td>
 <td style="text-align: left;">1989-1990</td>
-<td style="text-align: left;">20969-20972 → 36022</td>
+<td style="text-align: left;">36022</td>
 <td style="text-align: left;">Homestead eligibility and the reduction use different income measures</td>
 <td style="text-align: left;">Statutory, WI-007: net income for both. <code>use_wisconsin_net_household_income_1989_1990</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 1 affected households</td>
@@ -2451,7 +2542,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">WI</td>
 <td style="text-align: left;">2015-2018</td>
-<td style="text-align: left;">20676-20684 → 35695-35703</td>
+<td style="text-align: left;">35695-35703</td>
 <td style="text-align: left;">The joint brackets are not indexed for inflation</td>
 <td style="text-align: left;">Statutory, WI-001: indexed like single. <code>index_wisconsin_joint_brackets</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 22 affected households</td>
@@ -2459,7 +2550,7 @@ skips would count the EITC slope twice.</p>
 <tr>
 <td style="text-align: left;">WV</td>
 <td style="text-align: left;">1977-1986</td>
-<td style="text-align: left;">19731 → 34427</td>
+<td style="text-align: left;">34427</td>
 <td style="text-align: left;">Itemized deductions are reduced by a slot that is never filled, so state income tax stays in</td>
 <td style="text-align: left;">Statutory, WV-003: removed. <code>remove_state_tax_from_west_virginia_itemized_deductions</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 12 affected households</td>
@@ -2584,7 +2675,7 @@ updates apply in every mode.</p>
 </tr>
 <tr>
 <td style="text-align: left;">Extra $1 of household income</td>
-<td style="text-align: left;">21324</td>
+<td style="text-align: left;">47614</td>
 <td style="text-align: left;">Every record after the first has $1 more household income</td>
 <td style="text-align: left;">Taxsim mode adds the $1; statutory mode drops it, <a href="#rules-shared-by-several-states">STATE-HHY-002</a></td>
 <td style="text-align: left;">TAXSIM source and the compiled program</td>
@@ -2598,21 +2689,21 @@ updates apply in every mode.</p>
 </tr>
 <tr>
 <td style="text-align: left;">Single-precision two-earner deduction</td>
-<td style="text-align: left;">23473</td>
+<td style="text-align: left;">41007</td>
 <td style="text-align: left;">10% of $20,000 comes out $2,000.00003, which can move AGI under a round threshold (about $57 of tax for a 1986 New York couple)</td>
 <td style="text-align: left;">Exact arithmetic</td>
 <td style="text-align: left;">TAXSIM source and the compiled program</td>
 </tr>
 <tr>
 <td style="text-align: left;">State detail from the marginal-rate run</td>
-<td style="text-align: left;">21336-21400</td>
+<td style="text-align: left;">47626-47696</td>
 <td style="text-align: left;">With <code>idtl=2</code>, the state worksheet is printed from the one-cent marginal-rate run, so it shows the extra cent</td>
 <td style="text-align: left;">Same as TAXSIM in taxsim mode; statutory mode reports the base calculation, <a href="#rules-shared-by-several-states">STATE-HHY-002</a></td>
 <td style="text-align: left;">TAXSIM source and the compiled program</td>
 </tr>
 <tr>
 <td style="text-align: left;">Itemizing ties</td>
-<td style="text-align: left;">21662-21690</td>
+<td style="text-align: left;"><code>tcalc</code></td>
 <td style="text-align: left;">Exact ties between itemizing and the standard deduction are settled by round-off</td>
 <td style="text-align: left;">Keeps the standard deduction on exact ties</td>
 <td style="text-align: left;">TAXSIM source and the compiled program</td>
@@ -2622,8 +2713,7 @@ updates apply in every mode.</p>
 <h2 id="the-2026-build-taxsim_2026_11_09f">The 2026 build (<code>taxsim_2026_11_09.f</code>)</h2>
 <p>The newest NBER source (build <code>2026110917</code>, built with <code>scripts/build_oracle.sh</code>) is
 now the oracle for all years. It covers federal law through 2026 and state law
-through 2025 (2026 state law is extrapolated). Line numbers in this section refer
-to <code>taxsim_2026_11_09.f</code>. Status: federal 1960-2023 is being re-baselined; state
+through 2025 (2026 state law is extrapolated). Status: federal 1960-2023 is being re-baselined; state
 2022 on and the 2024-2026 federal law are not yet done.</p>
 <h3 id="new-errors-in-the-2026-build">New errors in the 2026 build</h3>
 <table>
@@ -2668,8 +2758,8 @@ to <code>taxsim_2026_11_09.f</code>. Status: federal 1960-2023 is being re-basel
 <tr>
 <td style="text-align: left;">2018 on</td>
 <td style="text-align: left;">42520-42545</td>
-<td style="text-align: left;">The QBI deduction treats all self-employment (<code>psemp</code>, <code>ssemp</code>), S corporation and business income as qualified, nets half of all self-employment tax against professional income only, and phases out over $50,000 for every filing status</td>
-<td style="text-align: left;">Statutory: Form 8995-A streams. <code>use_form_8995a_qbi_streams</code></td>
+<td style="text-align: left;">The QBI deduction treats all self-employment (<code>psemp</code>, <code>ssemp</code>), S corporation and business income as qualified, nets half of all self-employment tax against professional income only, floors each professional input at zero (a spouse's professional loss offsets nothing), and phases out over $50,000 for every filing status</td>
+<td style="text-align: left;">Statutory: Form 8995-A streams. Each stream is reduced by half of its own self-employment tax; professional and service-business S corporation income (<code>scorpprof</code>), or loss, phases out above the threshold, and other S corporation income counts in full; all streams of both spouses are then combined and a net loss gives no deduction; the cap subtracts net capital gain (net long-term gain plus dividends), not short-term gains. <code>use_form_8995a_qbi_streams</code></td>
 <td style="text-align: left;">Confirmed: IRS Form 8995-A and its instructions (qualified business income by trade or business, separate W-2 wage and UBIA limits)</td>
 </tr>
 <tr>
@@ -3794,6 +3884,7 @@ to <code>taxsim_2026_11_09.f</code>. Status: federal 1960-2023 is being re-basel
 | DE | 2024 on | 2026: 6843-7010 | The pension goes to the spouse 55 or older; a taxpayer 60 or older adds an equal share of interest and dividends to the $12,500 exclusion; the joint split takes each spouse's Social Security share after splitting federal AGI | Statutory: the earlier routine. <code>exclude_delaware_pensions_by_statute_from_2024</code> | TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 3 affected households |
 | MD | all | 2026: 13985-14000, 14337-14720 | The pension exclusion is allocated between the spouses (at age 59 through 2021, 65 after), nothing goes to a spouse under 65, and the spouse's share of the benefits (allocated at 65, then 55; through 2021 the taxpayer's share is used for both) comes off the exclusion; the two-earner subtraction uses each spouse's share | Statutory: $ per taxpayer 65 or older less benefits. <code>exclude_maryland_pensions_per_taxpayer_per_statute</code> | TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 79 affected households |
 | MD | 2022 on | 2026: 14600-14690 | The poverty level credit is taken off the tax (through 2021 it is worked out and never used) | Statutory: taken off in every year. <code>pay_maryland_poverty_level_credit_per_statute</code> | TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 8 affected households |
+| MD | 1978 on | 2026: 13973-13985, 14452-14461 | The child and dependent care subtraction is limited to wages (the lower spouse's on a joint return), so self-employment income does not count | Statutory: the expense claimed on federal Form 2441, limited by earned income (self-employment included) as the federal credit is. <code>limit_maryland_child_care_subtraction_by_federal_earnings</code> | Confirmed: Maryland Personal Tax Tip 50 (marylandtaxes.gov/forms/Personal_Tax_Tips/tip50.pdf): figure the federal credit on Form 2441 and transfer the expenses claimed there to Form 502 line 9 |
 | All (federal) | 1996-2023 | 2026: eiccr | Other property income (<code>otherprop</code>) counts in the EITC investment income test through 2023 and not from 2024 | Statutory: counted in every year. <code>count_other_property_income_in_eitc_disqualified_income_per_statute</code> | Confirmed: IRC 32(i)(2): disqualified income includes interest, dividends, net rent and royalty income, capital gain net income and passive activity income, so other property income counts in every year; |
 | All (federal) | all | 2026: c(37) | The other non-property income input (<code>nonprop</code>) counts as earned income for the EITC and the additional child tax credit | Statutory: not earned income. <code>exclude_nonproperty_income_from_federal_earned_income_per_statute</code> | TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 86% of 487 affected households |
 | MA | all | 2026: 14719-15430, 15441-15900 | The no-tax-status income includes the non-property input; the senior circuit breaker measures income as federal AGI plus untaxed benefits and transfers; the Part B deductions are capped at earned income, interest and pensions (and unemployment from 2022) | Statutory: income without the input counted twice, the deductions uncapped. <code>measure_massachusetts_circuit_breaker_income_per_statute</code>, <code>leave_massachusetts_part_b_deductions_uncapped_per_statute</code> (the no-tax-status income change is in both modes) | TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 25 affected households TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 10 affected households |
@@ -3910,7 +4001,7 @@ to <code>taxsim_2026_11_09.f</code>. Status: federal 1960-2023 is being re-basel
 | New York | all years | 2026: 26630 | Household income for the property tax credit is floored at zero, so a business loss does not raise the credit | Statutory: not floored (not checked against IT-214). <code>allow_negative_new_york_property_credit_income_per_statute</code> | TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 5 affected households |
 | New York | 1985 on | 2026: 26055-26072 | The real property tax credit's income is federal AGI plus untaxed Social Security and transfers, floored at zero (other items such as unemployment pay do not enter), and the table maximum is interpolated down to a closing zero row | Statutory: household income as the form defines it; maximum stops at the last row's value (not checked against IT-214). <code>allow_negative_new_york_property_credit_income_per_statute</code>, <code>end_new_york_property_credit_maximum_tables_at_last_row_per_statute</code> | TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 5 affected households TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 3 affected households |
 | New York | 2018-2023 | 2026: <code>nyctc</code> | The Empire State child credit's refundable part uses earned income before the deduction for half the self-employment tax, and counts other non-property income; the earned income credit does too | Statutory: net earned income. (existing switches) | TAXSIM source and the compiled program |
-| Federal | 1997-2002 | 2026: 38629-38636 (<code>eitcr</code>) | The earned income credit's phaseout income never adds back a business or S corporation loss (the variable it reads is not set yet) | Statutory: part of the loss (50% in 1997, 75% from 1998) is added back. <code>add_back_self_employment_loss_to_earned_income_credit_phaseout_per_statute</code> | TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 1 affected households |</p>
+| Federal | 1996-2002 | 2026: 38629-38636 (<code>eitcr</code>) | The earned income credit's phaseout income never adds back a business or S corporation loss (the variable it reads is not set yet) | Statutory: part of the loss (50% in 1996-1997, 75% in 1998-2001) is added back. <code>add_back_self_employment_loss_to_earned_income_credit_phaseout_per_statute</code> | TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 100% of 1 affected households |</p>
 
 
 
