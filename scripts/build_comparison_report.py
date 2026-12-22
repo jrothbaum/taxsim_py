@@ -284,6 +284,24 @@ def main() -> None:
     print(f"wrote {args.out / 'comparisons.md'}", flush=True)
 
 
+def full_check_summary(out: Path) -> str:
+    """The paragraph summarizing `scripts/cps_full_state_check.py`'s every-household check, or nothing without it."""
+    path = out / "data" / "cps_full_state_check" / "summary.csv"
+    if not path.exists():
+        return ""
+    summary = pl.read_csv(path)
+    units, state_over, federal_over = (int(summary[c].sum()) for c in ("units", "state_over_1", "federal_over_1"))
+    early = int(summary.filter(pl.col("year") <= 1986)["federal_over_1"].sum())
+    first, last = summary["year"].min(), summary["year"].max()
+    return (
+        f"In short: in TAXSIM mode, every CPS household of every state for every year {first}-{last} ({units:,} state-year\n"
+        f"calculations) was checked against TAXSIM, and {state_over:,} differ in state tax by more than $1 "
+        f"({100 * (1 - state_over / units):.2f}% agree).\n"
+        f"Federal tax differs by more than $1 for {federal_over:,} households, {early:,} of them in {first}-1986.\n"
+        "The state-by-state counts are in `docs/data/cps_full_state_check/summary.csv`.\n\n"
+    )
+
+
 def write_page(args, taxsim: pl.DataFrame, policy: pl.DataFrame, base_year: int, first: int, last: int) -> None:
     federal = (
         taxsim.group_by("year")
@@ -330,7 +348,7 @@ states with a wage income tax.
 
 ## Against TAXSIM
 
-*TAXSIM mode* reproduces the executable, bugs included. *Statutory mode* follows the law, so it is expected to differ
+{full_check_summary(args.out)}*TAXSIM mode* reproduces the executable, bugs included. *Statutory mode* follows the law, so it is expected to differ
 where TAXSIM is wrong or out of date; each difference is listed in [TAXSIM errors and
 corrections](statutory_corrections.md).
 

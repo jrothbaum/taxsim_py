@@ -108,17 +108,17 @@ out, so taxsim mode and existing callers are unchanged.
 `scripts/cps_full_state_check.py` runs all 84,121 CPS ASEC tax units (the 2011 file, aged to each year) through the
 compiled TAXSIM and taxsim mode for each state and every year 1977-2026: 4,206,050 state-year households
 (`docs/data/cps_full_state_check/summary.csv`, with the differing households in `gaps_<year>.parquet`).
-**2,181 differ by more than $1 in state tax** (99.95% agree) and 3,154 in federal tax.
+**2,035 differ by more than $1 in state tax** (99.95% agree) and 1,843 in federal tax.
 
-**1977-2021 (not traced):** 1,952 households differ in state tax, 14 to 154 a year from 1990 on and 59 to
+**1977-2021 (not traced):** 1,813 households differ in state tax, 10 to 151 a year from 1990 on and 59 to
 89 a year in 1977-1982. 32 of the 51 jurisdictions have some. The largest clusters are California (274; 77 of them in
-2018), Montana (222), Maine (206; 105 in 2020), Vermont (197; mostly 1979-1982), Wisconsin (127; 30 in 2021), Minnesota
-(124), Missouri (109; 36 in 2017), New York (97), Massachusetts (88; 57 in 1977-79) and Virginia (88). Federal tax differs on 94
-to 166 households a year in 1977-1986 and 10 to 44 a year after, except 2008 (1,079: the recovery rebate described
-below). No cause has been identified for any of these.
+2018), Montana (222), Vermont (182; mostly 1979-1982), Maine (176; 104 in 2020), Wisconsin (127; 30 in 2021), Missouri
+(108; 36 in 2017), New York (97), Minnesota (93), Massachusetts (88; 57 in 1977-79) and Virginia (88). Federal tax differs
+on 93 to 166 households a year in 1977-1986 and 1 to 61 a year after (61 in 2008). No cause has been identified for any of
+these.
 
-**2022-2026:** **229** households differ by more than $1 in state tax (2022: 31, 2023: 16, 2024: 29,
-2025: 48, 2026: 105), and 29 of the 51 jurisdictions have none in any year. Federal tax differs on 81 (2026: 40, most of
+**2022-2026:** **222** households differ by more than $1 in state tax (2022: 28, 2023: 13, 2024: 29,
+2025: 48, 2026: 104), and 30 of the 51 jurisdictions have none in any year. Federal tax differs on 57 (2026: 40, most of
 them the 2026 build's unindexed values listed below). What remains, by state (households, largest gap):
 
 | State | Years | Households | What it is |
@@ -126,15 +126,15 @@ them the 2026 build's unindexed values listed below). What remains, by state (ho
 | CA | 2022, 2025-26 | 6; 33-39 | $1-3 differences; not traced |
 | NY | 2025-26 | 3-4, about $800 | single filers with dependents and high income (listed below) |
 | DC | 2023-26 | 1-11, up to $416 | joint returns with unemployment compensation (listed below) |
-| MN | 2022-23, 2026 | 1; 9 | one 2022 and one 2023 household (up to $1,006); 2026 spouse self-employment, $3-51 |
+| MN | 2023, 2026 | 1; 9 | one 2023 household (up to $295); 2026 spouse self-employment, $3-51 |
 | NJ | 2026 | 21, $2-4 | low-wage single filers; not traced |
-| VT | 2024 | 17, $2-3 | not traced |
+| VT | 2023-26 | 17 in 2024, $2-4; 1 in each other year | not traced |
 | WI | 2022-26 | 2-3, up to $295 | not traced one by one; earned income credit children through 2022 |
-| ME | 2022-26 | 1-2, up to $151 | property tax fairness credit; not traced further |
+| ME | 2022-26 | 1 a year, up to $151 | property tax fairness credit; not traced further |
 | MT | 2022-23 | 5; 2, up to $39 | not traced |
 | ID | 2022 | 6, $10 | a credit amount; not traced |
 | SC | 2026 | 5, up to $27 | not traced |
-| MI, MS, RI, AL, GA, IN, MD, CT, MA, WV, IL | scattered | 1-3 each | single households, mostly $3-$30; Illinois 2022 ($240), Maryland 2026 ($66) and West Virginia 2026 ($77) are the largest |
+| MI, MS, RI, AL, GA, IN, MD, CT, MA, IL | scattered | 1-3 each | single households, mostly $3-$30; Illinois 2022 ($240), Michigan ($164) and Maryland 2026 ($66) are the largest |
 
 ### Independent model commands
 
