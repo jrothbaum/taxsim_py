@@ -83,8 +83,9 @@ locally in the page through Pyodide; see [Browser](browser.md).
 
 - **Years:** federal tax 1960-2026, state tax 1977-2026. Other years raise an error.
 - **States:** all 50 states and DC. States without an income tax return 0.
-- **Inputs:** all of TAXSIM's inputs, with the same meanings and units
-  ([Inputs](inputs.md)).
+- **Inputs:** all of TAXSIM's inputs, with the same meanings and units, plus optional
+  finer ones: service-business S corporation income, retirement-plan deferrals and other
+  state and local taxes ([Inputs](inputs.md)).
 - **Speed:** a million mixed-state rows with marginal rates take about 7 seconds
   ([Performance](performance.md)).
 

@@ -16,6 +16,7 @@ Import these from `taxsim_py.engine.state`.
 | `tier_values(value, uppers, *columns, strict=False)` | Picking several values from the first tier whose upper bound is at least `value` (with `strict`, exceeds it, as TAXSIM `tablk`), with one lookup instead of a when/then chain per tier. |
 | `unemployment_total()` | Unemployment compensation as TAXSIM combines it (`max(ui, pui + sui)`). |
 | `household_income()` | TAXSIM's household-income total (`data(159)`) from raw inputs, with its two input adjustments from `state_adjustments.yaml`. |
+| `local_taxes()` | Real estate tax plus other state and local taxes (`proptax + othersalt`), for itemized deductions built from their parts. Credits and deductions limited to real property tax read `proptax`. |
 | `dividend_input_adjustment()` | The fixed amount TAXSIM adds to dividends (`data(12)`); use it instead of a literal `0.001`. |
 | `dividend_exclusion_addback(year)` | The federal dividend exclusion states add back to federal AGI (TAXSIM `divexc`); zero from 1987. |
 | `higher_earner_share(income)` | The higher earner's share of joint income (wages plus half the rest), as TAXSIM splits joint returns. |
@@ -138,6 +139,7 @@ Import payroll and self-employment calculations from
 
 | Function | Use it for |
 | --- | --- |
+| `payroll_wages(wages)` | An earner's payroll-tax wages: `pwages` or `swages` (if positive) plus that earner's elective deferrals. Income-tax wages stay `pwages`/`swages`. |
 | `oasdi_tax` | OASDI tax on wages up to the wage base. |
 | `hi_tax` | Medicare tax on wages. |
 | `remaining_room_oasdi_tax` | OASDI tax when wages have already consumed part of the wage base. |

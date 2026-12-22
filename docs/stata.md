@@ -119,7 +119,8 @@ summarize fiitax siitax fica
 
 If the data have no `taxsimid`, one is created from the observation number. `year` and
 `mstat` are required; `state` is 0 (no state tax) when absent, and absent dollar amounts are
-0. Variable names are TAXSIM's, listed under [Inputs](inputs.md). Input variables must be
+0. Variable names are TAXSIM's, listed under [Inputs](inputs.md), which also describes the
+optional `scorpprof`, `pdeferral`, `sdeferral` and `othersalt`. Input variables must be
 numeric; a missing value is an error unless you add `missing_to_zero`.
 
 The results are `fiitax siitax fica frate srate ficar tfica`, with `taxsim35`'s variable
