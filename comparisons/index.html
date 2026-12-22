@@ -1128,8 +1128,8 @@ about $90 per household when mixed with other states). A household "agrees" when
 states with a wage income tax.</p>
 <h2 id="against-taxsim">Against TAXSIM</h2>
 <p>In short: in TAXSIM mode, every CPS household of every state for every year 1977-2026 (4,206,050 state-year
-calculations) was checked against TAXSIM, and 2,035 differ in state tax by more than $1 (99.95% agree).
-Federal tax differs by more than $1 for 1,843 households, 1,272 of them in 1977-1986.
+calculations) was checked against TAXSIM, and 1,864 differ in state tax by more than $1 (99.96% agree).
+Federal tax differs by more than $1 for 1,838 households, 1,272 of them in 1977-1986.
 The state-by-state counts are in <code>docs/data/cps_full_state_check/summary.csv</code>.</p>
 <p><em>TAXSIM mode</em> reproduces the executable, bugs included. <em>Statutory mode</em> follows the law, so it is expected to differ
 where TAXSIM is wrong or out of date; each difference is listed in <a href="../statutory_corrections/">TAXSIM errors and
@@ -1435,8 +1435,8 @@ mode, the second statutory mode).</p>
 <td style="text-align: center;">100</td>
 <td style="text-align: center;">100</td>
 <td style="text-align: center;">100</td>
-<td style="text-align: center;">99</td>
-<td style="text-align: center;">98</td>
+<td style="text-align: center;">100</td>
+<td style="text-align: center;">100</td>
 <td style="text-align: center;">85</td>
 <td style="text-align: center;">23</td>
 <td style="text-align: center;">54</td>
@@ -1758,22 +1758,7 @@ mode, the second statutory mode).</p>
 </tbody>
 </table>
 <p>State-years where TAXSIM mode agrees for less than 95% of households:</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">State</th>
-<th style="text-align: center;">Year</th>
-<th style="text-align: center;">Share within $1</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">ME</td>
-<td style="text-align: center;">2020</td>
-<td style="text-align: center;">92%</td>
-</tr>
-</tbody>
-</table>
+<p>None.</p>
 <p>The full state-by-year values are in <a href="../data/comparison_taxsim.csv">comparison_taxsim.csv</a>.</p>
 <h2 id="against-policyengine-us">Against PolicyEngine-US</h2>
 <p>Statutory mode against PolicyEngine-US's TAXSIM interface for 2022-2026, on

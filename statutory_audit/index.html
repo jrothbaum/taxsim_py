@@ -999,8 +999,8 @@ in TAXSIM's tables differs from the published value, need a source to confirm th
 behavior is not actually wrong (a modelling choice, or a rule the inputs cannot decide), statutory mode is moved back to
 TAXSIM's behavior in both modes: the switch is removed (a switch exists only to let TAXSIM mode override the correct behavior to reproduce a bug) and listed at the end.</p>
 <ul>
-<li>Switches: 472. Logic errors (no confirmation needed): 392. Parameter errors verified against a primary
-  source: 51; partly verified: 28; still to verify: 1. Switch removed because TAXSIM's behavior
+<li>Switches: 474. Logic errors (no confirmation needed): 392. Parameter errors verified against a primary
+  source: 53; partly verified: 28; still to verify: 1. Switch removed because TAXSIM's behavior
   is not a bug: 4.</li>
 <li>Switches whose flip changes at least one household in the sample: 167. The rest change nobody in the sample.</li>
 </ul>
@@ -6221,6 +6221,28 @@ confirmed in part; <strong>unverified</strong> = a parameter error whose publish
 <td style="text-align: center;">verified</td>
 <td style="text-align: left;">the expense claimed on federal Form 2441, limited by earned income (self-employment included) as the federal credit is.</td>
 <td style="text-align: left;">Maryland Personal Tax Tip 50 (marylandtaxes.gov/forms/Personal_Tax_Tips/tip50.pdf): complete federal Form 2441 and transfer the child or dependent care expenses claimed there (not the credit) to Form 502 line 9, up to $3,000 for one child or $6,000 for two or more; Form 2441 limits the expenses to earned income, self-employment included</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>use_published_maine_fairness_credit_amounts_per_statute</code></td>
+<td style="text-align: center;">parameter</td>
+<td style="text-align: center;">ME</td>
+<td style="text-align: center;">0/200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">the published amounts.</td>
+<td style="text-align: left;">36 M.R.S. 5219-KK(1)(A), (1)(A-1) and (2) (legislature.maine.gov/statutes/36/title36sec5219-KK.html): benefit base $2,000 single, $2,600 joint or head of household with no more than 2 exemptions, $3,200 with 3 or more (tax years before 2018); $2,050 / $2,650 / $3,250 from 2018, fixed amounts with no multiplier; maximum credit $600 under 65 and $900 at 65 or older before 2018</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>add_back_maine_fairness_losses_by_line_per_statute</code></td>
+<td style="text-align: center;">logic</td>
+<td style="text-align: center;">ME</td>
+<td style="text-align: center;">0/200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">verified</td>
+<td style="text-align: left;">business losses, the combined rental, royalty and S corporation loss and a capital loss, for both credits.</td>
+<td style="text-align: left;">36 M.R.S. 5219-KK(1)(D)(1): income is federal AGI increased by trade or business losses, capital losses and any net loss from combining rental real estate and royalties, partnerships and S corporations, estates and trusts; the same income serves both credits on the 2020 Schedule PTFC/STFC (line 2d adds back the losses; business income is entered without losses)</td>
 <td style="text-align: left;"></td>
 </tr>
 </tbody>
