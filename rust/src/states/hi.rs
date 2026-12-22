@@ -252,12 +252,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &HiParams, t: &mut Trace) -> f64 {
 
     // ---- itemized deduction ---- Before 1987 rebuilt from the inputs.
     let raw_itemized = if y <= 1986 {
-        i.proptax + i.otheritem + i.mortgage + f.ded
+        i.local_taxes() + i.otheritem + i.mortgage + f.ded
     } else {
         let mut raw = f.salt_capped + i.mortgage;
         if y >= 2018 {
             // Hawaii does not cap the state and local tax deduction as the federal return does.
-            raw += (f.ded + i.proptax - (f.salt_capped - i.otheritem)).max(0.0);
+            raw += (f.ded + i.local_taxes() - (f.salt_capped - i.otheritem)).max(0.0);
         }
         raw
     };

@@ -239,7 +239,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NmParams, t: &mut Trace) -> f64 {
     // ---- federal values ----
     let (fed_itemizes, fed_deduc, fed_zbr, capgn, amex);
     if y <= 1986 {
-        fed_deduc = i.proptax + i.otheritem + i.mortgage + salt_ded;
+        fed_deduc = i.local_taxes() + i.otheritem + i.mortgage + salt_ded;
         fed_zbr = f.pre87.zbr;
         fed_itemizes = if y <= 1981 { fed_deduc > fed_zbr } else { f.forced_itemize };
         capgn = f.pre87.capgn;
@@ -421,7 +421,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NmParams, t: &mut Trace) -> f64 {
     statax -= credit;
     Detail {
         agi,
-        exemptions: exemp,
+        exemptions: exemp + elded,
         standard_deduction: stded,
         itemized_deductions: xitded,
         taxable_income: taxinc,

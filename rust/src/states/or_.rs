@@ -415,8 +415,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &OrParams, t: &mut Trace) -> f64 {
     let mut xtot = 0.0;
     if y >= 1991 {
         let xlin8 = match p.salt_cap {
-            Some(cap) => (cap / sep).min(i.proptax) + i.otheritem,
-            None => tx + i.proptax + i.otheritem,
+            Some(cap) => (cap / sep).min(i.local_taxes()) + i.otheritem,
+            None => tx + i.local_taxes() + i.otheritem,
         };
         xtot = xlin8 + i.mortgage + i.charity_cash;
         if let Some(l) = &p.itemized_limit {

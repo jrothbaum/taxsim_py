@@ -12,14 +12,15 @@ from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, federa
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
-    phaseout_steps,
-    dividend_input_adjustment,
-    itemize_choice,
     by_filing_status,
     checkpoint,
+    dividend_input_adjustment,
     household_income,
     interpolate_table,
+    itemize_choice,
+    local_taxes,
     net_earnings_by_spouse,
+    phaseout_steps,
     tier_values,
     unemployment_total,
     with_state_detail,
@@ -334,7 +335,7 @@ def _recapture_tiers(
 def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> pl.DataFrame:
     """Calculate New York income tax for each row."""
     # TAXSIM reads the federal earned income (`comnew(37)`), which counts other non-property income.
-    taxsim_earned = pl.col("earned_income") if behavior.exclude_nonproperty_income_from_federal_earned_income_per_statute else pl.col("federal_earned_income")
+    taxsim_earned = pl.col("federal_earned_income")
     # The child credit worksheet reads that earned income before the deduction for half the self-employment tax.
     effective_year, flate = resolve_state_year(year, behavior, NY_PARAMS)
     taxsim_child_earned = taxsim_earned + (pl.col("se_adjustment") if effective_year <= 2023 else 0.0)
@@ -367,7 +368,7 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
     # --- Federal values ---
     if y <= 1986:
-        deducp = pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage") + salt_ded
+        deducp = local_taxes() + pl.col("otheritem") + pl.col("mortgage") + salt_ded
         fed_zbr = by_filing_status({s: resolve_year(PRE1987_PARAMS["standard_deduction"][s], y) for s in _STATUSES})
         fed_itemizes = deducp > fed_zbr if y <= 1981 else itemize_choice(deducp > fed_zbr)
         fed_deduc = pl.when(fed_itemizes).then(deducp).otherwise(0.0)
@@ -380,7 +381,7 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             pl.min_horizontal(pl.col("charity_cash"), alim50)
         ).clip(0, None)
         if y <= 2017:
-            deducp = (pl.col("proptax") + pl.col("otheritem") + salt_ded).clip(0, None) + pl.col("mortgage") + fed_char
+            deducp = (local_taxes() + pl.col("otheritem") + salt_ded).clip(0, None) + pl.col("mortgage") + fed_char
         else:
             deducp = pl.col("itemized_deduction")
         fed_deduc = pl.when(fed_itemizes).then(pl.col("itemized_deduction")).otherwise(0.0)
@@ -453,10 +454,10 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         if p.in_effect("salt_cap") or (p.in_effect("taxsim_salt_cap") and not behavior.cap_new_york_state_tax_deduction_per_statute):
             # TAXSIM keeps the ten-thousand-dollar cap after the federal cap rises.
             cap_key = "salt_cap" if p.in_effect("salt_cap") else "taxsim_salt_cap"
-            sttax = pl.min_horizontal(p.num(cap_key) / sep, pl.col("proptax") + salt_ded)
+            sttax = pl.min_horizontal(p.num(cap_key) / sep, local_taxes() + salt_ded)
         else:
             sttax = pl.col("salt_capped") - pl.col("otheritem")
-        xitded = deducp + pl.col("proptax") - sttax
+        xitded = deducp + local_taxes() - sttax
         phase = (
             pl.when(is_single).then(p.num("itemized_limit_threshold", "single"))
             .when(is_hoh).then(p.num("itemized_limit_threshold", "head_of_household"))
@@ -623,7 +624,7 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         hcred = pl.when(status == "married_separate").then(0.0).otherwise(hcred)
     df = df.with_columns(ny_hcred=hcred)
     hcred = pl.col("ny_hcred")
-    df = df.with_columns(ny_after_household=(statax - hcred).clip(0, None))
+    df = df.with_columns(ny_after_household=(statax - hcred).clip(0, None), ny_hcred_taken=pl.min_horizontal(hcred, statax.clip(0, None)))
     statax = pl.col("ny_after_household")
 
     if y >= 1987:
@@ -891,7 +892,7 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         )
         taxbca = pl.col("ny_taxbca")
         df, (ctcred,) = checkpoint(df, ny_ctcred=pl.min_horizontal(precrd, (taxbca - pl.col("ccc") - pl.col("federal_elder")).clip(0, None)))
-        earned = taxsim_child_earned if not behavior.pay_new_york_empire_child_credit_per_statute else pl.col("earned_income")
+        earned = taxsim_child_earned if not behavior.pay_new_york_empire_child_credit_per_statute else pl.col("federal_earned_income")
         fift = e["refundable_rate"] * (earned - e["earned_income_floor"]).clip(0, None)
         remaining = precrd - ctcred
         ssmtax = e["payroll_rate"] * pl.min_horizontal(pl.lit(p.num("payroll_wage_base")), earned.clip(0, None))
@@ -925,6 +926,10 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     # Minimum income tax on preference items (none are inputs), less the
     # specific deduction and the tax after credits.
     df, (statax,) = checkpoint(df, ny_after_credits=statax)
+    credits = pl.col("ny_hcred_taken") + pcred + earncr + pl.col("ny_chcr") + eschcr + famref
+    if not behavior.report_state_credit_totals:
+        # TAXSIM's credit total adds the household credit twice, and its 2022 on routine never sets the total.
+        credits = credits + pl.col("ny_hcred_taken") if effective_year <= 2021 else pl.lit(0.0)
     if not behavior.charge_new_york_minimum_tax_on_preferences_only:
         # TAXSIM computes it after refundable credits, so a tax below the
         # negative specific deduction creates a minimum tax.
@@ -942,6 +947,6 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         property_credit=pcred,
         child_care_credit=pl.col("ny_chcr"),
         eic=earncr,
-        credits=hcred + pcred + earncr + pl.col("ny_chcr") + eschcr + famref,
+        credits=credits,
         rate=pl.col("ny_rt"),
     )

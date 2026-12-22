@@ -53,9 +53,29 @@ pub struct Inp {
     pub children_under_3: f64,
     pub children_under_4: f64,
     pub children_under_7: f64,
+    /// Service-business S corporation income, part of `scorp`.
+    pub scorpprof: f64,
+    /// Elective deferrals: payroll-tax wages beyond `pwages`/`swages`.
+    pub pdeferral: f64,
+    pub sdeferral: f64,
+    /// State and local taxes other than real estate tax and the state income tax.
+    pub othersalt: f64,
 }
 
 impl Inp {
+    /// Real estate tax plus other state and local taxes: the itemized taxes other than the state income or sales
+    /// tax. Deductions and credits limited to real property tax read `proptax` alone.
+    pub fn local_taxes(&self) -> f64 {
+        self.proptax + self.othersalt
+    }
+    /// An earner's payroll-tax wages: income-tax wages (if positive) plus elective deferrals.
+    pub fn payroll_wages(&self, spouse: bool) -> f64 {
+        if spouse {
+            self.swages.max(0.0) + self.sdeferral.max(0.0)
+        } else {
+            self.pwages.max(0.0) + self.pdeferral.max(0.0)
+        }
+    }
     pub fn fs(&self) -> Fs {
         let m = self.mstat;
         if (m == 1.0 || m == 3.0) && self.depx > 0.0 {
@@ -272,10 +292,12 @@ enum Rebate {
 
 struct StimulusRebate {
     per_filer: f64,
+    minimum_credit: f64,
     per_child: f64,
     phaseout_start: f64,
     phaseout_rate: f64,
     minimum_income: f64,
+    gross_income_threshold: [f64; 4],
 }
 
 struct MakingWorkPay {
@@ -317,6 +339,8 @@ pub struct FedParams {
     dep_min: f64,
     dep_add: f64,
     qbi: Option<Qbi>,
+    /// Excess business loss threshold (Form 461), doubled on a joint return.
+    excess_business_loss: Option<f64>,
     senior: Option<Senior>,
     salt_cap: Option<f64>,
     salt_phaseout: Option<SaltPhaseout>,
@@ -406,6 +430,8 @@ impl FedParams {
         let (single, joint, hoh) = (std_at("single")?, std_at("married_joint")?, std_at("head_of_household")?);
         let std_ded = [single, joint, joint / 2.0, hoh];
         let dep = YearParams::new(get(&inc_doc, "dependent_standard_deduction")?, year);
+        let ebl = YearParams::new(get(&inc_doc, "excess_business_loss")?, year);
+        let excess_business_loss = if ebl.in_effect("threshold")? { Some(ebl.f("threshold")?) } else { None };
 
         let qbi = if inc.in_effect("qbi_deduction_rate")? {
             let start = inc.value("qbi_phase_in_start", &[])?;
@@ -645,10 +671,12 @@ impl FedParams {
         let stimulus = match cr.opt("economic_stimulus_rebate")? {
             Some(e) => Some(StimulusRebate {
                 per_filer: num(get(e, "per_filer")?)?,
+                minimum_credit: num(get(e, "minimum_credit")?)?,
                 per_child: num(get(e, "per_child")?)?,
                 phaseout_start: num(get(e, "phaseout_start")?)?,
                 phaseout_rate: num(get(e, "phaseout_rate")?)?,
                 minimum_income: num(get(e, "minimum_income")?)?,
+                gross_income_threshold: status_direct(get(e, "gross_income_threshold")?)?,
             }),
             None => None,
         };
@@ -711,6 +739,7 @@ impl FedParams {
             aged_std: status_at(get(&inc_doc, "aged_standard_deduction")?, year)?,
             dep_min: dep.f("minimum")?,
             dep_add: dep.f("earned_income_addition")?,
+            excess_business_loss,
             qbi,
             senior,
             salt_cap: if itm.in_effect("salt_cap")? { Some(itm.f("salt_cap")?) } else { None },
@@ -734,7 +763,7 @@ impl FedParams {
             ctc,
             eitc: read_eitc(root, year)?,
             eitc_dylim: if year >= 1996 { num(params::resolve_year(get(&em_doc, "dylim")?, year)?)? } else { 0.0 },
-            eitc_loss_addback: if (1997..=2002).contains(&year) { em.f("loss_addback_share")? } else { 0.0 },
+            eitc_loss_addback: if em.in_effect("loss_addback_share")? { em.f("loss_addback_share")? } else { 0.0 },
             eitc_min_age: if year >= 1994 {
                 Some(num(params::resolve_year(get(&em_doc, "childless_minimum_age")?, year)?)?)
             } else {
@@ -827,6 +856,8 @@ pub struct Fed {
     pub taxable_income: f64,
     pub taxable_unemployment: f64,
     pub taxable_social_security: f64,
+    /// The net business loss beyond the threshold, disallowed in AGI.
+    pub excess_business_loss: f64,
     pub earned_income: f64,
     pub regular_tax: f64,
     /// TAXSIM's analytic federal marginal rate in percent (`comnew(72)`), which piggyback states report.
@@ -847,6 +878,8 @@ pub struct Fed {
     /// The credit for the elderly after its limit.
     pub elderly_credit: f64,
     pub ccc_expense: f64,
+    /// The earnings limit on child care expenses (Form 2441).
+    pub child_care_earnings_limit: f64,
     pub stimulus_rebate: f64,
     pub telephone_excise_credit: f64,
     pub wages: f64,
@@ -878,7 +911,11 @@ fn taxable_social_security(p: &SocialSecurity, fs: usize, benefits: f64, provisi
     if benefits > 0.0 { taxable } else { 0.0 }
 }
 
-fn qbi_deduction(q: &Qbi, i: &Inp, fs: Fs, taxable: f64, setax: &Payroll, div_f: f64, capgn: f64) -> f64 {
+/// Qualified business income deduction (Form 8995-A): each stream less half its own
+/// self-employment tax, professional and S corporation income phased out above the
+/// threshold, all streams combined with a net loss giving nothing, capped at the rate
+/// times taxable income less net capital gain.
+fn qbi_deduction(q: &Qbi, i: &Inp, fs: Fs, taxable: f64, setax: &Payroll, div_f: f64) -> f64 {
     let (mut start, mut end) = if fs == Fs::Joint { (q.start_joint, q.end_joint) } else { (q.start_other, q.end_other) };
     if fs == Fs::Separate {
         if let Some(s) = q.start_sep {
@@ -888,14 +925,13 @@ fn qbi_deduction(q: &Qbi, i: &Inp, fs: Fs, taxable: f64, setax: &Payroll, div_f:
             end = e;
         }
     }
-    let qbi_income = i.pbusinc.max(0.0) + i.sbusinc.max(0.0);
-    let professional = i.pprofinc.max(0.0) + i.sprofinc.max(0.0);
     let phased_share = 1.0 - ((taxable - start) / (end - start)).max(0.0).min(1.0);
-    let sstb_income = i.scorp + if professional > 0.0 { (professional - 0.5 * setax.setax_sstb).max(0.0) } else { 0.0 };
-    let sstb = if professional > 0.0 || i.scorp > 0.0 { q.rate * sstb_income * phased_share } else { 0.0 };
-    let qbi = if qbi_income > 0.0 { q.rate * (qbi_income - 0.5 * setax.setax_qbi).max(0.0) } else { 0.0 };
-    let cap = q.rate * (taxable - (capgn.max(0.0) + div_f)).max(0.0);
-    (sstb + qbi).min(cap)
+    let qualified = i.pbusinc + i.sbusinc - 0.5 * setax.setax_qbi;
+    let professional = i.pprofinc + i.sprofinc - 0.5 * setax.setax_sstb;
+    let combined = qualified + (i.scorp - i.scorpprof) + (professional + i.scorpprof) * phased_share;
+    let net_gain = i.ltcg.min(i.ltcg + i.stcg).max(0.0);
+    let cap = q.rate * (taxable - (net_gain + div_f)).max(0.0);
+    (q.rate * combined.max(0.0)).min(cap)
 }
 
 pub(crate) fn preferential_rate_tax(
@@ -931,8 +967,8 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
     // ---- payroll and income --------------------------------------------
     let (pay, wage_tax) = payroll(
         &PayrollInputs {
-            pwages: i.pwages,
-            swages: i.swages,
+            pwages: i.payroll_wages(false),
+            swages: i.payroll_wages(true),
             psemp: i.psemp,
             ssemp: i.ssemp,
             pbusinc: i.pbusinc,
@@ -961,7 +997,13 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
     // Qualified dividends join the preferential-rate base from 2003.
     let ltg = if year >= 2003 { net_ltcg + div_f } else { net_ltcg };
     let schedule_e = i.otherprop + i.scorp;
-    let income_before_ui = wages + i.intrec + gross_se - se_adjustment + capgn + div_f + i.pensions + schedule_e + i.nonprop;
+    // Form 461: a net business loss beyond the threshold is disallowed.
+    let excess_business_loss = match p.excess_business_loss {
+        Some(threshold) => (-(gross_se + schedule_e) - if joint { 2.0 * threshold } else { threshold }).max(0.0),
+        None => 0.0,
+    };
+    let income_before_ui =
+        wages + i.intrec + gross_se - se_adjustment + capgn + div_f + i.pensions + schedule_e + i.nonprop + excess_business_loss;
     let ui_total = i.ui.max(i.pui + i.sui);
     let ui_in_income = match &p.ui {
         UiExclusion::PerReturn(amount) => (ui_total - amount).max(0.0),
@@ -995,11 +1037,10 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
     }
     std_ded += p.aged_std[fsi] * i.aged_count();
     if dependent {
-        let earnings = wages + (gross_se + i.scorp).max(0.0) + p.dep_add;
-        std_ded = std_ded.min(p.dep_min.max(earnings));
+        std_ded = std_ded.min(p.dep_min.max(earned_income + p.dep_add));
     }
 
-    let salt_uncapped = i.proptax + ded;
+    let salt_uncapped = i.local_taxes() + ded;
     let salt_capped = match p.salt_cap {
         Some(cap) => {
             let mut cap_expr = cap / sepret;
@@ -1072,7 +1113,7 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
     let mut taxable_income = (agi - deduction - amex - senior).max(0.0);
     let qbi_ded = match &p.qbi {
         Some(q) => {
-            let d = qbi_deduction(q, i, fs, taxable_income, &pay, div_f, capgn);
+            let d = qbi_deduction(q, i, fs, taxable_income, &pay, div_f);
             taxable_income = (taxable_income - d).max(0.0);
             d
         }
@@ -1213,19 +1254,29 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
     };
     let num_qualifying = i.dep13.max(0.0).min(c.max_persons);
     let qualifying_expense = clip(i.childcare, 0.0, num_qualifying * c.max_expense);
-    let earned_cap = if i.mstat == 2.0 { i.pwages.min(i.swages) } else { wages };
+    // Form 2441 lines 4 and 5: wages plus Schedule SE line 3 less that spouse's share of the deduction for half the
+    // self-employment tax; on a joint return the lower spouse's.
+    let earned_cap = if i.mstat == 2.0 {
+        let primary_share = if pay.setax != 0.0 { pay.setax_primary / pay.setax } else { 0.0 };
+        let primary = i.pwages + i.psemp + i.pbusinc + i.pprofinc - primary_share * se_adjustment;
+        let secondary = i.swages + i.ssemp + i.sbusinc + i.sprofinc - (1.0 - primary_share) * se_adjustment;
+        primary.min(secondary)
+    } else {
+        wages + gross_se - se_adjustment
+    };
     let ccc_expense = qualifying_expense.min(earned_cap).max(0.0);
     let ccc_amount = ccc_rate * ccc_expense;
     let ccc = if c.refundable { ccc_amount.max(0.0) } else { ccc_amount.min(tax_before_credits.max(0.0)) };
 
     // Earned income credit.
-    // 2021 only: a separate return claims the credit with the single-filer parameters.
-    let eitc_fsi = if year == 2021 && fs == Fs::Separate { Fs::Single as usize } else { fsi };
+    // From 2021 a separate return with a qualifying child uses the single-filer schedule.
+    let eitc_fsi = if year >= 2021 && fs == Fs::Separate && num_children > 0.0 { Fs::Single as usize } else { fsi };
     let row = p.eitc[eitc_fsi][num_children as usize];
-    let phaseout_income = if year <= 2002 {
-        // Capital and Schedule E losses (and from 1997 part of a business loss) do not lower the phaseout income.
+    let phaseout_income = if (1996..=2001).contains(&year) {
+        // Modified AGI: capital and Schedule E losses, and part of a business (including S corporation) loss, do not
+        // lower the phaseout income.
         let business = gross_se + i.scorp;
-        agi - capgn.min(0.0) - schedule_e.min(0.0) - p.eitc_loss_addback * business.min(0.0)
+        agi - capgn.min(0.0) - i.otherprop.min(0.0) - p.eitc_loss_addback * business.min(0.0)
     } else {
         agi
     };
@@ -1310,7 +1361,8 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
                 let mut formula = ac.rate * (earned_income.max(0.0) - ac.floor).max(0.0);
                 if year <= 2017 && ideps >= 3.0 && formula < unused {
                     // The greater of the earnings formula and the employee payroll tax over the EITC.
-                    formula = formula.max((0.5 * (wage_tax + pay.setax) - eitc).max(0.0));
+                    let employee = p.pay.employee_wage_tax(wage_tax, i.payroll_wages(false), i.payroll_wages(true)) + 0.5 * pay.setax;
+                    formula = formula.max((employee - eitc).max(0.0));
                 }
                 let cap = match ac.max_per_child {
                     Some(max) => unused.min(max * ideps),
@@ -1322,7 +1374,7 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
                 // With enough children the unused credit is refundable up to the
                 // employee share of payroll tax beyond the earned income credit.
                 Some(minimum) if ideps >= minimum => {
-                    let limit = (0.5 * (wage_tax + pay.setax) - eitc).max(0.0);
+                    let limit = (p.pay.employee_wage_tax(wage_tax, i.payroll_wages(false), i.payroll_wages(true)) + 0.5 * pay.setax - eitc).max(0.0);
                     unused.min(limit)
                 }
                 _ => 0.0,
@@ -1372,18 +1424,17 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
             }
         }
     };
-    // 2008 economic stimulus rebate, limited by tax before the rebate.
+    // 2008 economic stimulus rebate, claimed as the recovery rebate credit (Recovery Rebate
+    // Credit Worksheet). Gross income, which counts no losses, is at least AGI; AGI stands in for it.
     let stimulus_rebate = match &p.stimulus {
         Some(e) if !dependent => {
-            let tax_after_credits = tax_before_credits - ccc - elderly_credit - odc;
-            let qualifies = wages + i.gssi > e.minimum_income || tax_after_credits > 1.0 || agi > std_ded;
-            if qualifies {
-                let phaseout = e.phaseout_rate * (agi - e.phaseout_start * adults).max(0.0);
-                let base = (tax_before_credits - ccc - odc).max(0.0).min(e.per_filer * adults);
-                (base + e.per_child * i.dep17 - phaseout).max(0.0)
-            } else {
-                0.0
-            }
+            let phaseout = e.phaseout_rate * (agi - e.phaseout_start * adults).max(0.0);
+            let liability = (tax_before_credits - ccc - elderly_credit).max(0.0);
+            let basic = liability.min(e.per_filer * adults);
+            let raised = earned_income + i.gssi >= e.minimum_income
+                || (liability > 0.0 && agi > e.gross_income_threshold[fsi]);
+            let credit = if raised { basic.max(e.minimum_credit * adults) + e.per_child * i.dep17 } else { basic };
+            (credit - phaseout).max(0.0)
         }
         _ => 0.0,
     };
@@ -1564,6 +1615,7 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
         taxable_income,
         taxable_unemployment: taxable_ui,
         taxable_social_security: taxable_ss,
+        excess_business_loss,
         earned_income,
         regular_tax,
         source_rate,
@@ -1577,6 +1629,7 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
         eitc_age_tested_before_filer_test,
         elderly_credit,
         ccc_expense,
+        child_care_earnings_limit: earned_cap,
         stimulus_rebate,
         telephone_excise_credit,
         wages,
@@ -1632,8 +1685,8 @@ impl Federal {
         fed.wages = i.pwages + i.swages;
         fed.federal_chcr = fed.pre87.chcr;
         let inputs = PayrollInputs {
-            pwages: i.pwages,
-            swages: i.swages,
+            pwages: i.payroll_wages(false),
+            swages: i.payroll_wages(true),
             psemp: i.psemp,
             ssemp: i.ssemp,
             pbusinc: i.pbusinc,

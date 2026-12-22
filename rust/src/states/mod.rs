@@ -292,11 +292,7 @@ pub fn household_income(i: &Inp, dividend_adjustment: f64) -> f64 {
             + i.gssi
             + i.transfers
             + i.intrec
-            + i.pbusinc
-            + i.pprofinc
-            + i.sbusinc
-            + i.sprofinc
-            + i.scorp
+            + (i.pbusinc + i.pprofinc + i.sbusinc + i.sprofinc + i.scorp).max(0.0)
             + i.otherprop
             + (i.stcg + i.ltcg).max(0.0)
             + 0.0)
@@ -352,7 +348,7 @@ pub fn federal_zero_bracket(y: i64, itemizes: bool, f: &Fed) -> f64 {
 
 /// Gross federal itemized deductions through 1986, including the state tax deduction.
 pub fn pre1987_gross_itemized(i: &Inp, f: &Fed) -> f64 {
-    f.ded + i.proptax + i.otheritem + i.mortgage + i.charity_cash
+    f.ded + i.local_taxes() + i.otheritem + i.mortgage + i.charity_cash
 }
 
 /// TAXSIM's `tablki` interpolation of `[threshold, value]` rows.

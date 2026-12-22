@@ -6,6 +6,7 @@ import polars as pl
 
 from taxsim_py.engine.inputs import aged_count, files_joint, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
+from taxsim_py.engine.payroll_tax import payroll_wages
 from taxsim_py.engine.state import phaseout_steps, with_state_detail, dividend_input_adjustment, unemployment_total
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
@@ -50,8 +51,9 @@ def compute_pa_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         pl.when(pl.col("page") < 60).then(head_share).otherwise(0.0)
         + pl.when(pl.col("sage") < 60).then(pensions - head_share).otherwise(0.0)
     )
+    # Pennsylvania compensation includes elective deferrals to retirement plans (PA-40 instructions, line 1a).
     income = (
-        pl.col("pwages").clip(0, None) + pl.col("swages").clip(0, None)
+        payroll_wages("pwages") + payroll_wages("swages")
         + pl.col("dividends") + dividend_adjustment + pl.col("intrec")
         + business.clip(0, None)
         + (pl.col("stcg") + pl.col("ltcg")).clip(0, None)

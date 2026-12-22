@@ -65,7 +65,7 @@ def compute_ga_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     rtexc = pl.min_horizontal(pl.col("agi"), rtmax * aged).clip(0, None)
     if p.in_effect("retirement_exclusion_earned_limit"):
         rtexc = pl.when(
-            pl.col("earned_income") > p.num("retirement_exclusion_earned_limit") * pl.col("ga_taxpayers")
+            pl.col("federal_earned_income") > p.num("retirement_exclusion_earned_limit") * pl.col("ga_taxpayers")
         ).then(0.0).otherwise(rtexc)
     eligible = aged > 0
     if p.in_effect("retirement_exclusion_earnings_cap"):

@@ -13,6 +13,7 @@ from taxsim_py.engine.state import (
     by_filing_status,
     household_income,
     interpolate_table,
+    local_taxes,
     taxsim_socsec,
     with_state_detail,
 )
@@ -84,7 +85,7 @@ def compute_ks_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             stded = by_filing_status(p.value("taxsim_standard_deduction"))
         taxsim_flat = 1998 <= effective_year <= 2020 and not behavior.add_kansas_aged_and_dependent_standard_deduction_per_statute
         if p.in_effect("dependent_standard_deduction_minimum") and not taxsim_flat:
-            limit = pl.max_horizontal(pl.lit(p.num("dependent_standard_deduction_minimum")), pl.col("earned_income"))
+            limit = pl.max_horizontal(pl.lit(p.num("dependent_standard_deduction_minimum")), pl.col("federal_earned_income"))
             stded = pl.when(is_dependent_filer()).then(pl.min_horizontal(stded, limit)).otherwise(stded)
         single_amount, married_amount = p.value("aged_standard_deduction")
         married_type = pl.col("filing_status").is_in(["married_joint", "married_separate"])
@@ -140,12 +141,12 @@ def compute_ks_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         ).otherwise(0.0)
     else:
         aifit_val = p.num("itemized_scaling")
-        txpaid = pl.col("proptax") + (pl.col("otheritem") if behavior.deduct_kansas_other_taxes_per_statute else 0.0)
+        txpaid = local_taxes() + (pl.col("otheritem") if behavior.deduct_kansas_other_taxes_per_statute else 0.0)
         xitded = pl.when(itemizing).then(aifit_val * (txpaid + pl.col("mortgage"))).otherwise(0.0)
 
     if effective_year >= 2021:
         # From 2021: itemized inputs, whether or not the return itemizes.
-        xitded = pl.col("proptax") + (pl.col("otheritem") if behavior.deduct_kansas_other_taxes_per_statute else 0.0) + pl.col("mortgage")
+        xitded = local_taxes() + (pl.col("otheritem") if behavior.deduct_kansas_other_taxes_per_statute else 0.0) + pl.col("mortgage")
 
     df = df.with_columns(ks_xitded=xitded)
     df = df.with_columns(ks_deduc=pl.max_horizontal(pl.col("ks_stded"), pl.col("ks_xitded")))

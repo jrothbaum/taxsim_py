@@ -71,6 +71,9 @@ def compute_mi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         if p.in_effect("pension_exclusion_joint_cap"):
             penexc = pl.when(is_joint).then(pl.min_horizontal(pensions, p.num("pension_exclusion_joint_cap"))).otherwise(penexc)
     penexc = pl.when(aged >= 1).then(penexc).otherwise(0.0)
+    # The detail standard deduction: in TAXSIM the pension subtraction or its tier amount; by statute the
+    # retirement subtraction taken.
+    detail_stded = penexc
     # From 1994, interest and dividends (and from 1997 capital gains) instead.
     divded = pl.lit(0.0)
     if p.in_effect("senior_investment_deduction_per_taxpayer"):
@@ -151,6 +154,7 @@ def compute_mi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             .otherwise(0.0)
         )
         subtr = pl.max_horizontal(stded_t, penex_t)
+        detail_stded = stded_t
         capinc = pl.col("dividends") + pl.col("intrec") + (pl.col("stcg") + pl.col("ltcg")).clip(0, None)
         old_deduction = p.num("senior_investment_deduction_per_taxpayer")
         subtr = pl.when((born < first) & (old_deduction > subtr)).then(pl.min_horizontal(capinc, pl.lit(old_deduction))).otherwise(subtr)
@@ -171,6 +175,7 @@ def compute_mi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             .otherwise(0.0)
         )
         pens = pl.max_horizontal(pens, tier_deduction, divded - ssben)
+        detail_stded = pl.max_horizontal(tier_deduction, penexc)
     if tiered:
         # Born after the second tier: the deduction less exemptions from the age.
         pens = pl.when(tier_three & reached).then((tier_amount - exemp).clip(0, None)).otherwise(pens)
@@ -180,6 +185,14 @@ def compute_mi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         cap = pl.when(is_joint).then(p.num("expanded_retirement_maximum", "joint")).otherwise(p.num("expanded_retirement_maximum", "single"))
         expanded = pl.min_horizontal(pl.col("pensions"), p.num("expanded_retirement_share") * cap)
         pens = pl.when(aged > 0).then(pl.max_horizontal(pens, expanded)).otherwise(pens)
+    if behavior.apply_michigan_retirement_tiers:
+        detail_stded = pens
+    # The federal itemized deductions taken; the 2021 on routine reports none.
+    federal_itemized = (
+        pl.col("pre1987_deduc") if y < 1987
+        else pl.when(pl.col("itemizes").cast(pl.Boolean)).then(pl.col("itemized_deduction")).otherwise(0.0)
+    )
+    detail_xitded = federal_itemized if y <= 2020 else pl.lit(0.0)
     taxinc = (agi - pens - exemp).clip(0, None)
     regtax = p.num("rate") * taxinc
     regtax = pl.when(is_dependent_filer() & (agi < dependent_exemption)).then(0.0).otherwise(regtax)
@@ -280,12 +293,12 @@ def compute_mi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     dependent_below_exemption = is_dependent_filer() & (agi < dependent_exemption)
     detail_exemp = pl.when(dependent_below_exemption).then(0.0).otherwise(exemp)
     detail_taxinc = pl.when(dependent_below_exemption).then(0.0).otherwise(taxinc)
-    detail_stded = p.num("senior_standard_deduction") * aged if p.in_effect("senior_standard_deduction") else pl.lit(0.0)
     return with_state_detail(
         df.with_columns(siitax=statax * flate),
         agi=agi,
         exemptions=detail_exemp,
         standard_deduction=detail_stded,
+        itemized_deductions=detail_xitded,
         taxable_income=detail_taxinc,
         property_credit=pcred,
         eic=earncr,

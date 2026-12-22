@@ -81,8 +81,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &PaParams, t: &mut Trace) -> f64 {
     };
     let taxable_pensions = (if i.page < 60.0 { head_share } else { 0.0 }) + (if i.sage < 60.0 { pensions - head_share } else { 0.0 });
     let business = i.psemp + i.ssemp + i.pbusinc + i.pprofinc + i.sbusinc + i.sprofinc;
-    let income = i.pwages.max(0.0)
-        + i.swages.max(0.0)
+    // Pennsylvania compensation includes elective deferrals to retirement plans (PA-40 instructions, line 1a).
+    let income = i.payroll_wages(false)
+        + i.payroll_wages(true)
         + i.dividends
         + p.dividend_adjustment
         + i.intrec

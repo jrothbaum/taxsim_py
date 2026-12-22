@@ -5,7 +5,7 @@ import polars as pl
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_joint, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
-from taxsim_py.engine.state import allocate_pensions, by_filing_status, dividend_input_adjustment, forced_standard, higher_earner_share, tier_values, unemployment_total, with_state_detail
+from taxsim_py.engine.state import allocate_pensions, by_filing_status, dividend_input_adjustment, forced_standard, higher_earner_share, local_taxes, tier_values, unemployment_total, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
@@ -95,7 +95,7 @@ def compute_de_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         ex = p.value("aged_low_income_exclusion")
         low_income = (
             (aged > 0)
-            & (pl.col("earned_income") < ex["earned_limit"] * aged)
+            & (pl.col("federal_earned_income") < ex["earned_limit"] * aged)
             & (pl.col("de_agi") <= ex["agi_limit"] * aged)
         )
         df = df.with_columns(
@@ -130,7 +130,7 @@ def compute_de_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
     # --- Itemized deduction --- Through 1986 the itemized inputs.
     if effective_year <= 1986:
-        df = df.with_columns(de_raw_itemized=pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage"))
+        df = df.with_columns(de_raw_itemized=local_taxes() + pl.col("otheritem") + pl.col("mortgage"))
     else:
         df = df.with_columns(de_raw_itemized=pl.col("salt_capped") + pl.col("mortgage"))
     if effective_year <= 1986:
@@ -144,7 +144,7 @@ def compute_de_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     elif effective_year >= 2019:
         # Property tax up to $10,000, mortgage interest and charity; no state income tax
         # and no other itemized deductions.
-        property_tax = pl.col("proptax")
+        property_tax = local_taxes()
         if effective_year < 2024 or behavior.cap_delaware_property_tax_deduction_per_statute:
             property_tax = pl.min_horizontal(property_tax, pl.lit(10000.0))
         df = df.with_columns(
@@ -153,8 +153,8 @@ def compute_de_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     elif p.in_effect("state_tax_deduction_cap"):
         # The federal itemized total less the state income tax inside its capped state and local part.
         sttax_cap = p.num("state_tax_deduction_cap") / pl.col("de_sep")
-        sttax = pl.min_horizontal(sttax_cap, pl.col("proptax") + pl.col("state_sales_or_income_tax_ded"))
-        room_after_proptax = sttax - pl.col("proptax")
+        sttax = pl.min_horizontal(sttax_cap, local_taxes() + pl.col("state_sales_or_income_tax_ded"))
+        room_after_proptax = sttax - local_taxes()
         df = df.with_columns(
             de_xitded_base=(
                 pl.col("itemized_before_limit")

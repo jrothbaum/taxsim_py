@@ -42,13 +42,13 @@ def compute_wa_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 pl.when(pl.col("filing_status") == "married_joint").then(joint).otherwise(single)
             ).otherwise(published)
         ceiling = published
-    income = pl.max_horizontal(pl.col("earned_income"), pl.col("agi"))
+    income = pl.max_horizontal(pl.col("federal_earned_income"), pl.col("agi"))
     if behavior.phase_out_washington_working_families_credit_per_statute:
         # RCW 82.08.0206(3)(b): the credit falls from its maximum starting 5,000 (2,500 with no children) below the ceiling,
         # at a rate set each year so the minimum credit is reached at the ceiling; rounded to the nearest dollar.
         reduced = maximum - (income - (ceiling - reduction_band)).clip(0, None) * (maximum - minimum) / reduction_band
         credit = pl.max_horizontal(pl.lit(minimum), reduced.round(0, mode="half_away_from_zero"))
-        eligible = (pl.col("eitc") > 0) & (income < ceiling) & (pl.col("earned_income") > 0)
+        eligible = (pl.col("eitc") > 0) & (income < ceiling) & (pl.col("federal_earned_income") > 0)
     else:
         # TAXSIM: its own rates from the same start, on federal AGI, with a floor of the minimum below the ceiling.
         rates = [float(v) for v in p.value("taxsim_working_families_credit_phaseout_rate")] if p.in_effect(

@@ -155,7 +155,7 @@ def compute_ri_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 stded = stded / sep
             dependent_limit = pl.max_horizontal(
                 pl.lit(p.num("dependent_standard_deduction_floor")),
-                pl.col("earned_income") + float(p["dependent_standard_deduction_earned_addition"]),
+                pl.col("federal_earned_income") + float(p["dependent_standard_deduction_earned_addition"]),
             )
             stded = pl.when(is_dependent_filer()).then(pl.min_horizontal(stded, dependent_limit)).otherwise(stded)
             deduc = pl.max_horizontal(stded, pl.col("itemized_deduction").clip(0, None))

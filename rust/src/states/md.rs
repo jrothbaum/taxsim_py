@@ -313,7 +313,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &MdParams, t: &mut Trace) -> f64 {
 
     // ---- AGI ----
     let chnum = i.depx.clamp(0.0, p.max_children);
-    let chexp = if y <= 1977 { 0.0 } else { (p.care_subtraction_per_child * chnum).min(i.childcare) };
+    // The expense claimed on federal Form 2441, limited by earnings as the federal credit is.
+    let chexp = if y <= 1977 { 0.0 } else { (p.care_subtraction_per_child * chnum).min(i.childcare).min(f.child_care_earnings_limit).max(0.0) };
     // Pension exclusion per taxpayer 65 or older, less Social Security benefits.
     let penexc = i.pensions.max(0.0).min((p.pension_exclusion * aged - i.gssi).max(0.0));
     let mut md_agi = f.agi - chexp - penexc;

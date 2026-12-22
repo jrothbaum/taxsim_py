@@ -9,13 +9,14 @@ from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_h
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
 from taxsim_py.engine.state import (
     allocate_pensions,
-    federal_zero_bracket,
-    phaseout_steps,
-    federal_dividend_exclusion_limit,
     by_filing_status,
-    REVERSE_FALLING_TABLE_WEIGHTS,
+    federal_dividend_exclusion_limit,
+    federal_zero_bracket,
     interpolate_table,
+    local_taxes,
+    phaseout_steps,
     pre1987_federal_itemizing,
+    REVERSE_FALLING_TABLE_WEIGHTS,
     split_agi,
     with_state_detail,
 )
@@ -61,6 +62,14 @@ def compute_md_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         chexp = pl.lit(0.0)
     else:
         chexp = pl.min_horizontal(p.num("child_care_subtraction_per_child") * chnum, pl.col("childcare"))
+        # The subtraction is the expense claimed on federal Form 2441, so it is limited by earnings as the federal credit
+        # is.
+        if behavior.limit_maryland_child_care_subtraction_by_federal_earnings:
+            earnings_limit = pl.col("child_care_earnings_limit")
+        else:
+            # TAXSIM limits it to wages (the lower spouse's on a joint return).
+            earnings_limit = pl.when(files_joint()).then(pl.min_horizontal("pwages", "swages")).otherwise(pl.col("pwages"))
+        chexp = pl.min_horizontal(chexp, earnings_limit).clip(0, None)
     # Pension exclusion per taxpayer 65 or older, less Social Security benefits.
     pex = p.num("pension_exclusion")
     penexc = pl.col("pensions").clip(0, (pex * aged_count() - pl.col("gssi")).clip(0, None))
@@ -185,14 +194,14 @@ def compute_md_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             # TAXSIM: the federal total less the state and local tax (capped at $10,000 with property tax
             # first) plus the property tax (also capped).
             salt_cap = FEDERAL_ITEMIZED.num("salt_cap") / pl.col("md_sep")
-            capsalt = pl.min_horizontal(salt_cap, pl.col("state_sales_or_income_tax_ded") + pl.col("proptax"))
-            capptax = pl.min_horizontal(salt_cap, pl.col("proptax"))
+            capsalt = pl.min_horizontal(salt_cap, pl.col("state_sales_or_income_tax_ded") + local_taxes())
+            capptax = pl.min_horizontal(salt_cap, local_taxes())
             xitded_base = (pl.col("itemized_deduction") - capsalt).clip(0, None) + capptax
             itemizing_gate = pl.col("itemizes") & (pl.col("itemized_deduction") > 0)
         if effective_year >= 2022 and not behavior.compute_maryland_itemized_deduction_from_2018_per_statute:
             # TAXSIM (2022 on): the federal total less the state and local tax above the cap.
             salt_cap = FEDERAL_ITEMIZED.num("salt_cap") / pl.col("md_sep")
-            excess_salt = (pl.col("proptax") + pl.col("state_sales_or_income_tax_ded") - salt_cap).clip(0, None)
+            excess_salt = (local_taxes() + pl.col("state_sales_or_income_tax_ded") - salt_cap).clip(0, None)
             xitded_base = (pl.col("itemized_deduction") - excess_salt).clip(0, None)
             itemizing_gate = pl.col("itemizes")
         if effective_year <= 2017 and not behavior.floor_maryland_itemized_deduction_at_zero:
@@ -395,8 +404,8 @@ def compute_md_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         pov1 = p.num("poverty_credit_income_base")
         pov2 = p.num("poverty_credit_income_per_additional_exemption")
         xlin3 = pov1 + pov2 * (exemps_count - 1.0)
-        xlin4 = pl.max_horizontal(pl.col("agi"), pl.col("earned_income"))
-        ptcr = pl.when((xlin3 >= xlin4) & ~is_dependent_filer()).then(p["poverty_credit_rate"] * pl.col("earned_income")).otherwise(0.0)
+        xlin4 = pl.max_horizontal(pl.col("agi"), pl.col("federal_earned_income"))
+        ptcr = pl.when((xlin3 >= xlin4) & ~is_dependent_filer()).then(p["poverty_credit_rate"] * pl.col("federal_earned_income")).otherwise(0.0)
         if effective_year >= 2022 and not behavior.apply_maryland_poverty_level_credit_without_eligibility_worksheet_per_statute:
             # TAXSIM pays the credit only where its worksheets 18A and 18A.1 set the flag `povelig`: a couple or a
             # filer with children who still owes tax after the nonrefundable earned income credit, or an unmarried
@@ -436,6 +445,7 @@ def compute_md_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         chref = pl.when(pl.col("agi") <= fagim).then((chcr - pl.col("md_taxbc")).clip(0, None)).otherwise(0.0)
         df = df.with_columns(md_statax=pl.col("md_statax") - chref)
 
+    detail_credits = None
     if effective_year in (2020, 2021) and not behavior.compute_maryland_earned_income_credit_per_statute:
         # TAXSIM 2020-21: an unmarried filer with no children gets back the whole tax less a $530 credit
         # (so pays nothing once the earned income credit is gone), and a $300 rebate in 2021.
@@ -457,6 +467,7 @@ def compute_md_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         credno = pl.min_horizontal(0.5 * c59 + (chcr if effective_year != 2021 else 0.0), taxbc)
         credref = refcr_t + chref + (chr_ * pl.col("federal_chcr") if effective_year == 2021 else 0.0)
         df = df.with_columns(md_statax=taxbc - credno - credref - rebate_t)
+        detail_credits = credno + credref
 
     ctc = pl.lit(0.0)
     if p.in_effect("child_tax_credit"):
@@ -473,6 +484,9 @@ def compute_md_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 ctc = (pl.col("dep6") * (float(credit["amount"]) - float(po["rate"]) * raw_steps)).clip(0, None)
         df = df.with_columns(md_statax=pl.col("md_statax") - ctc)
 
+    if effective_year >= 2022 and not behavior.report_state_credit_totals:
+        # TAXSIM's 2022 on routine overwrites its credit total with the child tax credit.
+        detail_credits = ctc
     df = df.with_columns(siitax=pl.col("md_statax") * flate)
     return with_state_detail(
         df,
@@ -483,6 +497,6 @@ def compute_md_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         taxable_income=pl.col("md_taxinc"),
         child_care_credit=chcr,
         eic=earncr + refcr,
-        credits=earncr + ptcr + refcr + chcr + chref + ctc + senior,
+        credits=detail_credits if detail_credits is not None else earncr + ptcr + refcr + chcr + chref + ctc + senior,
         rate=rate_expr,
     )

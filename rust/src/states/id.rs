@@ -202,7 +202,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &IdParams, t: &mut Trace) -> f64 {
 
     // ---- itemized deduction ---- Federal itemized deductions less the state tax share.
     let (raw_itemized, itemized_deduction) = if y <= 1986 {
-        let raw = i.proptax + i.otheritem + i.mortgage + salt;
+        let raw = i.local_taxes() + i.otheritem + i.mortgage + salt;
         (raw, raw)
     } else {
         (f.salt_capped + i.mortgage, f.itemized_deduction)

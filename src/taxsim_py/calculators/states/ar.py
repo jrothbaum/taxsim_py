@@ -7,7 +7,7 @@ import polars as pl
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, separate_divisor, taxpayer_count
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
-from taxsim_py.engine.state import by_filing_status, dividend_input_adjustment, federal_capital_gain_in_agi, forced_itemized, forced_standard, higher_earner_share, split_agi, with_state_detail
+from taxsim_py.engine.state import by_filing_status, dividend_input_adjustment, federal_capital_gain_in_agi, forced_itemized, forced_standard, higher_earner_share, local_taxes, split_agi, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
@@ -190,7 +190,7 @@ def compute_ar_tax(
     if 2018 <= effective_year <= 2021 and not behavior.count_arkansas_other_itemized_deductions_per_statute:
         # TAXSIM's 2018-2021 routines leave the other itemized deductions input out.
         other_items = pl.lit(0.0)
-    df = df.with_columns(ar_xitded_base=pl.col("proptax") + other_items + pl.col("mortgage"))
+    df = df.with_columns(ar_xitded_base=local_taxes() + other_items + pl.col("mortgage"))
     if 1991 <= effective_year <= 2017:
         if p.in_effect("itemized_limitation"):
             lim = p.value("itemized_limitation")

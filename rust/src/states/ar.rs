@@ -418,7 +418,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &ArParams, t: &mut Trace) -> f64 {
     };
 
     // ---- itemized deduction ----
-    let base = i.proptax + i.otheritem + i.mortgage;
+    let base = i.local_taxes() + i.otheritem + i.mortgage;
     let mut xitded = match &p.itemized_limit {
         Some(l) => {
             let phas = match &l.threshold_by_status {

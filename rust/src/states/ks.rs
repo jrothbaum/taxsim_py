@@ -329,12 +329,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &KsParams, t: &mut Trace) -> f64 {
     } else if y <= 2017 {
         if itemizing { p.scaling * (salt_plus_mortgage - salt_ded).max(0.0) } else { 0.0 }
     } else if itemizing {
-        p.scaling * (i.proptax + i.otheritem + i.mortgage)
+        p.scaling * (i.local_taxes() + i.otheritem + i.mortgage)
     } else {
         0.0
     };
     if y >= 2021 {
-        xitded = i.proptax + i.otheritem + i.mortgage;
+        xitded = i.local_taxes() + i.otheritem + i.mortgage;
     }
     let deduc = stded.max(xitded);
 

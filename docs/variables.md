@@ -109,6 +109,7 @@ New York columns, since its calculation does not set them.
 | `ccc` | 1960-2026 | Child and dependent care credit allowed, limited to tax. |
 | `ccc_expense` | 1987-2026 | Child care expenses that count for the credit, after the dollar and earned income limits. |
 | `ccc_uncapped` | 1960-2026 | Child and dependent care credit before the limit to tax. |
+| `child_care_earnings_limit` | 1977-2026 | Earnings limit on child care expenses (Form 2441), the lower spouse's on a joint return. |
 | `credit` | 1960-2026 | Through 1986 - nonrefundable credits (child care, general and elderly credits), limited to tax. |
 | `deduction_phaseout` | 1987-2026 | Reduction of itemized deductions for high income (the Pease limitation). |
 | `economic_stimulus_rebate` | 1960-2026 | 2008 economic stimulus rebate. |
@@ -120,10 +121,11 @@ New York columns, since its calculation does not set them.
 | `eitc_investment_income` | 1960-2026 | Investment income measured for the EITC limit. |
 | `elderly_credit` | 1987-2026 | Credit for the elderly, limited to tax. |
 | `elderly_credit_raw` | 1987-2026 | Credit for the elderly before the limit to tax. |
+| `excess_business_loss` | 1987-2026 | Net business loss beyond the Form 461 threshold, disallowed in AGI. |
 | `exemption_phaseout` | 1987-2026 | Personal exemptions lost to the high-income phase-out. |
 | `exemption_surtax` | 1987-2026 | 1988-1990 surtax recapturing the benefit of personal exemptions. |
 | `federal_chcr` | 1960-2026 | Federal child and dependent care credit as the states read it. |
-| `federal_earned_income` | 1987-2026 | Earned income - wages plus self-employment income, less the deduction for half of self-employment tax. |
+| `federal_earned_income` | 1960-2026 | Earned income - wages plus self-employment income, less the deduction for half of self-employment tax. |
 | `federal_elder` | 1960-2026 | Federal credit for the elderly as the states read it. |
 | `federal_source_rate` | 1960-2026 | Federal marginal rate on the income a state taxes, as some states use it. |
 | `itemized_before_limit` | 1960-2026 | Itemized deductions before the high-income limitation. |
@@ -595,6 +597,7 @@ Set by the states whose law has the item; the years are those in which any state
 | `ia_statj` | 1987-2026 | Tax on the joint return. |
 | `ia_statw` | 2019-2026 | The lower earner's tax when filing separately on a combined return. |
 | `ia_stded` | 1977-2026 | Standard deduction. |
+| `ia_taxbc_detail` | 1977-2026 | Tax before credits as the reported total credits are measured. |
 | `ia_taxinc` | 1977-2026 | Taxable income - after the federal tax and business income deductions and the standard or itemized deduction. |
 | `ia_taxinh` | 1977-2026 | The higher earner's taxable income on a split joint return. |
 | `ia_taxinw` | 1977-2026 | The lower earner's taxable income on a split joint return. |
@@ -846,6 +849,7 @@ Set by the states whose law has the item; the years are those in which any state
 | `ny_famded` | 1977-2026 | Family adjustment for married couples (years it existed). |
 | `ny_fed_agi` | 1977-2026 | Federal AGI as New York uses it. |
 | `ny_hcred` | 1977-2026 | Household credit. |
+| `ny_hcred_taken` | 1977-2026 | Household credit taken (limited to the tax). |
 | `ny_household_income_undeflated` | 1977-2026 | Household income for the real property tax credit, before deflation. |
 | `ny_pcred` | 1977-2026 | Real property tax credit. |
 | `ny_precrd` | 2018-2024 | 2018-2024 - the federal child tax credit, per child less the phase-out, for the Empire State child credit. |

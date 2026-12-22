@@ -323,11 +323,13 @@ pub fn tax(i: &Inp, f: &Fed, p: &ScParams, t: &mut Trace) -> f64 {
             taxable_income: taxinc,
             child_care_credit: chcr,
             rate: e.table.rate(taxinc),
+            // TAXSIM's credit total adds the child care deduction.
+            credits: chcr,
             ..Detail::default()
         };
         if let Some(food) = e.food_credit {
             statax -= (depx + txp) * food;
-            detail.credits = (depx + txp) * food;
+            detail.credits = (depx + txp) * food + chcr;
         } else if let Some((alone, with_dependents)) = e.aged_no_tax {
             let limit = if depx > 0.0 { with_dependents } else { alone };
             // TAXSIM returns before the worksheet for these returns.
@@ -362,7 +364,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &ScParams, t: &mut Trace) -> f64 {
             Some(cap) => cap / sep,
             None => f.salt_capped,
         };
-        let room = (cap - i.proptax).max(0.0);
+        let room = (cap - i.local_taxes()).max(0.0);
         tx = salt.min(itemized.max(0.0).min(room));
     }
     if !fed_itemizes {

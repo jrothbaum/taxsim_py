@@ -124,6 +124,9 @@ def _eitc_cases(year: int, eitc_params: pl.DataFrame) -> list[dict[str, Any]]:
                         depx=num_children,
                         dep18=num_children,
                         pwages=wages,
+                        # The 2008 rebate offsets the tax on itemizing the sales tax exactly, and TAXSIM's
+                        # round-off breaks the tie toward itemizing at scattered wages.
+                        oracle_divergent=year == 2008 and status == "married_joint" and num_children == 0 and wages in (15884, 15885),
                     )
                 )
     return rows
@@ -1005,7 +1008,9 @@ def _new_input_cases(year: int) -> list[dict[str, Any]]:
                 oracle_divergent=stale_minimum and pwages < 1000,
             )
         )
-    rows.append(case(year, "dependent filer with child", mstat=8, depx=1, dep13=1, dep17=1, dep18=1, pwages=12000))
+    # Before 1991 TAXSIM reads its EITC tables for a dependent filer (no taxpayers) past their bounds and pays $0.03;
+    # the credit then required joint, head of household or widow(er) status, so the law gives $0.
+    rows.append(case(year, "dependent filer with child", mstat=8, depx=1, dep13=1, dep17=1, dep18=1, pwages=12000, oracle_divergent=year <= 1990))
     # Earned income credit age limits for filers without children. The
     # oracle never applies the minimum age (its source and the law do).
     minimum_age = 19 if year == 2021 else 25

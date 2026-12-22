@@ -301,6 +301,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams, t: &mut Trace) -> f64 {
     let mut statax;
     let mut rate;
     let mut earncr = 0.0;
+    let mut taxbc = None;
     if y <= 1982 {
         statax = (p.table.tax(taxinc) - regcr).max(0.0);
         statax = joint_credit(p, statax, taxinc, businc, joint_eligible);
@@ -331,6 +332,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams, t: &mut Trace) -> f64 {
             }
         }
         statax += statb;
+        taxbc = Some(statax);
         statax = (statax - regcr).max(0.0);
         statax = (statax - excred).max(0.0);
         t.set("oh_statax", statax);
@@ -350,7 +352,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &OhParams, t: &mut Trace) -> f64 {
         statax = (statax - earncr).max(0.0);
     }
 
-    let mut credits = regcr + excred + earncr;
+    // The tax before credits less the tax after them, so the joint filing credit is included.
+    let mut credits = taxbc.map_or(regcr + excred + earncr, |taxbc| taxbc - statax);
     let mut chcr = chcr;
     if let Some(threshold) = p.no_tax_threshold {
         if taxinc <= threshold {

@@ -24,6 +24,23 @@ SEPRET_BY_STATUS = {
 }
 
 
+def child_care_earnings(behavior: BehaviorProfile, se_income: str = "gross_se_income") -> pl.Expr:
+    """Earned income that limits child care expenses before 1987; on a joint return, the lower spouse's (IRC 44A(e)(1)).
+
+    `se_income` names the column holding the return's self-employment and business income.
+    """
+    if not behavior.limit_child_care_expenses_by_each_spouses_earned_income:
+        # TAXSIM: wages and self-employment income, combined even on a joint return.
+        return (pl.col("wages") + pl.col("psemp") + pl.col("ssemp")).clip(0, None)
+    business = behavior.include_business_income_before_1987
+    spouses = [
+        pl.col(wages) + pl.col(semp) + ((pl.col(bus) + pl.col(prof)) if business else 0.0)
+        for wages, semp, bus, prof in (("pwages", "psemp", "pbusinc", "pprofinc"), ("swages", "ssemp", "sbusinc", "sprofinc"))
+    ]
+    single = pl.col("wages") + pl.col(se_income)
+    return pl.when(pl.col("mstat") == 2).then(pl.min_horizontal(spouses)).otherwise(single).clip(0, None)
+
+
 def compute_federal_income_tax_pre1987(
     df: pl.DataFrame | pl.LazyFrame,
     year: int,
@@ -42,7 +59,7 @@ def compute_federal_income_tax_pre1987(
     if FORCE_ITEMIZE not in (df.collect_schema().names() if isinstance(df, pl.LazyFrame) else df.columns):
         df = df.with_columns(pl.lit(None).alias(FORCE_ITEMIZE))
     for col in (
-        "proptax", "otheritem", "mortgage", "intrec", "psemp", "ssemp", "dividends", "stcg", "ltcg", "ui",
+        "proptax", "othersalt", "otheritem", "mortgage", "intrec", "psemp", "ssemp", "dividends", "stcg", "ltcg", "ui",
         "pui", "sui", "state_sales_or_income_tax_ded", "pensions", "gssi", "otherprop", "nonprop", "page", "sage",
         "pbusinc", "pprofinc", "sbusinc", "sprofinc", "scorp",
     ):
@@ -169,7 +186,7 @@ def compute_federal_income_tax_pre1987(
     # the state income or sales tax deduction (`data(50)`).
     zbr_expr = by_filing_status({status: resolve_year(p["standard_deduction"][status], year) for status in FILING_STATUSES})
     df = df.with_columns(
-        deduc=pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage") + pl.col("state_sales_or_income_tax_ded"),
+        deduc=pl.col("proptax") + pl.col("othersalt") + pl.col("otheritem") + pl.col("mortgage") + pl.col("state_sales_or_income_tax_ded"),
         zbr=zbr_expr,
     )
     # From 1982 a forced choice (`data(4)`) overrides itemizing; through 1981
@@ -315,8 +332,8 @@ def compute_federal_income_tax_pre1987(
     expense_cap = p.num("child_care_credit_expense_cap")
     df = df.with_columns(
         chmax=expense_cap * pl.col("dep13").clip(0, 2),
-        chwage=pl.col("wages").clip(0, None),
-    )
+        chwage=child_care_earnings(behavior),
+    ).with_columns(child_care_earnings_limit=pl.col("chwage"))
     df = df.with_columns(child_expense=pl.min_horizontal(pl.col("chmax"), pl.col("chwage"), pl.col("childcare")))
     ccc = p.value("child_care_credit_rate")
     if not isinstance(ccc, dict):
@@ -562,6 +579,7 @@ def compute_federal_income_tax_pre1987(
         fiitax=pl.col("tax_after_mintax") - pl.col("earncr"),
         taxable_income=pl.col("taxable_income_for_bracket"),
         earned_income=pl.col("earned"),
+        federal_earned_income=pl.col("earned"),
         regular_tax=pl.col("regtax"),
         pre1987_taxbc=pl.col("taxbc"),
         pre1987_chcr=pl.col("chcr"),
@@ -616,12 +634,14 @@ def compute_federal_income_tax_pre1987(
         "taxable_social_security",
         "taxable_income",
         "earned_income",
+        "federal_earned_income",
         "regular_tax",
         "fiitax",
         "credit",
         "pre1987_taxbc",
         "pre1987_chcr",
         "federal_chcr",
+        "child_care_earnings_limit",
         "pre1987_earncr",
         "pre1987_almtax",
         "pre1987_pretax",

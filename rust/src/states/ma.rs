@@ -217,7 +217,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &MaParams, t: &mut Trace) -> f64 {
     let semp = i.psemp + i.ssemp + i.pwages.min(0.0) + i.swages.min(0.0);
     let business_h = i.pbusinc + i.pprofinc;
     let business_w = i.sbusinc + i.sprofinc;
-    let d17 = semp + business_h + business_w;
+    // From 2022 the federal excess business loss is disallowed here too.
+    let d17 = semp + business_h + business_w + if y >= 2022 { f.excess_business_loss } else { 0.0 };
     let ui_total = unemployment_total(i);
 
     // ---- exemptions ----
@@ -510,7 +511,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MaParams, t: &mut Trace) -> f64 {
     Detail {
         agi: ma_agi,
         exemptions: exemp,
-        taxable_income: taxbin + ainc + cinc - fica,
+        taxable_income: taxbin + ainc + cinc,
         child_care_credit: state_chcr,
         eic: earncr,
         credits: ntscr + txcr + scred + earncr + dependent_credit + circuit_breaker,

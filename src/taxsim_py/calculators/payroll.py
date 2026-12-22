@@ -5,14 +5,14 @@ from __future__ import annotations
 import polars as pl
 
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
-from taxsim_py.engine.payroll_tax import PAYROLL_ITEMS, allocated_self_employment_items, taxsim_payroll
+from taxsim_py.engine.payroll_tax import DEFERRALS, PAYROLL_ITEMS, allocated_self_employment_items, taxsim_payroll
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import by_filing_status, with_defaults
 
 PAYROLL_TAX_PARAMS = load_yaml(PARAMETERS_ROOT / "national" / "payroll_tax.yaml")
 
 FILING_STATUSES = ["single", "married_joint", "married_separate", "head_of_household"]
-PAYROLL_INPUTS = tuple(name for names in PAYROLL_ITEMS for name in names)
+PAYROLL_INPUTS = (*(name for names in PAYROLL_ITEMS for name in names), *DEFERRALS.values())
 
 
 def payroll_parts(year: int, behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> dict[str, pl.Expr]:
@@ -23,11 +23,14 @@ def payroll_parts(year: int, behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> dic
         # The 2026 build gives separate returns the single threshold.
         thresholds["married_separate"] = thresholds["single"]
     threshold_expr = by_filing_status(thresholds)
+    se_oasdi_rate = p.num("se_oasdi_rate")
+    if p.in_effect("taxsim_se_oasdi_rate") and not behavior.use_holiday_self_employment_oasdi_rate_per_statute:
+        se_oasdi_rate = p.num("taxsim_se_oasdi_rate")
     return taxsim_payroll(
         wage_base=p.num("oasdi_wage_base"),
         hi_wage_base=p.num("hi_wage_base"),
         oasdi_rate=p.num("oasdi_rate_combined"),
-        se_oasdi_rate=p.num("se_oasdi_rate"),
+        se_oasdi_rate=se_oasdi_rate,
         hi_rate=p.num("se_hi_rate"),
         wage_hi_rate=p.num("hi_rate_combined"),
         net_earnings_factor=p.num("se_net_earnings_factor"),

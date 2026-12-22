@@ -6,12 +6,13 @@ from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_joint, files_separate, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
-    forced_standard,
-    split_agi,
     by_filing_status,
     checkpoint,
     dividend_exclusion_addback,
+    forced_standard,
+    local_taxes,
     pre1987_federal_itemizing,
+    split_agi,
     unemployment_total,
     with_state_detail,
 )
@@ -106,12 +107,12 @@ def compute_ms_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if y <= 1986:
         deducp, _, _ = pre1987_federal_itemizing(y)
     elif y <= 2017:
-        deducp = (pl.col("proptax") + pl.col("otheritem") + salt_ded).clip(0, None) + pl.col("mortgage") + fed_char
+        deducp = (local_taxes() + pl.col("otheritem") + salt_ded).clip(0, None) + pl.col("mortgage") + fed_char
     else:
         deducp = pl.col("itemized_deduction")
     if y >= 2021 and not behavior.use_mississippi_federal_itemized_deductions_from_2021:
         # TAXSIM adds up property tax (capped), mortgage interest and a few other items itself, no state tax.
-        deducp = pl.min_horizontal(pl.lit(10_000.0) / sep, pl.col("proptax")) + pl.col("mortgage")
+        deducp = pl.min_horizontal(pl.lit(10_000.0) / sep, local_taxes()) + pl.col("mortgage")
     if y < 1992:
         xitded = deducp
     elif y >= 2021 and not behavior.use_mississippi_federal_itemized_deductions_from_2021:

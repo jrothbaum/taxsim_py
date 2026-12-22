@@ -123,6 +123,15 @@ def unemployment_total() -> pl.Expr:
     return pl.max_horizontal(pl.col("ui"), pl.col("pui") + pl.col("sui"))
 
 
+def local_taxes() -> pl.Expr:
+    """Real estate tax plus other state and local taxes (`othersalt`).
+
+    The itemized taxes other than the state income or sales tax. Deductions
+    and credits limited to real property tax read `proptax` alone.
+    """
+    return pl.col("proptax") + pl.col("othersalt")
+
+
 def federal_capital_gain_in_agi(year: int, flate: float = 1.0) -> pl.Expr:
     """Net capital gain in federal AGI (TAXSIM `comnew(6)`) in the state frame's (deflated) dollars."""
     if year <= 1986:
@@ -136,12 +145,15 @@ def dividend_input_adjustment() -> float:
     return float(_ADJUSTMENT_PARAMS["household_income_dividend_adjustment"])
 
 
-def household_income(behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> pl.Expr:
+def household_income(behavior: BehaviorProfile = TAXSIM_BEHAVIOR, scorp: pl.Expr | None = None) -> pl.Expr:
     """TAXSIM's household-income total (`data(159)`) from raw inputs.
 
+    `scorp` is all S corporation income, by default the `scorp` column as the
+    calculators see it (with `scorpprof` added in).
+
     Sums positive wages, dividends, pensions, unemployment compensation,
-    Social Security benefits, transfers, interest, self-employment, business
-    and S corporation income, other property income and positive net capital
+    Social Security benefits, transfers, interest, self-employment income, net
+    business and S corporation income (if positive), other property income and positive net capital
     gains, plus TAXSIM's input adjustments (in statutory mode only the
     dividend one). Other non-property income is not included, nor (in
     TAXSIM mode) self-employment income.
@@ -153,6 +165,8 @@ def household_income(behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> pl.Expr:
     self_employment = (
         pl.col("psemp") + pl.col("ssemp") if behavior.include_self_employment_in_household_income else pl.lit(0.0)
     )
+    if scorp is None:
+        scorp = pl.col("scorp")
     return self_employment + (
         pl.col("pwages").clip(0, None)
         + pl.col("swages").clip(0, None)
@@ -163,7 +177,7 @@ def household_income(behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> pl.Expr:
         + pl.col("gssi")
         + pl.col("transfers")
         + pl.col("intrec")
-        + pl.col("pbusinc") + pl.col("pprofinc") + pl.col("sbusinc") + pl.col("sprofinc") + pl.col("scorp")
+        + (pl.col("pbusinc") + pl.col("pprofinc") + pl.col("sbusinc") + pl.col("sprofinc") + scorp).clip(0, None)
         + pl.col("otherprop")
         + (pl.col("stcg") + pl.col("ltcg")).clip(0, None)
         + record_adjustment
@@ -388,7 +402,7 @@ def pre1987_federal_itemizing(year: int) -> tuple[pl.Expr, pl.Expr, pl.Expr]:
     calculator reports them.
     """
     gross = (
-        pl.col("state_sales_or_income_tax_ded") + pl.col("proptax") + pl.col("otheritem")
+        pl.col("state_sales_or_income_tax_ded") + local_taxes() + pl.col("otheritem")
         + pl.col("mortgage") + pl.col("charity_cash")
     )
     return gross, pl.col("pre1987_itemizes"), pl.col("pre1987_zbr")

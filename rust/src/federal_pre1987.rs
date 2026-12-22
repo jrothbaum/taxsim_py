@@ -276,7 +276,7 @@ pub fn pre1987(i: &Inp, ded: f64, forced_itemize: bool, p: &Pre87Params) -> Fed 
 
     // Itemized deduction and the zero-bracket amount.
     let zbr = p.zbr[fsi];
-    let deduc = i.proptax + i.otheritem + i.mortgage + ded;
+    let deduc = i.local_taxes() + i.otheritem + i.mortgage + ded;
     let itemizes = if year <= 1981 { deduc > zbr } else { forced_itemize };
     let excess = if itemizes { deduc - zbr } else { 0.0 };
     let exemps_count = i.taxpayer_count() + i.depx + i.aged_count();
@@ -351,7 +351,13 @@ pub fn pre1987(i: &Inp, ded: f64, forced_itemize: bool, p: &Pre87Params) -> Fed 
 
     // ---- credits -----------------------------------------------------------------------
     let chmax = p.care_expense_cap * clip(i.dep13, 0.0, 2.0);
-    let chwage = wages.max(0.0);
+    // Earned income, on a joint return the lower spouse's (IRC 44A(e)(1)).
+    let chwage = if i.mstat == 2.0 {
+        (i.pwages + i.psemp + i.pbusinc + i.pprofinc).min(i.swages + i.ssemp + i.sbusinc + i.sprofinc)
+    } else {
+        wages + i.psemp + i.ssemp + i.pbusinc + i.pprofinc + i.sbusinc + i.sprofinc
+    }
+    .max(0.0);
     let child_expense = chmax.min(chwage).min(i.childcare);
     let ccc_rate = match &p.care_rate {
         CareRate::Flat(rate) => *rate,
@@ -509,6 +515,7 @@ pub fn pre1987(i: &Inp, ded: f64, forced_itemize: bool, p: &Pre87Params) -> Fed 
     }
 
     Fed {
+        child_care_earnings_limit: chwage,
         itemizes: false,
         pre87: Pre87 {
             credit,

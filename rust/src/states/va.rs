@@ -333,7 +333,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &VaParams, t: &mut Trace) -> f64 {
                 (Some(factor), Threshold::ByStatus(t)) => l.index * t[fs as usize] * factor[fs as usize],
             };
             let ag = fed_agi.max(0.0);
-            let xtot = salt + i.proptax + i.mortgage + i.charity_cash;
+            let xtot = salt + i.local_taxes() + i.mortgage + i.charity_cash;
             let xconst = (l.share * xtot).min(l.rate * (ag - phas92));
             let limited = (itemized - (xtot - xconst) / xtot * salt).max(0.0);
             if fed_itemizes && ag >= phas92 && ag > phas92 && xtot > 0.0 {
@@ -341,13 +341,13 @@ pub fn tax(i: &Inp, f: &Fed, p: &VaParams, t: &mut Trace) -> f64 {
             }
         }
     } else if y == 2018 {
-        let other = i.proptax + i.otheritem;
+        let other = i.local_taxes() + i.otheritem;
         let cap = p.salt_cap.unwrap_or(0.0);
         let stt = salt.min((cap / sep).min(other + salt) - other);
         xitded = if fed_itemizes { f.itemized_before_limit - stt } else { 0.0 };
     } else {
         let l = p.itemized_late.as_ref().expect("itemized limit from 2019");
-        let deduc1 = i.charity_cash + salt + i.proptax + i.otheritem + i.mortgage;
+        let deduc1 = i.charity_cash + salt + i.local_taxes() + i.otheritem + i.mortgage;
         let threshold = l.threshold[fs as usize];
         let sttax = (p.salt_cap.unwrap_or(0.0) / sep).min(salt);
         let dedphs = (l.rate * (fed_agi - threshold)).min(l.share * (deduc1 - salt + sttax).max(0.0));

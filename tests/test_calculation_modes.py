@@ -68,9 +68,8 @@ def test_taxsim_mode_retains_compiled_self_employment_behavior() -> None:
         _self_employment_cases(), calculation_mode=CalculationMode.TAXSIM
     )
 
-    # Representative taxsim2026.exe results guard backward compatibility. The
-    # 2026 build fixed the wage-base coordination and loss handling that
-    # taxsim2024.exe got wrong; only the $400 Schedule SE minimum remains.
+    # Representative taxsim2026.exe results; of the self-employment corrections,
+    # only the $400 Schedule SE minimum applies to them.
     assert result.get_column("fica").to_list() == pytest.approx(
         [23_063.50, 24_835.98, 42.38865, 0.0], abs=0.01
     )

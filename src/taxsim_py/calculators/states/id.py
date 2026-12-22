@@ -6,7 +6,7 @@ from taxsim_py.calculators.federal_pre1987 import PRE1987_PARAMS
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
-from taxsim_py.engine.state import by_filing_status, federal_zero_bracket, forced_standard, household_income, unemployment_total, with_state_detail
+from taxsim_py.engine.state import by_filing_status, federal_zero_bracket, forced_standard, household_income, local_taxes, unemployment_total, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
@@ -30,7 +30,7 @@ def compute_id_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     df = df.with_columns(id_agi=pl.col("agi"))
     if effective_year >= 1978:
         cc_cap = p.num("child_care_deduction_per_dependent") * pl.min_horizontal(pl.col("depx"), 2.0)
-        cc_ded = pl.min_horizontal(pl.col("childcare"), pl.col("earned_income"), cc_cap)
+        cc_ded = pl.min_horizontal(pl.col("childcare"), pl.col("federal_earned_income"), cc_cap)
         df = df.with_columns(id_agi=pl.col("id_agi") - cc_ded)
         if effective_year >= 1984:
             df = df.with_columns(id_agi=pl.col("id_agi") - pl.col("taxable_social_security"))
@@ -45,7 +45,7 @@ def compute_id_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     # tax share. Before 1987 they are rebuilt from the inputs.
     if effective_year <= 1986:
         df = df.with_columns(
-            id_raw_itemized=pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage")
+            id_raw_itemized=local_taxes() + pl.col("otheritem") + pl.col("mortgage")
             + pl.col("state_sales_or_income_tax_ded")
         )
         id_itemized_deduction = pl.col("id_raw_itemized")
@@ -58,7 +58,7 @@ def compute_id_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         # stand: it keeps what fits under the cap after property tax.
         cap = 10000.0 / pl.col("id_sep")
         state_tax = pl.col("state_sales_or_income_tax_ded")
-        removed = pl.when(state_tax + pl.col("proptax") > cap).then((cap - pl.col("proptax")).clip(0, None)).otherwise(state_tax)
+        removed = pl.when(state_tax + local_taxes() > cap).then((cap - local_taxes()).clip(0, None)).otherwise(state_tax)
         df = df.with_columns(id_xitded=(pl.col("itemized_before_limit") - removed).clip(0, None))
 
     if 1991 <= effective_year <= 2017:
@@ -155,7 +155,7 @@ def compute_id_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             df = df.with_columns(id_stded=pl.col("id_stded") + amount * aged)
     if effective_year >= 1987:
         minimum = p.num("dependent_standard_deduction_minimum")
-        limit = pl.max_horizontal(pl.lit(minimum), pl.col("earned_income") + p["dependent_standard_deduction_earned_addition"])
+        limit = pl.max_horizontal(pl.lit(minimum), pl.col("federal_earned_income") + p["dependent_standard_deduction_earned_addition"])
         if effective_year >= 2010 and not behavior.limit_idaho_dependent_standard_deduction_per_statute:
             # TAXSIM's worksheet leaves a dependent filer with no standard deduction from 2010.
             limit = pl.lit(0.0)

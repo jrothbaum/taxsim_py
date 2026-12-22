@@ -305,9 +305,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams, t: &mut Trace) -> f64 {
     let alim50 = if y == 2020 || y == 2021 { 1.0e20 } else { 0.5 * agix };
     let fed_char = (if fed_agi < 0.0 { 0.0 } else { i.charity_cash.min(alim50) }).max(0.0);
     let deducp = if y <= 1986 {
-        i.proptax + i.otheritem + i.mortgage + salt_ded
+        i.local_taxes() + i.otheritem + i.mortgage + salt_ded
     } else if y <= 2017 {
-        (i.proptax + i.otheritem + salt_ded).max(0.0) + i.mortgage + fed_char
+        (i.local_taxes() + i.otheritem + salt_ded).max(0.0) + i.mortgage + fed_char
     } else {
         f.itemized_deduction
     };
@@ -359,6 +359,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams, t: &mut Trace) -> f64 {
     let split_stded = if y >= 1981 { stdh + stdw } else { stded };
     let mut rate = 0.0;
     let mut table_tax = 0.0;
+    // Filing separately on the joint return: the two deductions and the two taxable incomes.
+    let mut separate = None;
     let mut statax = match &p.table {
         Table::TwoRate(t) => {
             let gains = (i.ltcg + i.stcg).max(0.0);
@@ -382,6 +384,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams, t: &mut Trace) -> f64 {
             let split_tax = b.tax((agih - dedh - exemph).max(0.0)) + b.tax((agiw - dedw - exempw).max(0.0));
             rate = if is_joint { b.rate((agiw - dedw - exempw).max(0.0)) } else { b.rate(taxinc) };
             if is_joint {
+                if split_tax < tax {
+                    separate = Some((agih - dedh - exemph).max(0.0) + (agiw - dedw - exempw).max(0.0));
+                }
                 tax = tax.min(split_tax);
             }
             tax
@@ -435,9 +440,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &MtParams, t: &mut Trace) -> f64 {
     Detail {
         agi,
         exemptions: exemp,
-        standard_deduction: if is_joint && y >= 1981 { split_stded } else { stded },
+        standard_deduction: if separate.is_some() { stdh + stdw } else { stded },
         itemized_deductions: xitded,
-        taxable_income: taxinc,
+        taxable_income: separate.unwrap_or(taxinc),
         property_credit: reported_pcred,
         eic: earncr,
         credits: cgcred + reported_pcred + howcrd + earncr,

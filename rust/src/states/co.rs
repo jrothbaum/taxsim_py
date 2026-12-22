@@ -519,8 +519,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &CoParams, t: &mut Trace) -> f64 {
             if y >= 2018 {
                 // Only the state tax that fits under the federal cap on state and local taxes was deducted.
                 let capped_taxes = f.salt_capped - i.otheritem;
-                if state_tax + i.proptax > capped_taxes {
-                    state_tax = (capped_taxes - i.proptax).max(0.0);
+                if state_tax + i.local_taxes() > capped_taxes {
+                    state_tax = (capped_taxes - i.local_taxes()).max(0.0);
                 }
             }
             ti += state_tax.min(f.itemized_deduction);

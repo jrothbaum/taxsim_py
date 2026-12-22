@@ -7,7 +7,7 @@ import polars as pl
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_single, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
-from taxsim_py.engine.state import split_agi, by_filing_status, dividend_exclusion_addback, forced_standard, higher_earner_share, household_income, tier_values, unemployment_total, with_state_detail
+from taxsim_py.engine.state import by_filing_status, dividend_exclusion_addback, forced_standard, higher_earner_share, household_income, local_taxes, split_agi, tier_values, unemployment_total, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
@@ -118,7 +118,7 @@ def compute_dc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     # allowed itemized totals are equal, so they are rebuilt from the inputs.
     if effective_year <= 1986:
         df = df.with_columns(
-            dc_raw_itemized=pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage")
+            dc_raw_itemized=local_taxes() + pl.col("otheritem") + pl.col("mortgage")
             + pl.col("state_sales_or_income_tax_ded")
         )
     else:
@@ -150,22 +150,22 @@ def compute_dc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         if not behavior.deduct_district_of_columbia_other_itemized_with_state_taxes:
             # TAXSIM counts property tax and the state tax only in the cap, and lets the federal total
             # rise when property tax alone is over it.
-            sttax_t = pl.min_horizontal(sttax_cap, pl.col("proptax") + pl.col("state_sales_or_income_tax_ded"))
-            room_t = sttax_t - pl.col("proptax")
+            sttax_t = pl.min_horizontal(sttax_cap, local_taxes() + pl.col("state_sales_or_income_tax_ded"))
+            room_t = sttax_t - local_taxes()
             df = df.with_columns(
                 dc_xitded=pl.col("itemized_before_limit") - pl.min_horizontal(pl.col("state_sales_or_income_tax_ded"), room_t)
             )
             if effective_year >= 2024 and not behavior.cap_district_of_columbia_state_tax_deduction_from_2024:
                 # TAXSIM's 2024 on routine adds back the state and local tax above the federal cap.
                 over_cap = (
-                    pl.col("proptax") + pl.col("state_sales_or_income_tax_ded") - (pl.col("salt_capped") - pl.col("otheritem"))
+                    local_taxes() + pl.col("state_sales_or_income_tax_ded") - (pl.col("salt_capped") - pl.col("otheritem"))
                 ).clip(0, None)
                 df = df.with_columns(dc_xitded=pl.col("itemized_deduction") + over_cap)
         else:
             sttax = pl.min_horizontal(
-                sttax_cap, pl.col("proptax") + pl.col("state_sales_or_income_tax_ded") + pl.col("otheritem")
+                sttax_cap, local_taxes() + pl.col("state_sales_or_income_tax_ded") + pl.col("otheritem")
             )
-            room_after_proptax_otheritem = sttax - (pl.col("proptax") + pl.col("otheritem"))
+            room_after_proptax_otheritem = sttax - (local_taxes() + pl.col("otheritem"))
             df = df.with_columns(
                 dc_xitded=(
                     pl.col("dc_raw_itemized")
@@ -404,7 +404,7 @@ def compute_dc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         cr, am, ym = float(childless["max_credit"]), float(childless["max_earned"]), float(childless["phaseout_start"])
         dylim = float(childless["disqualified_income_limit"])
         phase_rate = float(childless["phase_in_rate"])
-        earned = pl.col("earned_income")
+        earned = pl.col("federal_earned_income")
         agimax = pl.max_horizontal(earned, pl.col("agi"))
         earncr_childless_raw = pl.when(agimax <= am).then(
             pl.min_horizontal(cr, phase_rate * earned) - p["eitc_childless_phaseout_rate"] * (agimax - ym).clip(0, None)
@@ -451,7 +451,7 @@ def compute_dc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     # whichever leaves a smaller final tax wins.
     df = df.with_columns(
         dc_statax=pl.min_horizontal(stat1, stat2),
-        dc_credit=pl.col("dc_credit") + pl.when(stat1 < stat2).then(pl.col("dc_earncr")).otherwise(pl.col("dc_ycr")) + pl.col("dc_pcred"),
+        dc_credit=pl.col("dc_credit") + pl.when(stat1 <= stat2).then(pl.col("dc_ycr")).otherwise(pl.col("dc_earncr")) + pl.col("dc_pcred"),
     )
     df = df.with_columns(dc_statax=(pl.col("dc_statax") - pl.col("dc_pcred")))
 

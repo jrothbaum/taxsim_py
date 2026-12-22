@@ -150,7 +150,7 @@ class CalculateTaxesTests(unittest.TestCase):
             calculate_taxes(pl.DataFrame([_case(1, last, 5)]), year=last + 1)
 
     def test_no_state_and_no_income_tax_states(self) -> None:
-        # taxsim2024.exe: 2020 single, $50,000 of wages -> fiitax 2514.50, siitax 0.
+        # taxsim2026.exe: 2020 single, $50,000 of wages -> fiitax 2514.50, siitax 0.
         cases = pl.DataFrame([_case(1, 2020, 0), _case(2, 2020, 44), _case(3, 2020, 10)])
 
         result = calculate_taxes(cases)

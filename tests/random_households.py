@@ -34,4 +34,6 @@ def random_households(state: int, year: int, rows: int, seed: int = 0) -> pl.Dat
         pprofinc=amount(6_000, .95), sbusinc=amount(5_000, .95), sprofinc=amount(4_000, .96),
         psemp=amount(9_000, .85), ssemp=amount(6_000, .93), rentpaid=amount(8_000, .7, 0),
         dep13=depx, dep17=depx, dep18=depx, dep6=depx * rng.integers(0, 2, rows),
+        scorpprof=amount(6_000, .95), pdeferral=amount(4_000, .7, 0), sdeferral=amount(3_000, .8, 0),
+        othersalt=amount(800, .7, 0),
     ))

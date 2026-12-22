@@ -40,11 +40,68 @@ Parameter differences between TAXSIM generations are in
   input); Washington's capital gains tax (WA-001); the Minnesota homeowner and
   renter refund tables are TAXSIM-era approximations not validated against
   PolicyEngine.
+- **Switch confirmations short of 90%, not traced:** on the random households whose tax each switch changes, taxsim mode
+  equals the 2026 build on 76% of 126 for `measure_arizona_property_credit_income_per_statute` (2024 on), 79% of 498 for
+  `compute_georgia_retirement_exclusion_per_statute` (2024 on) 85% of 126 for
+  `limit_colorado_child_tax_credit_refund_by_earnings_per_statute` (2022-2023), 84% of 37 for
+  `leave_s_corporation_income_out_of_holiday_earned_income` and 80% of 15 for
+  `use_payroll_tax_step_of_additional_child_credit_2011_2012` (2012) and 84% of 519 for
+  `apply_excess_business_loss_threshold_to_dependents` (2021 on); statutory mode equals it on 0-9%, so
+  TAXSIM's side of each switch is right and the rest of each state's calculation differs.
+- **2012 S corporation income, taxsim mode, not traced:** with `leave_s_corporation_income_out_of_holiday_earned_income`
+  on TAXSIM's side, 13 of 265 random 2012 households with S corporation income still differ from the 2026 build, all in
+  state taxes: Indiana, Minnesota, New York and North Carolina (a dependent filer whose standard deduction is $500 in the
+  build, $3,750 in taxsim-py).
+- **State taxes with business or non-property income, taxsim mode, not traced:** on random households whose TAXSIM earned
+  income differs from wages and self-employment income (business inputs, non-property income, 2011-2012 S corporation
+  income), 267 of 5,746 state taxes differ from the 2026 build. Most are in Idaho (32), Indiana (42), Iowa (27), Maryland
+  (26), Colorado (22) and Massachusetts (18), spread across years. One cause is known: Indiana's 1999-2002 credit
+  requires a positive federal credit in the build (`c(59) > 0`), which taxsim-py does not check (a 1999 single parent with
+  $6,879 of business income gets $408 in taxsim-py, $0 in the build); whether the 1999 statute (IC 6-3.1-21, P.L.273-1999)
+  requires federal eligibility is not confirmed.
+- **Oregon reported child care credit:** the build reports Oregon's 1989-2015 child care credit as 0 in `v38`
+  although it is taken; taxsim-py reports it.
 - **AMT for young filers:** the cap follows TAXSIM's source and applies to anyone
   under the age limit; the real kiddie-tax rule is narrower (children with
   unearned income claimed as dependents).
 - **Small data discrepancy:** the 2023 married-separate 15%/20% capital-gains ceiling
   is $276,925 here against $276,900 in PolicyEngine-US.
+
+## Inputs that combine items the law treats differently
+
+Each input below holds several kinds of income or deduction that federal or state law taxes differently, so one rule
+is applied to all of them. Candidates for optional finer inputs: each would default to the current treatment when left
+out, so taxsim mode and existing callers are unchanged.
+
+- **S corporation income (`scorp`, `scorpprof`)**: no split between active and passive income; statutory mode treats all
+  of it as active (no net investment income tax). The W-2 wage and property limits on the qualified business income
+  deduction above the threshold are not applied.
+- **Elective deferrals (`pdeferral`, `sdeferral`)**: 401(k), 403(b) and 457 deferrals are one amount. Only Pennsylvania
+  adds them back to state income; a state that taxes some plans' deferrals and not others is not modeled.
+- **Other state and local taxes (`othersalt`)**: local income taxes and personal property taxes are one amount, and the
+  states count both as they count real estate tax. A state that disallows income taxes but allows property taxes (New
+  York adds back local income taxes) still deducts the local income tax.
+- **Other non-property income (`nonprop`)**: one input carries alimony and other income, and callers use negative values
+  for adjustments (deductible IRA contributions, student loan interest, alimony paid, self-employed health insurance).
+  Alimony from divorces after 2018 is not taxable.
+- **Pensions (`pensions`)**: private, government and military pensions, IRA and 401(k) distributions are one amount. Many
+  states exclude government or military pensions in full and others only up to a limit; the 10% early-withdrawal tax is
+  not modelled.
+- **Pensions and Social Security per spouse**: both are household amounts. State calculators split a couple's pension by
+  an age rule (TAXSIM `penalloc`, at 55, 59 or 65 depending on the state), and per-person age-tested exclusions follow
+  that split. `gssi` also has to hold Railroad Retirement Tier 1 benefits.
+- **Dividends (`dividends`)**: all are taxed as qualified dividends from 2003; non-qualified dividends (many REIT, money
+  market and foreign dividends) are ordinary income.
+- **Long-term capital gains (`ltcg`)**: one rate class; collectibles (28%), unrecaptured section 1250 gain (25%) and the
+  small business stock exclusion cannot be entered.
+- **Interest (`intrec`)**: US Treasury interest, which every state exempts, is not separate. Tax-exempt interest is read
+  from `transfers`.
+- **Other property income (`otherprop`)**: rents, royalties, partnerships and estates and trusts are one amount; passive
+  loss rules and the 1996-2001 earned income credit add-backs treat them differently.
+- **Other itemized deductions (`otheritem`)**: charity, medical expenses and casualty losses have different income limits
+  (the AMT medical floor differed before 2013, and states differ).
+- **Mortgage interest (`mortgage`)**: no loan balance, so the acquisition-debt limit ($750,000 from 2018) is not applied.
+- **Child care (`childcare`)**: one amount for all children; employer dependent care benefits are not an input.
 
 ## Agreement with TAXSIM on every CPS household
 
@@ -88,6 +145,14 @@ timed CPS sample against PolicyEngine and Tax-Calculator. The harness calls
 PolicyEngine's `PolicyEngineRunner` directly, not `StitchedRunner`, which
 delegates years before 2021 to NBER TAXSIM. TAXSIM generations and archived
 executable outputs are described in [`oracle_archive/`](oracle_archive/README.md).
+
+## Polars 1.x: row-wise maximum of constant columns
+
+In Polars 1.x (through 1.44.2), `pl.max_horizontal` and `pl.min_horizontal` return a single row when every argument is
+stored as a constant column. That happens when a batch holds identical records, so a `when`/`then` condition is the same on
+every row. The calculation then stops with `length 1 doesn't match the DataFrame height`. For example, several identical
+2015 Kansas single filers with $2,500 of wages and itemized deductions fail in taxsim mode. Polars 2 fixes this. taxsim-py
+does not require it: any batch with varied records is unaffected.
 
 ## The 2026 build stops on some records
 
@@ -150,12 +215,14 @@ Virginia 2022-2023 low-income returns (the Form 760ADJ choice between the low-in
 
 `dctax77` ends with `pcred=max(0,min(pcred,pcreda(5,law)))`, but `pcreda` is dimensioned for 2019 on, so 2014-2018 read whatever memory precedes it. With the compiler used for the oracle that is about $355, $349-341, $353-345, $279-253 and $0 in 2014-2018 (the value moved by a few dollars with the kind of return). Python uses the amounts the validation cases show.
 
-## Federal 2008 recovery rebate at very low incomes (open)
+## Federal earned income credit for dependent filers before 1991
 
-The 2008 rebate in the Fortran tests `agi > zbr`. When the itemize-forced pass (zero bracket amount zeroed) pays the rebate and
-the standard pass does not, TAXSIM keeps the itemize pass, so a filer with wages of $1 gets $300 per child. The Python federal
-calculation runs one pass for federal-only returns and gives nothing. About 26 rows of `scripts/validate_federal.py` for 2008
-(plus a few in 2009-2010 through the same mechanism).
+A dependent filer (`mstat` 8) has taxpayer count `d(7)` 0 (line 47434), and `eiccr` reads its credit and income-limit
+tables (`crmax`, `ymaxf`, `amax`) at that count, outside their bounds. Before 1991 TAXSIM has no dependent-filer test for
+the credit, so the oracle pays $0.03 with a qualifying child. The credit then required a joint return, head of household
+or qualifying widow(er) status (1988 Form 1040 instructions, line 56, condition 5; 1990, line 57, question 1), and a
+dependent filer files as single, so both modes pay nothing. The `dependent filer with child` rows of
+`scripts/validate_federal.py` for 1987-1990 are marked `oracle_divergent`.
 
 ## Federal 2026 values the TAXSIM build does not index
 

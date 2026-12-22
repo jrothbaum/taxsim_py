@@ -7,7 +7,7 @@ import polars as pl
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_joint, files_separate, files_single, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
-from taxsim_py.engine.state import by_filing_status, checkpoint, federal_zero_bracket, with_state_detail
+from taxsim_py.engine.state import by_filing_status, checkpoint, federal_zero_bracket, local_taxes, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
@@ -105,8 +105,8 @@ def compute_ne_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 # TAXSIM removes the capped state and property tax, then adds the property tax back.
                 cap = p.num("salt_cap") / sep
                 xitded = (
-                    (fed_itemized - pl.min_horizontal(cap, salt_ded + pl.col("proptax"))).clip(0, None)
-                    + pl.min_horizontal(cap, pl.col("proptax"))
+                    (fed_itemized - pl.min_horizontal(cap, salt_ded + local_taxes())).clip(0, None)
+                    + pl.min_horizontal(cap, local_taxes())
                 ) * itemizes.cast(pl.Float64)
             std = p["standard_deduction"]
             aged_add = p["standard_deduction_aged_addition"]

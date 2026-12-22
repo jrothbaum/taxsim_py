@@ -10,7 +10,7 @@ import polars as pl
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.calculators.federal import compute_federal_income_tax
 from taxsim_py.calculators.payroll import compute_payroll_tax
-from taxsim_py.engine.inputs import taxpayer_count
+from taxsim_py.engine.inputs import OPTIONAL_DOLLAR_INPUTS, taxpayer_count
 from taxsim_py.engine.sales_tax import state_sales_tax_deduction
 from taxsim_py.engine.state import FORCE_ITEMIZE, ZERO_BRACKET_ZEROED
 
@@ -23,6 +23,8 @@ _SALES_TAX = "__sales_tax"
 _DEDUCTION = "state_sales_or_income_tax_ded"
 _TIE_TOLERANCE = 1e-6
 _PASS = "__resolve_itemized_pass"
+# The caller's `scorp`, put back on the result in place of the calculators' total.
+_INPUT_SCORP = "__resolve_input_scorp"
 _KEYS = [_ROW, _PASS]
 
 # Federal columns state calculators read that an era's federal calculator
@@ -156,8 +158,13 @@ def _resolve_federal_and_state(
     base = raw_df.with_row_index(_ROW).with_columns(original_proptax=pl.col("proptax"))
     if _DEDUCTION not in base.columns:
         base = base.with_columns(pl.lit(0.0).alias(_DEDUCTION))
-    if "charity_cash" not in base.columns:
-        base = base.with_columns(charity_cash=pl.lit(0.0))
+    for optional in ("charity_cash", *OPTIONAL_DOLLAR_INPUTS):
+        if optional not in base.columns:
+            base = base.with_columns(pl.lit(0.0).alias(optional))
+    # The calculators read `scorp` as all S corporation income and `scorpprof` as its service-business part.
+    base = base.with_columns(pl.col("scorp").alias(_INPUT_SCORP), scorp=pl.col("scorp") + pl.col("scorpprof"))
+    if result_columns is not None and "scorp" in result_columns:
+        result_columns = (*result_columns, _INPUT_SCORP)
     standard = base.with_columns(pl.lit(False).alias(FORCE_ITEMIZE))
     if not behavior.keep_itemized_inputs_when_taking_standard_deduction:
         # The 2026 TAXSIM build zeroes the itemized inputs on its standard-deduction pass, so the
@@ -165,7 +172,7 @@ def _resolve_federal_and_state(
         # force the standard deduction: the state income tax it refills as it iterates is still
         # deducted when larger (the natural choice).
         standard = standard.with_columns(
-            proptax=pl.lit(0.0), mortgage=pl.lit(0.0), otheritem=pl.lit(0.0), charity_cash=pl.lit(0.0),
+            proptax=pl.lit(0.0), mortgage=pl.lit(0.0), otheritem=pl.lit(0.0), charity_cash=pl.lit(0.0), othersalt=pl.lit(0.0),
             **{FORCE_ITEMIZE: pl.lit(None, dtype=pl.Boolean)},
         )
     # TAXSIM zeroes the federal zero bracket amount (`comnew(3)`, read by states) only on the pass that
@@ -242,7 +249,8 @@ def _resolve_federal_and_state(
         (itemized.get_column("fiitax") + itemized.get_column("siitax"))
         < (standard.get_column("fiitax") + standard.get_column("siitax")) - _TIE_TOLERANCE
     )
-    columns = [c for c in itemized.columns if c not in (*_KEYS, FORCE_ITEMIZE)]
-    return pl.DataFrame(
-        {col: itemized.get_column(col).zip_with(itemize_wins, standard.get_column(col)) for col in columns}
-    )
+    columns = [c for c in itemized.columns if c not in (*_KEYS, FORCE_ITEMIZE, _INPUT_SCORP)]
+    resolved = {col: itemized.get_column(col).zip_with(itemize_wins, standard.get_column(col)) for col in columns}
+    if "scorp" in resolved and _INPUT_SCORP in itemized.columns:
+        resolved["scorp"] = itemized.get_column(_INPUT_SCORP)
+    return pl.DataFrame(resolved)

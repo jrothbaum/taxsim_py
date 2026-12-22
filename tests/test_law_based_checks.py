@@ -112,6 +112,105 @@ CASES = [
         0.0,
     ),
     (
+        "2023 qualified business income is combined across businesses and spouses"
+        " (Form 8995 line 5; IRC 199A(c)(2)): $100,000 of the taxpayer's business"
+        " income less half its $14,129.55 self-employment tax, plus the spouse's"
+        " $100,000 business loss, is a net loss, so there is no deduction",
+        _wage_case(2023, 2, 200_000, pbusinc=100_000, sbusinc=-100_000),
+        "qbi_deduction",
+        0.0,
+    ),
+    (
+        "2023 a net qualified business loss gives no deduction, never a negative"
+        " one (Form 8995 lines 5 and 16): $50,000 of professional income and a"
+        " $200,000 S corporation loss",
+        _wage_case(2023, 2, 300_000, pprofinc=50_000, scorp=-200_000),
+        "qbi_deduction",
+        0.0,
+    ),
+    (
+        "2023 the taxable income limit subtracts net capital gain, not short-term"
+        " gains (IRC 199A(a)(1)(B), 1(h)): $100,000 of business income less half"
+        " the $14,129.55 self-employment tax gives 20% of $92,935.23 = $18,587.05,"
+        " below 20% of the $129,085.23 taxable income before the deduction",
+        _wage_case(2023, 1, 0, pbusinc=100_000, stcg=50_000),
+        "qbi_deduction",
+        18_587.05,
+    ),
+    (
+        "2023 net capital gain nets a short-term loss against long-term gain"
+        " (IRC 1(h)(11), 1222(11)): with $120,000 of long-term gain and a $20,000"
+        " short-term loss the limit is 20% of ($179,085.23 - $100,000) = $15,817.05",
+        _wage_case(2023, 1, 0, pbusinc=100_000, ltcg=120_000, stcg=-20_000),
+        "qbi_deduction",
+        15_817.05,
+    ),
+    (
+        "2011 self-employment tax during the payroll tax holiday (2011 Schedule SE"
+        " line 5: 13.3%): $50,000 x 92.35% x 13.3% = $6,141.28",
+        _wage_case(2011, 1, 0, psemp=50_000),
+        "fica",
+        6_141.28,
+    ),
+    (
+        "2024 separate return with a qualifying child claims the earned income"
+        " credit on the single schedule (IRC 32(d)(2), ARPA sec. 9621; Rev. Proc."
+        " 2023-34 sec. 3.06: one child, $4,213 maximum)",
+        _wage_case(2024, 6, 15_000, depx=1, age1=5),
+        "eitc",
+        4_213.0,
+    ),
+    (
+        "2024 separate return without a qualifying child gets no earned income"
+        " credit (IRC 32(d)(2)(B))",
+        _wage_case(2024, 6, 10_000, page=30),
+        "eitc",
+        0.0,
+    ),
+    (
+        "2008 recovery rebate: $105 of tax is raised to the $300 minimum for"
+        " qualifying income of at least $3,000 (2008 Form 1040 instructions,"
+        " Recovery Rebate Credit Worksheet lines 9-20)",
+        _wage_case(2008, 1, 10_000),
+        "economic_stimulus_rebate",
+        300.0,
+    ),
+    (
+        "2008 recovery rebate: $300 minimum plus $300 for the qualifying child"
+        " (worksheet lines 18-22)",
+        _wage_case(2008, 1, 5_000, depx=1, dep17=1, dep18=1, dep13=1),
+        "economic_stimulus_rebate",
+        600.0,
+    ),
+    (
+        "2008 recovery rebate: Social Security benefits are qualifying income"
+        " (worksheet lines 12 and 17)",
+        _wage_case(2008, 1, 0, gssi=12_000),
+        "economic_stimulus_rebate",
+        300.0,
+    ),
+    (
+        "2008 recovery rebate: tax with gross income over $8,950 but no"
+        " qualifying income gets the tax, with no minimum (worksheet line 11)",
+        _wage_case(2008, 1, 0, intrec=12_000),
+        "economic_stimulus_rebate",
+        305.0,
+    ),
+    (
+        "2008 recovery rebate: no tax and qualifying income under $3,000 gets"
+        " nothing, children included (worksheet lines 10 and 18)",
+        _wage_case(2008, 1, 2_000, depx=1, dep17=1, dep18=1, dep13=1),
+        "economic_stimulus_rebate",
+        0.0,
+    ),
+    (
+        "2008 recovery rebate phases out at 5% of AGI over $75,000 (worksheet"
+        " lines 23-27): $600 less $750",
+        _wage_case(2008, 1, 90_000),
+        "economic_stimulus_rebate",
+        0.0,
+    ),
+    (
         "No qualified business income deduction before 2018 (IRC 199A(i):"
         " tax years beginning after December 31, 2017)",
         _wage_case(2017, 1, 0, pbusinc=50_000),
@@ -131,6 +230,52 @@ CASES = [
         {**_wage_case(2024, 8, 5_000), "intrec": 1_000},
         "taxable_income",
         550.0,
+    ),
+    (
+        "2024 elective deferrals are FICA wages (IRC 3121(v)(1)(A)) but not income-tax wages: $50,000 of wages"
+        " and $10,000 of 401(k) deferrals pay 15.3% on $60,000",
+        {**_wage_case(2024, 1, 50_000), "pdeferral": 10_000},
+        "fica",
+        9_180.0,
+    ),
+    (
+        "2024 elective deferrals leave AGI at box 1 wages",
+        {**_wage_case(2024, 1, 50_000), "pdeferral": 10_000},
+        "agi",
+        50_000.0,
+    ),
+    (
+        "2024 deferrals count toward the $168,600 OASDI wage base: 12.4% of $168,600 plus 2.9% of $180,000",
+        {**_wage_case(2024, 1, 160_000), "pdeferral": 20_000},
+        "fica",
+        26_126.40,
+    ),
+    (
+        "2024 non-service S corporation income gets the full 20% QBI deduction above the threshold"
+        " (IRC 199A(d)(3) limits only specified service trades), capped at 20% of $285,400 taxable income",
+        {**_wage_case(2024, 1, 0), "scorp": 300_000},
+        "qbi_deduction",
+        57_080.0,
+    ),
+    (
+        "2024 service-business S corporation income above the phase-in range ($191,950 + $50,000,"
+        " Rev. Proc. 2023-34 sec. 3.27) gets no QBI deduction",
+        {**_wage_case(2024, 1, 0), "scorpprof": 300_000},
+        "qbi_deduction",
+        0.0,
+    ),
+    (
+        "2024 other state and local taxes share the $10,000 SALT cap (IRC 164(b)(6)) with real estate tax:"
+        " $6,000 of each plus $30,000 of mortgage interest itemize $40,000",
+        {**_wage_case(2024, 2, 200_000), "proptax": 6_000, "othersalt": 6_000, "mortgage": 30_000},
+        "itemized_deduction",
+        40_000.0,
+    ),
+    (
+        "2024 other state and local taxes are not deductible for the AMT (IRC 56(b)(1)(A)(ii))",
+        {**_wage_case(2024, 2, 200_000), "proptax": 6_000, "othersalt": 6_000, "mortgage": 30_000},
+        "amt_income",
+        170_000.0,
     ),
 ]
 

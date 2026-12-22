@@ -433,6 +433,11 @@ dependent_standard_deduction:
     2024: 1300
     2025: 1350
   earned_income_addition: {1987: 0, 1998: 250, 2006: 300, 2013: 350, 2022: 400, 2024: 450}
+  # TAXSIM mode before 2024: the second minimum (`dstded`) its taxable income applies with earned income, a table
+  # offset from the published minimum by up to three years.
+  taxsim_taxable_income_minimum: {1987: 600, 1990: 650, 1992: 700, 1994: 750, 1996: 800, 1998: 850, 2001: 900,
+    2003: 950, 2005: 1000, 2008: 1050, 2009: 1100, 2010: 1150, 2013: 1200, 2015: 1250, 2018: 1300, 2021: 1350,
+    2022: 1400, 2023: 1500, 2024: null}
 # Qualified business income deduction from 2018: the rate on business income;
 # professional-service income loses it over the taxable income range from
 # `qbi_phase_in_start` to `qbi_phase_in_end` (`unmarried` or `married_joint`;
@@ -514,3 +519,10 @@ senior_deduction:
     phaseout_rate: 0.06
     phaseout_threshold: {joint: 150000, other: 75000}
   2029: null
+# Excess business loss limitation (IRC 461(l), Form 461): a net business loss beyond the threshold (twice it on a joint
+# return) is disallowed and carried forward as a net operating loss (the carryforward is not modelled). Suspended for
+# 2018-2020 by the CARES Act. 2026: Rev. Proc. 2025-32, section 4.31.
+excess_business_loss:
+  threshold: {2021: 262000, 2022: 270000, 2023: 289000, 2024: 305000, 2025: 313000, 2026: 256000}
+  # TAXSIM mode: the 2026 build's 2026 amount.
+  taxsim_threshold: {2026: 313000}

@@ -9,13 +9,14 @@ from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
-    split_agi,
-    federal_zero_bracket,
     by_filing_status,
     checkpoint,
+    federal_zero_bracket,
     forced_standard,
     household_income,
     itemize_choice,
+    local_taxes,
+    split_agi,
     taxsim_socsec,
     with_state_detail,
 )
@@ -58,7 +59,7 @@ def compute_mo_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
     # --- Federal return values as Missouri reads them ---
     if y <= 1986:
-        deducp = pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage") + salt_ded
+        deducp = local_taxes() + pl.col("otheritem") + pl.col("mortgage") + salt_ded
         fed_zbr = by_filing_status(
             {s: resolve_year(PRE1987_PARAMS["standard_deduction"][s], y) for s in _STATUSES}
         )
@@ -71,7 +72,7 @@ def compute_mo_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         alim50 = pl.lit(1.0e20) if y in (2020, 2021) else 0.5 * agix
         fed_char = pl.when(agi < 0).then(0.0).otherwise(pl.min_horizontal(pl.col("charity_cash"), alim50)).clip(0, None)
         if y <= 2017:
-            deducp = (pl.col("proptax") + pl.col("otheritem") + salt_ded).clip(0, None) + pl.col("mortgage") + fed_char
+            deducp = (local_taxes() + pl.col("otheritem") + salt_ded).clip(0, None) + pl.col("mortgage") + fed_char
         else:
             deducp = pl.col("itemized_deduction")
         dedphs = deducp - pl.col("itemized_deduction") if 1991 <= y <= 2017 else pl.lit(0.0)
@@ -162,7 +163,7 @@ def compute_mo_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         # TAXSIM adds all employee payroll tax (and the additional Medicare tax again), takes out the
         # state tax's share of the capped state and local deduction, and has no self-employment deduction.
         cap = YearParams(load_yaml(PARAMETERS_ROOT / "national" / "itemized.yaml"), y).num("salt_cap") / sep
-        asalt = salt_ded + pl.col("proptax")
+        asalt = salt_ded + local_taxes()
         xnet = pl.when(asalt > cap).then(salt_ded / asalt * cap).otherwise(salt_ded)
         xitded = (pl.col("itemized_before_limit") + pl.col("tfica") + pl.col("addmed") - xnet).clip(0, None)
     stax = salt_ded
@@ -175,7 +176,7 @@ def compute_mo_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             )
         else:
             threshold = p.num("itemized_limit_threshold_base") * p.num("itemized_limit_inflation") / sep
-        xtot = salt_ded + pl.col("proptax") + pl.col("mortgage") + pl.col("charity_cash")
+        xtot = salt_ded + local_taxes() + pl.col("mortgage") + pl.col("charity_cash")
         if y <= 2017 and not behavior.exclude_other_itemized_from_missouri_state_tax_limit_per_statute:
             # TAXSIM's total of itemized deductions includes the other items.
             xtot = xtot + pl.col("otheritem")

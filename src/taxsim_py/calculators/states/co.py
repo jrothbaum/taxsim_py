@@ -291,9 +291,9 @@ def compute_co_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 state_tax = pl.min_horizontal(state_tax, capped_taxes)
             elif effective_year >= 2018:
                 # Only the state tax that fits under the federal cap on state and local taxes was deducted.
-                state_and_property = state_tax + pl.col("original_proptax")
+                state_and_property = state_tax + (pl.col("original_proptax") + pl.col("othersalt"))
                 state_tax = pl.when(state_and_property > capped_taxes).then(
-                    (capped_taxes - pl.col("original_proptax")).clip(0, None)
+                    (capped_taxes - (pl.col("original_proptax") + pl.col("othersalt"))).clip(0, None)
                 ).otherwise(state_tax)
             addback = pl.when(pl.col("itemizes")).then(pl.min_horizontal(state_tax, pl.col("itemized_deduction"))).otherwise(0.0)
             taxinc = taxinc + addback
@@ -445,7 +445,7 @@ def compute_co_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             if behavior.limit_colorado_child_tax_credit_refund_by_earnings_per_statute:
                 # The federal credit's earned income limit on the refundable part; TAXSIM computes it and never applies it.
                 refundable_limits.append(
-                    fed.num("actc_rate") * (pl.col("earned_income").clip(0, None) - fed.num("actc_earned_income_floor")).clip(0, None)
+                    fed.num("actc_rate") * (pl.col("federal_earned_income").clip(0, None) - fed.num("actc_earned_income_floor")).clip(0, None)
                 )
             refundable = pl.min_horizontal(*refundable_limits).clip(0, None)
             co_ctc = (ctc_rate / fed.num("amount_per_child")) * (nonrefundable + refundable)

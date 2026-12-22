@@ -215,7 +215,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &DeParams, t: &mut Trace) -> f64 {
 
     // ---- itemized deduction ---- Through 1986 the itemized inputs.
     let salt = f.ded;
-    let raw_itemized = if y <= 1986 { i.proptax + i.otheritem + i.mortgage } else { f.salt_capped + i.mortgage };
+    let raw_itemized = if y <= 1986 { i.local_taxes() + i.otheritem + i.mortgage } else { f.salt_capped + i.mortgage };
     let xitded_base = if y <= 1986 {
         raw_itemized
     } else if y <= 2017 {
@@ -227,11 +227,11 @@ pub fn tax(i: &Inp, f: &Fed, p: &DeParams, t: &mut Trace) -> f64 {
     } else if y >= 2019 {
         // Property tax up to $10,000, mortgage interest and charity; no state income tax and no
         // other itemized deductions.
-        i.proptax.min(10000.0) + i.mortgage + i.charity_cash
+        i.local_taxes().min(10000.0) + i.mortgage + i.charity_cash
     } else if let Some(cap) = p.state_tax_cap {
         // The federal itemized total less the state income tax inside its capped state and local part.
-        let sttax = (cap / sep).min(i.proptax + salt);
-        let room = sttax - i.proptax;
+        let sttax = (cap / sep).min(i.local_taxes() + salt);
+        let room = sttax - i.local_taxes();
         f.itemized_before_limit - salt.min(room)
     } else {
         raw_itemized

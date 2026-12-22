@@ -9,12 +9,13 @@ from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
 from taxsim_py.engine.state import (
-    split_agi,
-    federal_dividend_exclusion_limit,
     by_filing_status,
+    federal_dividend_exclusion_limit,
     forced_standard,
     higher_earner_share,
     interpolate_table,
+    local_taxes,
+    split_agi,
     unemployment_total,
     with_state_detail,
 )
@@ -140,7 +141,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     # Federal gross itemized deductions less the state tax deduction (before
     # 1987, the itemized inputs).
     if effective_year <= 1986:
-        salt_capped_plus_mortgage = pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage") + pl.col("state_sales_or_income_tax_ded")
+        salt_capped_plus_mortgage = local_taxes() + pl.col("otheritem") + pl.col("mortgage") + pl.col("state_sales_or_income_tax_ded")
     else:
         salt_capped_plus_mortgage = pl.col("salt_capped") + pl.col("mortgage")
     df = df.with_columns(ia_xitded=(salt_capped_plus_mortgage - pl.col("state_sales_or_income_tax_ded")).clip(0, None))
@@ -151,14 +152,14 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         .otherwise(pl.col("ia_xitded"))
     )
     if 2018 <= effective_year <= 2019:
-        deduc1 = pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage")
+        deduc1 = local_taxes() + pl.col("otheritem") + pl.col("mortgage")
         dlim1 = p["itemized_phaseout_rate"] * (pl.col("ia_agi") - phas92).clip(0, None)
         dlim2 = p["itemized_phaseout_cap_rate"] * deduc1
         dedphs = pl.min_horizontal(dlim1, dlim2)
         df = df.with_columns(ia_xitded=(deduc1 - dedphs).clip(0, None))
     if effective_year >= 2020:
         # TAXSIM counts property tax and mortgage interest only.
-        taxsim_itemized = pl.col("proptax") + pl.col("mortgage")
+        taxsim_itemized = local_taxes() + pl.col("mortgage")
         df = df.with_columns(
             ia_xitded=salt_capped_plus_mortgage if behavior.include_state_taxes_in_iowa_itemized_deduction_from_2020 else taxsim_itemized
         )
@@ -252,6 +253,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             ia_statax=pl.when(is_mfc).then(pl.min_horizontal(pl.col("ia_statax"), stath + statw)).otherwise(pl.col("ia_statax"))
         )
         split_rate = bracket_rate(taxinw2 / aif, table)
+        separate_taxes = stath + statw
     else:
         stath = bracket_tax(pl.col("ia_taxinh") / aif, table) * aif
         statw = bracket_tax(pl.col("ia_taxinw") / aif, table) * aif
@@ -262,6 +264,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             ia_statax=pl.when(is_mfc).then(pl.min_horizontal(pl.col("ia_statax"), stath + statw)).otherwise(pl.col("ia_statax"))
         )
         split_rate = bracket_rate(pl.col("ia_taxinw") / aif, table)
+        separate_taxes = stath + statw
     rate_expr = pl.when(is_mfc).then(split_rate).otherwise(single_rate)
 
     # --- Alternate Tax --- (never single)
@@ -307,10 +310,10 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             whole_amt = pl.lit(0.0)
             for index, name in enumerate(("married_separate", "married_joint", "head_of_household", "single")):
                 whole_amt = pl.when(whole_status == index).then(
-                    amt_ia(pl.col("ia_xitded"), pl.col("ia_stded"), pl.col("ia_taxinc"), pl.col("proptax"), whole_tax, name)
+                    amt_ia(pl.col("ia_xitded"), pl.col("ia_stded"), pl.col("ia_taxinc"), local_taxes(), whole_tax, name)
                 ).otherwise(whole_amt)
             split_h = agiw_positive
-            property_h = pl.col("proptax") * agi_h / agi.clip(1e-9, None)
+            property_h = local_taxes() * agi_h / agi.clip(1e-9, None)
             amt_h = amt_ia(
                 pl.when(split_h).then(xitdh).otherwise(pl.col("ia_xitded")),
                 pl.when(split_h).then(stded_h_general).otherwise(pl.col("ia_stded")),
@@ -318,9 +321,9 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             )
             amt_w = amt_ia(
                 pl.when(split_h).then(xitdw).otherwise(0.0), pl.when(split_h).then(stded_h_general).otherwise(0.0),
-                pl.col("ia_taxinw"), pl.col("proptax") - property_h, tax_w, "married_separate",
+                pl.col("ia_taxinw"), local_taxes() - property_h, tax_w, "married_separate",
             )
-            amt_j = amt_ia(pl.col("ia_xitded"), pl.col("ia_stded"), pl.col("ia_taxinc"), pl.col("proptax"), joint_tax, "married_joint")
+            amt_j = amt_ia(pl.col("ia_xitded"), pl.col("ia_stded"), pl.col("ia_taxinc"), local_taxes(), joint_tax, "married_joint")
             mfc_tax = pl.min_horizontal(joint_tax + amt_j, tax_h + amt_h + tax_w + amt_w)
             other_tax = whole_tax + whole_amt
         else:
@@ -347,7 +350,8 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         gcred = (xmp / 2.0) * (pl.col("ia_taxpayers") + aged_count()) + xmp * dependents
         gcred = pl.when(is_hoh).then(gcred + xmp / 2.0 + hoh_repeat).otherwise(gcred)
     else:
-        gcred = xmp * (pl.col("depx") + pl.col("ia_taxpayers")) + (xmp / 2.0) * aged_count()
+        # A filer claimed as someone else's dependent still takes the taxpayer's own credit.
+        gcred = xmp * (pl.col("depx") + pl.col("ia_taxpayers").clip(1, None)) + (xmp / 2.0) * aged_count()
         gcred = pl.when(is_hoh).then(gcred + xmp).otherwise(gcred)
     if effective_year >= 2019 and not behavior.credit_iowa_dependents_in_full_on_separate_spouse_returns_per_statute and effective_year >= 1998:
         # When the separate-spouse tax is the lower, TAXSIM limits each spouse's personal credit to their own tax and
@@ -362,7 +366,11 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         dependents_w = pl.min_horizontal(xmp * (pl.col("depx") // 2).cast(pl.Float64), left)
         separate = pl.min_horizontal(pl.col("ia_statax"), credit_h + credit_w + dependents_h + dependents_w)
         gcred = pl.when(pl.col("ia_sepcmb")).then(separate).otherwise(gcred)
-    df = df.with_columns(ia_gcred=gcred)
+    # TAXSIM's tax before credits: through 2020 a couple's is the two separate taxes, before the alternate tax.
+    taxbc_detail = pl.col("ia_statax")
+    if effective_year <= 2020:
+        taxbc_detail = pl.when(is_mfc & (pl.col("ia_agi") > 0)).then(separate_taxes).otherwise(taxbc_detail)
+    df = df.with_columns(ia_gcred=gcred, ia_taxbc_detail=taxbc_detail)
     df = df.with_columns(ia_statax=(pl.col("ia_statax") - pl.col("ia_gcred")).clip(0, None))
 
     # --- AMT --- (from 2021 it is part of the alternate tax step above)
@@ -375,7 +383,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             alty = pl.col("amt") * p.num("amt_share_of_federal")
         else:
             # Preferences: property tax only.
-            addprf = pl.col("proptax")
+            addprf = local_taxes()
             alminy = pl.col("ia_taxinc") + addprf
             if 1991 <= effective_year <= 2017:
                 alminy = pl.when(over_thr).then(
@@ -397,7 +405,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             | (not_single & aged & (pl.col("ia_agi") <= aged_limit["other"]))
         )
         alty = pl.when(low_income_amt_exempt).then(0.0).otherwise(alty)
-        df = df.with_columns(ia_statax=pl.col("ia_statax") + alty)
+        df = df.with_columns(ia_statax=pl.col("ia_statax") + alty, ia_taxbc_detail=pl.col("ia_taxbc_detail") + alty)
         if not credits_first:
             df = df.with_columns(ia_statax=(pl.col("ia_statax") - pl.col("ia_gcred")).clip(0, None))
 
@@ -437,7 +445,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 .when((nkid >= 1) & (nkid <= 2)).then(float(start["one_or_two"]))
                 .otherwise(float(start["more"]))
             )
-            xlin3 = (pl.col("earned_income") - xlin2).clip(0, None)
+            xlin3 = (pl.col("federal_earned_income") - xlin2).clip(0, None)
             xlin5 = (
                 pl.when(nkid == 0).then((maximum["none"] - xlin3 * rate["none"]).clip(0, None))
                 .when(nkid == 1).then((maximum["one"] - xlin3 * rate["one"]).clip(0, None))
@@ -449,9 +457,9 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         if p.in_effect("eitc_eligibility_caps") and caps_this_year:
             caps = p.value("eitc_eligibility_caps")
             cap0, cap1_flat, cap2p_flat = float(caps["none"]), float(caps["one"]), float(caps["two_or_more"])
-            over_0_flat = (pl.col("depx") == 0) & ((pl.col("earned_income") > cap0) | (pl.col("ia_agi") > cap0))
-            over_1_flat = (pl.col("depx") == 1) & ((pl.col("earned_income") > cap1_flat) | (pl.col("ia_agi") > cap1_flat))
-            over_2p_flat = (pl.col("depx") >= 2) & ((pl.col("earned_income") > cap2p_flat) | (pl.col("ia_agi") > cap2p_flat))
+            over_0_flat = (pl.col("depx") == 0) & ((pl.col("federal_earned_income") > cap0) | (pl.col("ia_agi") > cap0))
+            over_1_flat = (pl.col("depx") == 1) & ((pl.col("federal_earned_income") > cap1_flat) | (pl.col("ia_agi") > cap1_flat))
+            over_2p_flat = (pl.col("depx") >= 2) & ((pl.col("federal_earned_income") > cap2p_flat) | (pl.col("ia_agi") > cap2p_flat))
             over_flat = over_0_flat | over_1_flat | over_2p_flat
             if not behavior.apply_iowa_eitc_caps_as_in_2010_law:
                 # TAXSIM caps only joint returns.
@@ -461,7 +469,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
                 def over(cap_key: str, kids: pl.Expr) -> pl.Expr:
                     cap = float(joint_caps[cap_key])
-                    return kids & ((pl.col("earned_income") > cap) | (pl.col("ia_agi") > cap))
+                    return kids & ((pl.col("federal_earned_income") > cap) | (pl.col("ia_agi") > cap))
 
                 if behavior.apply_iowa_eitc_caps_as_in_2010_law:
                     over_joint = (
@@ -535,7 +543,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         taxable_income=pl.col("ia_taxinc"),
         child_care_credit=pl.col("ia_chcr"),
         eic=pl.col("ia_earncr"),
-        credits=pl.col("ia_gcred") + pl.col("ia_chcr") + pl.col("ia_earncr"),
+        credits=pl.col("ia_taxbc_detail") - pl.col("ia_statax"),
         rate=rate_expr,
     )
 

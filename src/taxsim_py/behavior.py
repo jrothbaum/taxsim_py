@@ -23,6 +23,10 @@ class BehaviorProfile:
     mode: CalculationMode = CalculationMode.STATUTORY
     coordinate_oasdi_on_net_earnings: bool = True
     apply_payroll_wage_bases_correctly: bool = True
+    use_holiday_self_employment_oasdi_rate_per_statute: bool = True
+    leave_s_corporation_income_out_of_holiday_earned_income: bool = True
+    compute_2008_recovery_rebate_per_worksheet: bool = True
+    keep_itemizing_without_federal_benefit: bool = True
     use_form_8995a_qbi_streams: bool = True
     floor_child_credit_phaseout_at_zero: bool = True
     count_business_and_professional_inputs_as_income: bool = True
@@ -173,6 +177,7 @@ class BehaviorProfile:
     use_california_2025_minimum_tax_exemption_per_statute: bool = True
     start_child_tax_credit_phaseout_at_statutory_threshold_for_dependent_filers: bool = True
     count_eitc_children_from_ages_per_statute: bool = True
+    allow_separate_return_eitc_with_children_from_2021: bool = True
     count_business_inputs_in_earned_income_before_1987_per_statute: bool = True
     exclude_nonproperty_income_from_maximum_tax_personal_service_income: bool = True
     start_minnesota_itemized_phaseout_without_status_multiplier_per_statute: bool = True
@@ -226,6 +231,14 @@ class BehaviorProfile:
     apply_maryland_unmarried_childless_earned_income_credit_per_statute: bool = True
     apply_maryland_poverty_level_credit_without_eligibility_worksheet_per_statute: bool = True
     count_half_self_employment_tax_in_refundable_child_credit_per_statute: bool = True
+    use_payroll_tax_step_of_additional_child_credit_2011_2012: bool = True
+    limit_child_care_expenses_by_each_spouses_earned_income: bool = True
+    apply_dependent_standard_deduction_limit_once: bool = True
+    use_published_2026_excess_business_loss_threshold: bool = True
+    apply_excess_business_loss_threshold_to_dependents: bool = True
+    measure_excess_business_loss_on_business_income: bool = True
+    use_modified_agi_for_earned_income_credit_only_1996_2001: bool = True
+    limit_maryland_child_care_subtraction_by_federal_earnings: bool = True
     cap_nonrefundable_child_credit_at_three_children_refundable_maximum_per_statute: bool = True
     add_back_half_self_employment_tax_before_iowa_social_security_per_statute: bool = True
     credit_iowa_dependents_in_full_on_separate_spouse_returns_per_statute: bool = True
@@ -502,6 +515,7 @@ class BehaviorProfile:
     drop_household_income_record_adjustment: bool = True
     report_base_state_worksheet: bool = True
     report_social_security_taxable_earnings: bool = True
+    report_state_credit_totals: bool = True
 
 
 STATUTORY_BEHAVIOR = BehaviorProfile()

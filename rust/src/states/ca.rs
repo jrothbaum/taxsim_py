@@ -413,7 +413,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CaParams, t: &mut Trace) -> f64 {
         let mut base = (f.salt_capped - salt + i.mortgage).max(0.0);
         if y >= 2018 {
             // California never adopted the federal SALT cap.
-            base = (i.proptax + i.otheritem + i.mortgage).max(0.0);
+            base = (i.local_taxes() + i.otheritem + i.mortgage).max(0.0);
         }
         if let (Some((rate, cap_rate)), Some(index)) = (p.itemized_limit, p.phaseout_index) {
             let threshold = p.phaseout_threshold[fs as usize] * index;
@@ -540,7 +540,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &CaParams, t: &mut Trace) -> f64 {
     let mut amt = 0.0;
     if let Some(amt_rate) = p.amt_rate {
         let itemizing = xitded > ca_stded;
-        let addprf = if itemizing { i.proptax + i.otheritem } else { ca_stded };
+        let addprf = if itemizing { i.local_taxes() + i.otheritem } else { ca_stded };
         let alminy = (addprf + taxinc - ca_reduce).max(0.0);
         let phaout = p.amt_phaseout_rate * (alminy - p.amt_phaseout_start[fs as usize]).max(0.0);
         let exclnt = (p.amt_exemption[fs as usize] - phaout).max(0.0);

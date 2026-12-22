@@ -8,7 +8,7 @@ from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.eitc import trapezoid_credit
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
-from taxsim_py.engine.state import by_filing_status, dividend_exclusion_addback, dividend_input_adjustment, household_income, interpolate_table, unemployment_total, with_state_detail
+from taxsim_py.engine.state import by_filing_status, dividend_exclusion_addback, dividend_input_adjustment, household_income, interpolate_table, local_taxes, unemployment_total, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
@@ -160,7 +160,7 @@ def compute_az_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         df = df.with_columns(az_stded=coef * p.num("standard_deduction"))
 
     # --- Itemized deduction ---
-    df = df.with_columns(az_raw_itemized=pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage"))
+    df = df.with_columns(az_raw_itemized=local_taxes() + pl.col("otheritem") + pl.col("mortgage"))
     if p.in_effect("child_care_deduction"):
         ccd = p.value("child_care_deduction")
         df = df.with_columns(

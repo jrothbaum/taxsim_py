@@ -138,7 +138,7 @@ def compute_in_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         total_income = pl.col("agi") + 0.5 * pl.col("payroll_setax")
         eligible = (
             (pl.col("depx") > 0)
-            & ((pl.col("earned_income") >= own["earnings_share"] * total_income) | (total_income < 1.0))
+            & ((pl.col("federal_earned_income") >= own["earnings_share"] * total_income) | (total_income < 1.0))
             & (total_income < cap)
         )
         earncr = pl.when(eligible).then(rate_cr * (cap - total_income.clip(0, None))).otherwise(0.0)
@@ -158,7 +158,7 @@ def compute_in_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 decoupled = pl.lit(0.0)
                 for row in rows.to_dicts():
                     amount = trapezoid_credit(
-                        pl.col("earned_income"), pl.col("agi"), row["rate_in"], row["max_credit"], row["phaseout_start"], row["rate_out"]
+                        pl.col("federal_earned_income"), pl.col("agi"), row["rate_in"], row["max_credit"], row["phaseout_start"], row["rate_out"]
                     )
                     decoupled = pl.when(children == row["num_children"]).then(amount).otherwise(decoupled)
                 if behavior.require_indiana_federal_credit_for_decoupled_credit_per_statute:
@@ -183,7 +183,7 @@ def compute_in_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             ym = by_children(schedule["phaseout_start"])
             rtbs = by_children(rates["phase_in_rate"])
             rtlw = by_children(rates["phaseout_rate"])
-            earny = pl.col("earned_income")
+            earny = pl.col("federal_earned_income")
             # Uses federal AGI, not Indiana AGI.
             modagi = pl.col("agi").clip(0, None)
             eic11 = pl.min_horizontal(rtbs * earny, crm)

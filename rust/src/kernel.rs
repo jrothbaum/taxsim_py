@@ -264,6 +264,10 @@ struct Reader<'a> {
     under3: Option<&'a [f64]>,
     under4: Option<&'a [f64]>,
     under7: Option<&'a [f64]>,
+    scorpprof: Option<&'a [f64]>,
+    pdeferral: Option<&'a [f64]>,
+    sdeferral: Option<&'a [f64]>,
+    othersalt: Option<&'a [f64]>,
 }
 
 impl<'a> Reader<'a> {
@@ -310,6 +314,10 @@ impl<'a> Reader<'a> {
             under3: optional("children_under_3"),
             under4: optional("children_under_4"),
             under7: optional("children_under_7"),
+            scorpprof: optional("scorpprof"),
+            pdeferral: optional("pdeferral"),
+            sdeferral: optional("sdeferral"),
+            othersalt: optional("othersalt"),
         })
     }
 
@@ -340,7 +348,8 @@ impl<'a> Reader<'a> {
             otheritem: self.otheritem[r],
             childcare: self.childcare[r],
             mortgage: self.mortgage[r],
-            scorp: self.scorp[r],
+            // `scorp` is all S corporation income; `scorpprof` is its service-business part.
+            scorp: self.scorp[r] + self.scorpprof.map_or(0.0, |c| c[r]),
             pbusinc: self.pbusinc[r],
             pprofinc: self.pprofinc[r],
             sbusinc: self.sbusinc[r],
@@ -354,6 +363,10 @@ impl<'a> Reader<'a> {
             children_under_3: self.under3.map_or(0.0, |c| c[r]),
             children_under_4: self.under4.map_or(0.0, |c| c[r]),
             children_under_7: self.under7.map_or(0.0, |c| c[r]),
+            scorpprof: self.scorpprof.map_or(0.0, |c| c[r]),
+            pdeferral: self.pdeferral.map_or(0.0, |c| c[r]),
+            sdeferral: self.sdeferral.map_or(0.0, |c| c[r]),
+            othersalt: self.othersalt.map_or(0.0, |c| c[r]),
         }
     }
 }

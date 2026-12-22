@@ -51,7 +51,10 @@ _INPUTS = (
     "proptax", "otheritem", "childcare", "mortgage", "scorp", "pbusinc", "pprofinc", "sbusinc", "sprofinc",
     "pui", "sui", "psemp", "ssemp",
 )
-_OPTIONAL_INPUTS = ("charity_cash", "rentpaid", "children_under_3", "children_under_4", "children_under_7")
+_OPTIONAL_INPUTS = (
+    "charity_cash", "rentpaid", "children_under_3", "children_under_4", "children_under_7", "scorpprof", "pdeferral",
+    "sdeferral", "othersalt",
+)
 # The plugin's marginal-rate outputs; zero for rows without a code.
 MARGINAL_COLUMNS = ("frate", "srate")
 _KEPT = "__taxsim_py_in_"

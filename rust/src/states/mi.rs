@@ -317,7 +317,15 @@ pub fn tax(i: &Inp, f: &Fed, p: &MiParams, t: &mut Trace) -> f64 {
     Detail {
         agi,
         exemptions: if dependent_below_exemption { 0.0 } else { exemp },
-        standard_deduction: p.senior_standard.map_or(0.0, |amount| amount * aged),
+        // The retirement subtraction taken, and the federal itemized deductions taken (none from 2021).
+        standard_deduction: pens,
+        itemized_deductions: if y < 1987 {
+            if f.pre87.itemizes { f.pre87.deduc } else { 0.0 }
+        } else if y <= 2020 && f.itemizes {
+            f.itemized_deduction
+        } else {
+            0.0
+        },
         taxable_income: if dependent_below_exemption { 0.0 } else { taxinc },
         property_credit: pcred,
         eic: earncr,

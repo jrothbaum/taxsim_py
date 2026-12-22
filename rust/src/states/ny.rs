@@ -643,7 +643,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
     // ---- federal values ----
     let (deducp, fed_itemizes, fed_deduc, capgn);
     if y <= 1986 {
-        deducp = i.proptax + i.otheritem + i.mortgage + salt_ded;
+        deducp = i.local_taxes() + i.otheritem + i.mortgage + salt_ded;
         let fed_zbr = f.pre87.zbr;
         fed_itemizes = if y <= 1981 { deducp > fed_zbr } else { f.forced_itemize };
         fed_deduc = if fed_itemizes { deducp } else { 0.0 };
@@ -653,7 +653,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
         let agix = f.agi.max(0.0);
         let alim50 = if y == 2020 || y == 2021 { 1.0e20 } else { 0.5 * agix };
         let fed_char = (if f.agi < 0.0 { 0.0 } else { i.charity_cash.min(alim50) }).max(0.0);
-        deducp = if y <= 2017 { (i.proptax + i.otheritem + salt_ded).max(0.0) + i.mortgage + fed_char } else { f.itemized_deduction };
+        deducp = if y <= 2017 { (i.local_taxes() + i.otheritem + salt_ded).max(0.0) + i.mortgage + fed_char } else { f.itemized_deduction };
         fed_deduc = if fed_itemizes { f.itemized_deduction } else { 0.0 };
         capgn = fullcg.max(-p.loss_limit / sep);
     }
@@ -707,10 +707,10 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
         xitded = if fed_itemizes && deducp > 0.0 { ((deducp - salt_ded) * fed_deduc / deducp).max(0.0) } else { 0.0 };
     } else {
         let sttax = match p.salt_cap {
-            Some(cap) => (cap / sep).min(i.proptax + salt_ded),
+            Some(cap) => (cap / sep).min(i.local_taxes() + salt_ded),
             None => f.salt_capped - i.otheritem,
         };
-        xitded = deducp + i.proptax - sttax;
+        xitded = deducp + i.local_taxes() - sttax;
         let t = p.limit_thresholds.expect("itemized limit thresholds");
         let phase = if is_single { t[0] } else if is_hoh { t[1] } else { t[2] / sep };
         let dedphs = (p.limit_max_share * xitded).min(p.limit_rate * (fed_agi - phase));
@@ -823,6 +823,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
     if dependent_filer {
         hcred = 0.0;
     }
+    let hcred_taken = hcred.min(statax.max(0.0));
     statax = (statax - hcred).max(0.0);
     t.set("ny_after_household", statax);
 
@@ -1000,6 +1001,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
         ("ny_famded", famded),
         ("ny_fed_agi", fed_agi),
         ("ny_hcred", hcred),
+        ("ny_hcred_taken", hcred_taken),
         ("ny_household_income_undeflated", hy),
         ("ny_pcred", pcred),
         ("ny_reald", reald),
@@ -1024,7 +1026,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &NyParams, t: &mut Trace) -> f64 {
         property_credit: pcred,
         child_care_credit: chcr,
         eic: earncr,
-        credits: hcred + pcred + earncr + chcr + eschcr + famref,
+        credits: hcred_taken + pcred + earncr + chcr + eschcr + famref,
         rate: rt,
     }
     .record(t);

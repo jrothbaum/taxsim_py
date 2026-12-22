@@ -9,7 +9,7 @@ import polars as pl
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
-from taxsim_py.engine.state import phaseout_steps, by_filing_status, dividend_input_adjustment, forced_standard, household_income, interpolate_table, with_state_detail
+from taxsim_py.engine.state import by_filing_status, dividend_input_adjustment, forced_standard, household_income, interpolate_table, local_taxes, phaseout_steps, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
@@ -126,14 +126,14 @@ def compute_ca_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         if behavior.ignore_federal_salt_cap_in_california and effective_year >= 2018:
             # California never adopted the federal SALT cap: real estate tax is
             # deductible in full and its own income tax not at all.
-            xitded_base = (pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage")).clip(0, None)
+            xitded_base = (local_taxes() + pl.col("otheritem") + pl.col("mortgage")).clip(0, None)
         if 2018 <= effective_year <= 2020 and not behavior.ignore_federal_salt_cap_in_california and p.in_effect("taxsim_salt_addback_limit"):
             # TAXSIM: "California does not limit the deduction" - it puts back the state and local tax over $10,000.
             state_tax_deducted = pl.col("state_sales_or_income_tax_ded")
             if not behavior.keep_california_salt_addback_cents_per_statute:
                 # TAXSIM drops the cents of the state tax estimate here.
                 state_tax_deducted = state_tax_deducted.floor()
-            excess = (state_tax_deducted + pl.col("proptax") - p.num("taxsim_salt_addback_limit")).clip(0, None)
+            excess = (state_tax_deducted + local_taxes() - p.num("taxsim_salt_addback_limit")).clip(0, None)
         else:
             excess = pl.lit(0.0)
         df = df.with_columns(ca_xitded_base=xitded_base)
@@ -325,7 +325,7 @@ def compute_ca_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         # Itemizers add back property and other taxes; others add back the
         # standard deduction.
         itemizing = pl.col("ca_xitded") > pl.col("ca_stded")
-        itemized_addback = pl.col("proptax") + (pl.col("otheritem") if behavior.add_back_other_itemized_in_california_minimum_tax_per_statute else 0.0)
+        itemized_addback = local_taxes() + (pl.col("otheritem") if behavior.add_back_other_itemized_in_california_minimum_tax_per_statute else 0.0)
         addprf = pl.when(itemizing).then(itemized_addback).otherwise(pl.col("ca_stded"))
         # CA-002: TAXSIM subtracts positive self-employment and Schedule E
         # income from the base.
@@ -399,10 +399,7 @@ def compute_ca_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     # --- California EITC and Young Child Tax Credit ---
     if effective_year >= 2015:
         ieic = pl.col("dep18").clip(0, 3).cast(pl.Int64)
-        earned = pl.col("wages") if effective_year <= 2016 else pl.col("earned_income")
-        if effective_year > 2016 and not behavior.exclude_nonproperty_income_from_federal_earned_income_per_statute:
-            # TAXSIM counts the other non-property income input as earned income here too.
-            earned = pl.col("federal_earned_income")
+        earned = pl.col("wages") if effective_year <= 2016 else pl.col("federal_earned_income")
 
         def by_children(values: list[float], default: float | None = None) -> pl.Expr:
             out = pl.lit(float(values[-1]) if default is None else default)
@@ -463,7 +460,7 @@ def compute_ca_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 second_share = ((income - second_start) / (final_end - second_start)).clip(None, 1.0)
                 return pl.when(income > second_start).then(after_first * (1 - second_share)).otherwise(after_first)
 
-            earned_now = pl.col("earned_income")
+            earned_now = pl.col("federal_earned_income")
             credit = pl.min_horizontal(caleitc_at(earned_now), caleitc_at(pl.max_horizontal(earned_now, pl.col("agi"))))
             earncr = pl.when(pl.col("agi") < final_end).then(credit.clip(0, None)).otherwise(0.0)
         if behavior.apply_state_childless_eitc_minimum_age and p.in_effect("eitc_childless_minimum_age"):
@@ -488,7 +485,7 @@ def compute_ca_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 # A filer with little or no earned income and no large
                 # gross-income loss also qualifies (R&TC 17052.1).
                 small_losses = (pl.col("agi") < float(p.value("caleitc_schedule")["final_end"])) & (
-                    pl.col("earned_income") <= float(yc["loss_threshold"])
+                    pl.col("federal_earned_income") <= float(yc["loss_threshold"])
                 )
                 young_gate = young_gate | ((pl.col("dep18") > 0) & small_losses)
             if effective_year >= 2022 and not behavior.limit_california_young_child_credit_to_eitc_filers_per_statute:

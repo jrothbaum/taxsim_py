@@ -11,13 +11,14 @@ from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, reso
 from taxsim_py.engine.state import (
     by_filing_status,
     checkpoint,
+    forced_standard,
     household_income,
     interpolate_table,
-    unemployment_total,
-    REVERSE_FALLING_TABLE_WEIGHTS,
-    forced_standard,
+    local_taxes,
     optimal_split,
+    REVERSE_FALLING_TABLE_WEIGHTS,
     split_agi,
+    unemployment_total,
     with_state_detail,
 )
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
@@ -44,7 +45,7 @@ def _compute_taxsim_2024(df: pl.DataFrame, p: YearParams, flate: float) -> pl.Da
     exemp = aged_count() * p.num("taxsim_exemption")
     # The state income tax deducted federally (within the cap) is added back, up to the itemized deduction above the standard.
     state_tax_added_back = pl.min_horizontal(
-        (pl.col("salt_capped") - pl.col("otheritem") - pl.col("proptax")).clip(0, None), (xitded - stded).clip(0, None)
+        (pl.col("salt_capped") - pl.col("otheritem") - local_taxes()).clip(0, None), (xitded - stded).clip(0, None)
     )
     taxinc = (
         agi - pl.max_horizontal(stded, xitded) - exemp - pl.col("senior_deduction") + state_tax_added_back
@@ -221,9 +222,9 @@ def compute_mt_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     alim50 = pl.lit(1.0e20) if y in (2020, 2021) else 0.5 * agix
     fed_char = pl.when(fed_agi < 0).then(0.0).otherwise(pl.min_horizontal(pl.col("charity_cash"), alim50)).clip(0, None)
     if y <= 1986:
-        deducp = pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage") + salt_ded
+        deducp = local_taxes() + pl.col("otheritem") + pl.col("mortgage") + salt_ded
     elif y <= 2017:
-        deducp = (pl.col("proptax") + pl.col("otheritem") + salt_ded).clip(0, None) + pl.col("mortgage") + fed_char
+        deducp = (local_taxes() + pl.col("otheritem") + salt_ded).clip(0, None) + pl.col("mortgage") + fed_char
     else:
         deducp = pl.col("itemized_deduction")
     fed_tax = pl.col("fiitax")
@@ -412,14 +413,21 @@ def compute_mt_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         rebate = pl.when(separate_on_joint).then(separate_rebate).otherwise(rebate)
         statax = statax - pl.when(pl.col("mstat") == 8).then(0.0).otherwise(rebate)
 
-    reported_stded = pl.when(is_joint & (pl.lit(y) >= 1981)).then(split_stded).otherwise(stded)
+    reported_stded = pl.when(separate_on_joint).then(stdh + stdw).otherwise(stded)
+    # Filing separately on the joint return, taxable income is the two spouses' total.
+    split_taxinc = (agih - dedh - exemph).clip(0, None) + (agiw - dedw - exempw).clip(0, None)
+    if not behavior.split_montana_joint_returns_per_statute:
+        itemized_taxinc = (agih - xitd_each - exemph).clip(0, None) + (agiw - xitd_each - exempw).clip(0, None)
+        standard_taxinc = (agih - stdh - exemph).clip(0, None) + (agiw - stdw - exempw).clip(0, None)
+        split_taxinc = pl.when(taxhi + taxwi < standard_split_tax).then(itemized_taxinc).otherwise(standard_taxinc)
+    reported_taxinc = pl.when(separate_on_joint).then(split_taxinc).otherwise(taxinc)
     return with_state_detail(
         df.with_columns(siitax=statax * flate),
         agi=agi,
         exemptions=exemp,
         standard_deduction=reported_stded,
         itemized_deductions=xitded,
-        taxable_income=taxinc,
+        taxable_income=reported_taxinc,
         property_credit=pcred,
         eic=earncr,
         credits=cgcred + pcred + howcrd + earncr,

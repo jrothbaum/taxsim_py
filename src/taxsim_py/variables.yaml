@@ -22,6 +22,7 @@ federal:
   ccc: 1960-2026
   ccc_expense: 1987-2026
   ccc_uncapped: 1960-2026
+  child_care_earnings_limit: 1977-2026
   credit: 1960-2026
   deduction_phaseout: 1987-2026
   economic_stimulus_rebate: 1960-2026
@@ -33,10 +34,11 @@ federal:
   eitc_investment_income: 1960-2026
   elderly_credit: 1987-2026
   elderly_credit_raw: 1987-2026
+  excess_business_loss: 1987-2026
   exemption_phaseout: 1987-2026
   exemption_surtax: 1987-2026
   federal_chcr: 1960-2026
-  federal_earned_income: 1987-2026
+  federal_earned_income: 1960-2026
   federal_elder: 1960-2026
   federal_source_rate: 1960-2026
   itemized_before_limit: 1960-2026
@@ -441,6 +443,7 @@ states:
     ia_statj: 1987-2026
     ia_statw: 2019-2026
     ia_stded: 1977-2026
+    ia_taxbc_detail: 1977-2026
     ia_taxinc: 1977-2026
     ia_taxinh: 1977-2026
     ia_taxinw: 1977-2026
@@ -628,6 +631,7 @@ states:
     ny_famded: 1977-2026
     ny_fed_agi: 1977-2026
     ny_hcred: 1977-2026
+    ny_hcred_taken: 1977-2026
     ny_household_income_undeflated: 1977-2026
     ny_pcred: 1977-2026
     ny_precrd: 2018-2024

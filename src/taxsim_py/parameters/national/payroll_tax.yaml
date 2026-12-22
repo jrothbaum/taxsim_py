@@ -157,8 +157,13 @@ se_oasdi_rate:
   1986: 0.094
   1988: 0.1012
   1990: 0.124
-  2011: 0.114
+  2011: 0.104
   2013: 0.124
+# TAXSIM's self-employment OASDI rate in the payroll tax holiday (its 14.3% total less 2.9%).
+taxsim_se_oasdi_rate: {2011: 0.114, 2013: null}
+# 2011-2012 the employer's OASDI rate (6.2%) exceeds the employee's (4.2%) by this much; the employee's share of the
+# combined rate is half of the combined rate less this.
+employer_oasdi_rate_excess: {2011: 0.02, 2013: null}
 se_hi_rate:
   1960: 0.0
   1966: 0.0035

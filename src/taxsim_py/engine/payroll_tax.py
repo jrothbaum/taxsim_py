@@ -124,6 +124,15 @@ TAXSIM_PAYROLL_ITEMS = (
 )
 
 
+# Elective deferrals (401(k), 403(b) and 457 plans) are payroll-tax wages but not income-tax wages.
+DEFERRALS = {"pwages": "pdeferral", "swages": "sdeferral"}
+
+
+def payroll_wages(wages: str) -> pl.Expr:
+    """An earner's payroll-tax wages: income-tax wages (if positive) plus elective deferrals."""
+    return pl.col(wages).clip(0, None) + pl.col(DEFERRALS[wages]).clip(0, None)
+
+
 def payroll_items(behavior: BehaviorProfile) -> tuple[tuple[str, ...], ...]:
     """Each earner's payroll earnings items."""
     return PAYROLL_ITEMS if behavior.assign_business_income_to_its_earner else TAXSIM_PAYROLL_ITEMS
@@ -226,7 +235,7 @@ def taxsim_payroll(
         if behavior.prevent_negative_self_employment_tax:
             self_employment_items = [pl.col(allocated_name(name)) for name in names[1:]]
         # Compatibility mode retains TAXSIM's item order and loss treatment.
-        items = [pl.col(names[0]).clip(0, None), *self_employment_items]
+        items = [payroll_wages(names[0]), *self_employment_items]
         oasdi, oasdi_capped = _capped_items(
             items,
             factors,
@@ -262,14 +271,14 @@ def taxsim_payroll(
     earnings = pl.lit(0.0)
     if behavior.count_self_employment_once_for_additional_medicare:
         for names in items_by_earner:
-            earnings = earnings + pl.col(names[0]).clip(0, None)
+            earnings = earnings + payroll_wages(names[0])
             earnings = earnings + net_earnings_factor * pl.sum_horizontal(
                 pl.col(name) for name in names[1:]
             ).clip(0, None)
     else:
         # TAXSIM counts both earners' combined SE income in each earner loop.
         for names in items_by_earner:
-            earnings = earnings + pl.col(names[0]).clip(0, None)
+            earnings = earnings + payroll_wages(names[0])
             earnings = earnings + net_earnings_factor * (pl.col("psemp") + pl.col("ssemp"))
             earnings = earnings + net_earnings_factor * (pl.col(names[2]) + pl.col(names[3]))
     addmed = additional_medicare_tax(earnings, addmed_threshold, addmed_rate)
@@ -280,7 +289,7 @@ def taxsim_payroll(
         # charges the wage-side Medicare tax on the full cap once earnings
         # (wages plus net self-employment income) reach it, even with no wages.
         for names in items_by_earner:
-            wages = pl.col(names[0]).clip(0, None)
+            wages = payroll_wages(names[0])
             employer_above_base = employer_above_base + (wages - wage_base).clip(0, None) * oasdi_rate / 2
             if wage_hi_rate is not None:
                 employer_above_base = employer_above_base + (wages - hi_wage_base).clip(0, None) * wage_hi_rate / 2

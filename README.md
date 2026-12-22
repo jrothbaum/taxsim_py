@@ -89,7 +89,9 @@ optional reader (`pip install "taxsim-py[readstat]"`, which adds
   without an income tax return 0, except Washington's Working Families credit in
   statutory mode.
 - **Inputs:** TAXSIM's 35 inputs, with the same meanings and units, plus the
-  optional `children_under_3`, `children_under_4` and `children_under_7`. Two
+  optional `children_under_3`, `children_under_4` and `children_under_7`, and
+  `scorpprof` (service-business S corporation income), `pdeferral`/`sdeferral`
+  (retirement-plan deferrals) and `othersalt` (other state and local taxes). Two
   conventions: `psemp`/`ssemp` get no qualified business income deduction (use
   `pbusinc`/`pprofinc`), and `pensions` is the kind of pension each state exempts.
 - **Accuracy:** in `taxsim` mode, to the cent against the compiled TAXSIM on the

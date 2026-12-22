@@ -10,7 +10,7 @@ from taxsim_py.calculators.federal_pre1987 import PRE1987_PARAMS
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
-from taxsim_py.engine.state import by_filing_status, checkpoint, federal_zero_bracket, household_income, interpolate_table, unemployment_total, itemize_choice, with_state_detail, dividend_input_adjustment
+from taxsim_py.engine.state import by_filing_status, checkpoint, dividend_input_adjustment, federal_zero_bracket, household_income, interpolate_table, itemize_choice, local_taxes, unemployment_total, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
@@ -89,7 +89,7 @@ def compute_nm_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
     # --- Federal values ---
     if y <= 1986:
-        fed_deduc = pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage") + salt_ded
+        fed_deduc = local_taxes() + pl.col("otheritem") + pl.col("mortgage") + salt_ded
         fed_zbr = by_filing_status({s: resolve_year(PRE1987_PARAMS["standard_deduction"][s], y) for s in _STATUSES})
         fed_itemizes = fed_deduc > fed_zbr if y <= 1981 else itemize_choice(fed_deduc > fed_zbr)
         capgn = pl.col("pre1987_capgn")
@@ -156,7 +156,7 @@ def compute_nm_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if not behavior.compute_new_mexico_deductions_per_statute:
         # TAXSIM follows the NM line 10 worksheet for the state tax share of the capped SALT
         # deduction, and keeps the federal standard deduction even when the federal return itemizes.
-        state_and_property = salt_ded + pl.col("proptax")
+        state_and_property = salt_ded + local_taxes()
         income_share = pl.when(state_and_property > 0).then(salt_ded / state_and_property).otherwise(0.0)
         capped = pl.min_horizontal(state_and_property, 10_000.0 / sep)
         removed_limit = fed_deduc.clip(0, None)
@@ -287,7 +287,7 @@ def compute_nm_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     return with_state_detail(
         df.with_columns(siitax=statax * flate),
         agi=agi,
-        exemptions=exemp,
+        exemptions=exemp + elded,
         standard_deduction=stded,
         itemized_deductions=xitded,
         taxable_income=taxinc,

@@ -9,9 +9,10 @@ from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_j
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
 from taxsim_py.engine.state import (
     allocate_pensions,
-    dividend_input_adjustment,
     by_filing_status,
     checkpoint,
+    dividend_input_adjustment,
+    local_taxes,
     pre1987_federal_itemizing,
     split_agi,
     with_state_detail,
@@ -190,18 +191,18 @@ def compute_va_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                     * by_filing_status(p.value("itemized_limit_status_factor"))
                 )
             ag = fed_agi.clip(0, None)
-            xtot = salt + pl.col("proptax") + pl.col("mortgage") + pl.col("charity_cash")
+            xtot = salt + local_taxes() + pl.col("mortgage") + pl.col("charity_cash")
             if not behavior.limit_virginia_itemized_deductions_without_other_items:
                 xtot = xtot + pl.col("otheritem")  # TAXSIM's total includes other itemized deductions (line 25).
             xconst = pl.min_horizontal(p["itemized_limit_share"] * xtot, p["itemized_limit_rate"] * (ag - phas92))
             limited = (itemized - (xtot - xconst) / xtot * salt).clip(0, None)
             xitded = pl.when(fed_itemizes & (ag >= phas92) & (ag > phas92) & (xtot > 0)).then(limited).otherwise(xitded)
     elif y == 2018:
-        other = pl.col("proptax") + (pl.col("otheritem") if behavior.limit_virginia_itemized_deductions_without_other_items else 0.0)
+        other = local_taxes() + (pl.col("otheritem") if behavior.limit_virginia_itemized_deductions_without_other_items else 0.0)
         stt = pl.min_horizontal(salt, pl.min_horizontal(salt_cap / sep, other + salt) - other)
         xitded = pl.when(fed_itemizes).then(pl.col("itemized_before_limit") - stt).otherwise(0.0)
     else:
-        deduc1 = pl.col("charity_cash") + salt + pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage")
+        deduc1 = pl.col("charity_cash") + salt + local_taxes() + pl.col("otheritem") + pl.col("mortgage")
         threshold = by_filing_status(p.value("itemized_limit_threshold"))
         if behavior.scale_virginia_itemized_limit_threshold:
             # TAXSIM scales the threshold only in the test below.
@@ -218,8 +219,8 @@ def compute_va_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         xitded = pl.when(fed_itemizes).then(pl.when(over).then(limited).otherwise(deduc1 - salt)).otherwise(0.0)
         if not behavior.limit_virginia_itemized_deductions_without_other_items:
             # TAXSIM: the capped state tax is added to the other items, and below the limit the whole state tax comes off again.
-            stx = pl.min_horizontal(salt, (salt_cap / sep - pl.col("proptax")).clip(0, None))
-            xlin1 = stx + pl.col("proptax") + pl.col("mortgage") + pl.col("otheritem") + pl.col("charity_cash")
+            stx = pl.min_horizontal(salt, (salt_cap / sep - local_taxes()).clip(0, None))
+            xlin1 = stx + local_taxes() + pl.col("mortgage") + pl.col("otheritem") + pl.col("charity_cash")
             limit_start = by_filing_status(p.value("itemized_limit_threshold")) * p.num("taxsim_itemized_limit_index")
             if p.in_effect("taxsim_itemized_limit_override"):
                 limit_start = by_filing_status(p.value("taxsim_itemized_limit_override"))

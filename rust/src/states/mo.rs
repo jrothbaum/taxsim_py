@@ -202,7 +202,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MoParams, t: &mut Trace) -> f64 {
     // ---- federal return values as Missouri reads them ----
     let (fed_itemizes, fed_zbr, deducp, dedphs);
     if y <= 1986 {
-        deducp = i.proptax + i.otheritem + i.mortgage + salt_ded;
+        deducp = i.local_taxes() + i.otheritem + i.mortgage + salt_ded;
         fed_zbr = f.pre87.zbr;
         fed_itemizes = if y <= 1981 { deducp > fed_zbr } else { f.forced_itemize };
         dedphs = 0.0;
@@ -213,7 +213,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MoParams, t: &mut Trace) -> f64 {
         let alim50 = if y == 2020 || y == 2021 { 1.0e20 } else { 0.5 * agix };
         let fed_char = (if agi < 0.0 { 0.0 } else { i.charity_cash.min(alim50) }).max(0.0);
         deducp = if y <= 2017 {
-            (i.proptax + i.otheritem + salt_ded).max(0.0) + i.mortgage + fed_char
+            (i.local_taxes() + i.otheritem + salt_ded).max(0.0) + i.mortgage + fed_char
         } else {
             f.itemized_deduction
         };
@@ -289,7 +289,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MoParams, t: &mut Trace) -> f64 {
     let mut stax = salt_ded;
     if let Some(l) = &p.itemized_limit {
         let threshold = if y >= 2013 { l.base * l.inflation * l.status_multiplier[fs as usize] } else { l.base * l.inflation / sep };
-        let xtot = salt_ded + i.proptax + i.mortgage + i.charity_cash;
+        let xtot = salt_ded + i.local_taxes() + i.mortgage + i.charity_cash;
         let over = agi - threshold;
         let xconst = (l.max_share * xtot).min(l.rate * over);
         stax = if xtot > 0.0 && over > 0.0 { (xtot - xconst) / xtot * salt_ded } else { salt_ded };

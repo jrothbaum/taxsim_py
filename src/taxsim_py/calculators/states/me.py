@@ -8,11 +8,12 @@ from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
-    phaseout_steps,
-    federal_dividend_exclusion_limit,
     by_filing_status,
+    federal_dividend_exclusion_limit,
     household_income,
     interpolate_table,
+    local_taxes,
+    phaseout_steps,
     pre1987_federal_itemizing,
     unemployment_total,
     with_state_detail,
@@ -196,7 +197,7 @@ def compute_me_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             {k: float(v) for k, v in t["aged"].items()}
         ) * aged_count()
         stale_itemized = pl.min_horizontal(
-            pl.lit(p.num("taxsim_itemized_deduction_cap")), pl.col("proptax") + pl.col("mortgage")
+            pl.lit(p.num("taxsim_itemized_deduction_cap")), local_taxes() + pl.col("mortgage")
         )
         stded = pl.when(itemizing_gate).then(stale_std).otherwise(stded)
         xitded = pl.when(itemizing_gate).then(stale_itemized).otherwise(0.0)
@@ -363,7 +364,7 @@ def compute_me_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             .when(is_hoh).then(float(std_caps["head_of_household"]))
             .otherwise(float(std_caps["married_separate"]))
         )
-        credit = credit + (pct88 * pl.col("earned_income")).clip(floor88, std_cap)
+        credit = credit + (pct88 * pl.col("federal_earned_income")).clip(floor88, std_cap)
         exemp_credit = (
             pl.when(pl.col("filing_status").is_in(["single", "married_separate"])).then(interpolate_table(pl.col("me_agi"), c88["exemption_table"]["single"]))
             .when(is_hoh).then(interpolate_table(pl.col("me_agi"), c88["exemption_table"]["head_of_household"]))

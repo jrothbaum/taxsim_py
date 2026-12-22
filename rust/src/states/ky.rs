@@ -249,7 +249,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &KyParams, t: &mut Trace) -> f64 {
     let mut xitded;
     if y <= 2017 {
         let salt_plus_mortgage = if y <= 1986 {
-            i.proptax + i.otheritem + i.mortgage + salt
+            i.local_taxes() + i.otheritem + i.mortgage + salt
         } else {
             f.salt_capped + i.mortgage
         };
@@ -308,7 +308,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &KyParams, t: &mut Trace) -> f64 {
     let (mut statax, rate) = match &p.schedule {
         Schedule::Brackets(table) => {
             let statax = table.tax(taxinc);
-            let rate = table.rate(if is_mfc { taxinw } else { taxinc });
+            let rate = table.rate(taxinc);
             (if is_mfc { statax.min(table.tax(taxinh) + table.tax(taxinw)) } else { statax }, rate)
         }
         Schedule::Flat(rate) => {

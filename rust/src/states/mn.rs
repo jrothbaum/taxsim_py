@@ -1001,7 +1001,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
     // ---- federal return values as Minnesota reads them ----
     let (fed_deduc, fed_itemizes, fed_zbr);
     if y <= 1986 {
-        fed_deduc = i.proptax + i.otheritem + i.mortgage + salt_ded;
+        fed_deduc = i.local_taxes() + i.otheritem + i.mortgage + salt_ded;
         fed_zbr = f.pre87.zbr;
         fed_itemizes = if y <= 1981 { fed_deduc > fed_zbr } else { f.forced_itemize };
     } else {
@@ -1123,12 +1123,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
     } else if y <= 2012 {
         xitded = if fed_itemizes { fed_deduc } else { 0.0 };
     } else if y <= 2017 {
-        let deduc1 = fed_char + i.proptax + i.otheritem + i.mortgage;
+        let deduc1 = fed_char + i.local_taxes() + i.otheritem + i.mortgage;
         let dlim1 = p.itemized_rate * (fed_agi - ph13).max(0.0);
         let dlim2 = p.itemized_max_share * deduc1.max(0.0);
         xitded = (deduc1 - dlim1.min(dlim2)).max(0.0);
     } else if y <= 2019 {
-        let salt = i.proptax + salt_ded + i.otheritem;
+        let salt = i.local_taxes() + salt_ded + i.otheritem;
         let cap = p.salt_cap / sep;
         xitded = fed_deduc - cap.min(salt) + salt;
         let disalt = (xitded - stded).max(0.0).min(salt_ded + i.otheritem);
@@ -1139,8 +1139,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &MnParams, t: &mut Trace) -> f64 {
         let disagi = if fed_agi > phded { xitded - remaining } else { 0.0 };
         xitded -= disalt + disagi;
     } else {
-        let sttax = (p.salt_cap / sep).min(i.proptax + salt_ded + i.otheritem);
-        let stt = salt_ded.min((sttax - (i.proptax + i.otheritem)).max(0.0));
+        let sttax = (p.salt_cap / sep).min(i.local_taxes() + salt_ded + i.otheritem);
+        let stt = salt_ded.min((sttax - (i.local_taxes() + i.otheritem)).max(0.0));
         xitded = fed_deduc - stt;
         let dedphs = (p.itemized_max_share * fed_deduc).min(p.itemized_rate * (fed_agi - phded));
         xitded -= if fed_agi - phded > 0.0 { dedphs } else { 0.0 };

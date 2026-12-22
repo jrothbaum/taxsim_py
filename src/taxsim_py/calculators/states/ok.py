@@ -9,12 +9,13 @@ from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, federa
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
-    dividend_input_adjustment,
+    allocate_pensions,
     by_filing_status,
     checkpoint,
-    allocate_pensions,
     dividend_exclusion_addback,
+    dividend_input_adjustment,
     household_income,
+    local_taxes,
     pre1987_federal_itemizing,
     unemployment_total,
     with_state_detail,
@@ -175,7 +176,7 @@ def compute_ok_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 # State income tax added back, net of its share of the federal limit.
                 xitded = pl.when(salt > 0).then((xitded - salt * xitded / deducp).clip(0, None)).otherwise(xitded)
             else:
-                other = pl.col("proptax") + pl.col("otheritem")
+                other = local_taxes() + pl.col("otheritem")
                 sttax = pl.min_horizontal(p.num("salt_cap") / sep, other + salt)
                 stt = pl.min_horizontal(salt, sttax - other)
                 charity = pl.col("charity_cash")
@@ -185,7 +186,7 @@ def compute_ok_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             if y >= 2022 and not behavior.compute_oklahoma_itemized_deduction_from_2022_per_statute:
                 # TAXSIM: the federal total less the state and local tax above the cap, limited to the
                 # itemized maximum, with the charitable deduction then added again.
-                excess_salt = (pl.col("proptax") + salt - (pl.col("salt_capped") - pl.col("otheritem"))).clip(0, None)
+                excess_salt = (local_taxes() + salt - (pl.col("salt_capped") - pl.col("otheritem"))).clip(0, None)
                 xitded = pl.min_horizontal(pl.lit(p.num("itemized_cap")), pl.col("itemized_deduction") - excess_salt) + pl.col("charity_cash")
             deduc = pl.when(fed_itemizes & (deducp > 0)).then(xitded).otherwise(stded)
             detail_xitded = pl.when(fed_itemizes & (deducp > 0)).then(xitded).otherwise(detail_xitded)
@@ -231,7 +232,7 @@ def compute_ok_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         if p.in_effect("eitc_federal_law_year") or taxsim_law_year:
             law = int(p.value("taxsim_eitc_federal_law_year" if taxsim_law_year else "eitc_federal_law_year"))
             nkids = pl.col("dep18").clip(0, 3)
-            earned, credit_agi = pl.col("earned_income"), pl.col("agi")
+            earned, credit_agi = pl.col("federal_earned_income"), pl.col("agi")
             if not behavior.deflate_oklahoma_earned_income_credit_income_per_statute:
                 # TAXSIM's phase-out reads the federal AGI before any deflation in a projected year.
                 credit_agi = credit_agi * flate

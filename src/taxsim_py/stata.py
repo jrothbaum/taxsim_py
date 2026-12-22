@@ -13,12 +13,12 @@ import polars as pl
 
 from taxsim_py.api import calculate_taxes
 from taxsim_py.engine.detail import TAXSIM_FEDERAL_DETAIL_COLUMNS, TAXSIM_STATE_DETAIL_COLUMNS
-from taxsim_py.engine.inputs import COUNT_INPUTS, DEPENDENT_DEFAULT_INPUTS, TAXSIM_INPUTS
+from taxsim_py.engine.inputs import COUNT_INPUTS, DEPENDENT_DEFAULT_INPUTS, OPTIONAL_DOLLAR_INPUTS, TAXSIM_INPUTS
 from taxsim_py.io.tables import read_table, write_table
 
 # Inputs read from the Stata data. `idtl` and `mtr` are set by the command's options, as in
 # taxsim35, so variables of those names in the data are not used.
-STATA_INPUTS = tuple(c for c in TAXSIM_INPUTS if c not in ("idtl", "mtr"))
+STATA_INPUTS = (*(c for c in TAXSIM_INPUTS if c not in ("idtl", "mtr")), *OPTIONAL_DOLLAR_INPUTS)
 # Inputs that must hold whole numbers (codes and counts).
 INTEGER_INPUTS = ("year", "state", "mstat", *COUNT_INPUTS, *DEPENDENT_DEFAULT_INPUTS)
 # taxsim35's outputs, in its order; `full` adds the detailed worksheets.

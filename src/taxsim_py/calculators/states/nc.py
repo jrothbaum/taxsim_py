@@ -203,7 +203,7 @@ def compute_nc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 float(aged_add["single"])
             )
         if p.in_effect("dependent_standard_deduction_floor"):
-            earned = pl.col("earned_income") + p.num("dependent_standard_deduction_earned_addition")
+            earned = pl.col("federal_earned_income") + p.num("dependent_standard_deduction_earned_addition")
             limit = pl.max_horizontal(pl.lit(p.num("dependent_standard_deduction_floor")), earned)
             stded = pl.when(is_dependent_filer()).then(pl.min_horizontal(stded, limit)).otherwise(stded)
         fed_itemizes = pl.col("itemizes")

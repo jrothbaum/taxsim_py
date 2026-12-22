@@ -130,7 +130,7 @@ def compute_wv_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if p.in_effect("low_income_exclusion"):
         limit = p.num("low_income_exclusion") / sep
         taxinc = pl.when(fed_agi <= limit).then(
-            (taxinc - pl.min_horizontal(limit, pl.col("earned_income"))).clip(0, None)
+            (taxinc - pl.min_horizontal(limit, pl.col("federal_earned_income"))).clip(0, None)
         ).otherwise(taxinc)
     df, (taxinc,) = checkpoint(df, wv_taxinc=taxinc)
 

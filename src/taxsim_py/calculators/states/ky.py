@@ -11,8 +11,9 @@ from taxsim_py.engine.state import (
     dividend_input_adjustment,
     forced_standard,
     higher_earner_share,
-    split_agi,
     interpolate_table,
+    local_taxes,
+    split_agi,
     unemployment_total,
     with_state_detail,
 )
@@ -98,7 +99,7 @@ def compute_ky_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
     # --- Itemized deduction ---
     if effective_year <= 1986:
-        salt_plus_mortgage = pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage") + pl.col("state_sales_or_income_tax_ded")
+        salt_plus_mortgage = local_taxes() + pl.col("otheritem") + pl.col("mortgage") + pl.col("state_sales_or_income_tax_ded")
     else:
         salt_plus_mortgage = pl.col("salt_capped") + pl.col("mortgage")
 
@@ -182,9 +183,7 @@ def compute_ky_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         stath = bracket_tax(pl.col("ky_taxinh"), table)
         statw = bracket_tax(pl.col("ky_taxinw"), table)
         statax = pl.when(is_mfc).then(pl.min_horizontal(statax, stath + statw)).otherwise(statax)
-        rate_expr = pl.when(is_mfc).then(bracket_rate(pl.col("ky_taxinw"), table)).otherwise(
-            bracket_rate(pl.col("ky_taxinc"), table)
-        )
+        rate_expr = bracket_rate(pl.col("ky_taxinc"), table)
     else:
         flat_rate = p.num("flat_rate")
         statax = flat_rate * pl.col("ky_taxinc")

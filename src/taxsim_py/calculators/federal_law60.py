@@ -5,6 +5,7 @@ from __future__ import annotations
 import polars as pl
 
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
+from taxsim_py.calculators.federal_pre1987 import child_care_earnings
 from taxsim_py.engine.brackets import bracket_tax_by_status
 from taxsim_py.engine.eitc import trapezoid_credit
 from taxsim_py.engine.inputs import aged_count, files_separate, filing_status, is_dependent_filer, taxpayer_count
@@ -42,7 +43,7 @@ def compute_federal_income_tax_law60(
         wages=pl.col("pwages") + pl.col("swages"),
     )
     for col in (
-        "proptax", "otheritem", "mortgage", "intrec", "psemp", "ssemp",
+        "proptax", "othersalt", "otheritem", "mortgage", "intrec", "psemp", "ssemp",
         "dividends", "stcg", "ltcg", "ui", "pui", "sui", "childcare", "depx",
         "pensions", "otherprop", "nonprop", "page", "sage", "pbusinc", "pprofinc", "sbusinc", "sprofinc", "scorp",
     ):
@@ -106,7 +107,7 @@ def compute_federal_income_tax_law60(
 
     # Itemized deduction: property and other taxes and mortgage interest,
     # plus child care as an uncapped itemized deduction in 1971-1975.
-    deduc_base = pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage")
+    deduc_base = pl.col("proptax") + pl.col("othersalt") + pl.col("otheritem") + pl.col("mortgage")
     if year <= 1975:
         df = df.with_columns(deduc=deduc_base + pl.col("childcare"))
     else:
@@ -297,7 +298,7 @@ def compute_federal_income_tax_law60(
         chr_rate = p.num("child_care_credit_flat_rate")
         df = with_default(df, "dep13")
         df = df.with_columns(chmax=expense_cap * pl.col("dep13").clip(0, 2))
-        df = df.with_columns(child_expense=pl.min_horizontal(pl.col("chmax"), pl.col("wages").clip(0, None), pl.col("childcare")))
+        df = df.with_columns(child_expense=pl.min_horizontal(pl.col("chmax"), child_care_earnings(behavior, "se_income"), pl.col("childcare")))
         df = df.with_columns(chcr=pl.col("child_expense") * chr_rate)
     else:
         df = df.with_columns(chcr=pl.lit(0.0))
@@ -366,6 +367,7 @@ def compute_federal_income_tax_law60(
         taxable_income=pl.col("taxable_income"),
         taxable_unemployment=pl.lit(0.0),
         earned_income=pl.col("earned"),
+        federal_earned_income=pl.col("earned"),
         regular_tax=pl.col("regtax"),
         # Detail-output figures (TAXSIM's `comnew` slots for this law).
         credit=pl.col("credit"),
@@ -388,6 +390,7 @@ def compute_federal_income_tax_law60(
         "taxable_unemployment",
         "taxable_income",
         "earned_income",
+        "federal_earned_income",
         "regular_tax",
         "fiitax",
         "credit",

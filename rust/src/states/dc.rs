@@ -330,8 +330,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &DcParams, t: &mut Trace) -> f64 {
         xitded = (raw - salt).max(0.0);
     }
     if let Some(cap) = p.state_tax_cap {
-        let sttax = (cap / sep).min(i.proptax + salt + i.otheritem);
-        let room = sttax - (i.proptax + i.otheritem);
+        let sttax = (cap / sep).min(i.local_taxes() + salt + i.otheritem);
+        let room = sttax - (i.local_taxes() + i.otheritem);
         xitded = (raw - salt.min(room)).max(0.0);
     }
     let excess = (dc_agi - p.reduction_threshold / sep).max(0.0);
@@ -502,7 +502,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &DcParams, t: &mut Trace) -> f64 {
     // Taxpayer may not claim both the Low Income Credit and the EITC: whichever leaves a smaller final tax wins.
     let mut result = stat1.min(stat2) - pcred;
     // As TAXSIM reports it, the credit total counts the credit not taken.
-    let credits = dc_chcr + if stat1 < stat2 { earncr } else { ycr } + pcred;
+    let credits = dc_chcr + if stat1 <= stat2 { ycr } else { earncr } + pcred;
     Detail {
         agi: dc_agi,
         exemptions: dc_exemp,

@@ -193,7 +193,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &WvParams, t: &mut Trace) -> f64 {
     let (stded, xitded) = match p.standard_deduction_share {
         Some((rate, cap)) => {
             let stded = (rate * agi).min(cap);
-            let gross = f.ded + i.proptax + i.otheritem + i.mortgage + i.charity_cash;
+            let gross = f.ded + i.local_taxes() + i.otheritem + i.mortgage + i.charity_cash;
             let gross = (gross - f.ded).max(0.0);
             (stded, if f.pre87.itemizes { gross } else { 0.0 })
         }

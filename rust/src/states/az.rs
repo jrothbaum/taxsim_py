@@ -358,7 +358,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &AzParams, t: &mut Trace) -> f64 {
     };
 
     // ---- itemized deduction ----
-    let raw_itemized = i.proptax + i.otheritem + i.mortgage;
+    let raw_itemized = i.local_taxes() + i.otheritem + i.mortgage;
     let xitded = if let Some((limit, cap)) = p.child_care_deduction {
         let childcare_ded = if household < limit / sep { i.childcare.max(0.0).min(cap) } else { 0.0 };
         t.set("az_childcare_ded", childcare_ded);

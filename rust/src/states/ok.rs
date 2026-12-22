@@ -345,7 +345,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &OkParams, t: &mut Trace) -> f64 {
                     xitded = (xitded - salt * xitded / deducp).max(0.0);
                 }
             } else {
-                let other = i.proptax + i.otheritem;
+                let other = i.local_taxes() + i.otheritem;
                 let sttax = (p.salt_cap.unwrap_or(0.0) / sep).min(other + salt);
                 let stt = salt.min(sttax - other);
                 let charity = i.charity_cash;

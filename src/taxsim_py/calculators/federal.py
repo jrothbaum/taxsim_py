@@ -6,6 +6,7 @@ import polars as pl
 
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.calculators.payroll import payroll_parts, payroll_prerequisites
+from taxsim_py.engine.payroll_tax import PAYROLL_ITEMS, payroll_items, payroll_wages
 from taxsim_py.engine.amt import alternative_minimum_tax, separate_return_amt_income
 from taxsim_py.engine.brackets import bracket_rate, bracket_rate_by_status, bracket_tax, bracket_tax_by_status
 from taxsim_py.engine.capital_gains import preferential_rate_tax
@@ -19,6 +20,7 @@ from taxsim_py.engine.state import (
     FORCE_ITEMIZE,
     by_filing_status,
     dividend_input_adjustment,
+    forced_itemized,
     itemize_choice,
     unemployment_total,
     with_default,
@@ -79,13 +81,16 @@ def _qbi_deduction_single_formula(year: int, dividends: pl.Expr) -> pl.Expr:
     return pl.min_horizontal(deduction, cap).clip(0, None)
 
 
-def _qbi_deduction(year: int, dividends: pl.Expr, capgn: pl.Expr) -> pl.Expr:
-    """Qualified business income deduction (TAXSIM `dedbus`).
+def _qbi_deduction(year: int, dividends: pl.Expr) -> pl.Expr:
+    """Qualified business income deduction (Form 8995-A).
 
-    Non-professional business income (net of half its self-employment tax)
-    earns the full rate; professional income and S corporation income phase
-    out over the taxable-income range. The total is capped at the rate times
-    taxable income less net capital gain and dividends.
+    Each stream is reduced by half of its own self-employment tax. Professional
+    and service-business S corporation income (`scorpprof`), gains or losses,
+    count in full below the taxable-income threshold and phase out above it;
+    other S corporation income counts in full. All streams of both
+    spouses are then combined, and a net loss gives no deduction. The
+    deduction is the rate times that total, capped at the rate times taxable
+    income less net capital gain (net long-term gain plus dividends).
     """
     p = YearParams(FEDERAL_INCOME_TAX_PARAMS, year)
     rate = p.num("qbi_deduction_rate")
@@ -100,16 +105,15 @@ def _qbi_deduction(year: int, dividends: pl.Expr, capgn: pl.Expr) -> pl.Expr:
 
     start, end = by_marriage("qbi_phase_in_start"), by_marriage("qbi_phase_in_end")
     taxable = pl.col("taxable_income")
-    qbi_income = pl.col("pbusinc").clip(0, None) + pl.col("sbusinc").clip(0, None)
-    professional = pl.col("pprofinc").clip(0, None) + pl.col("sprofinc").clip(0, None)
     phased_share = 1 - ((taxable - start) / (end - start)).clip(0, 1)
-    sstb_income = pl.col("scorp") + pl.when(professional > 0).then(
-        (professional - 0.5 * pl.col("setax_sstb")).clip(0, None)
-    ).otherwise(0.0)
-    sstb = pl.when((professional > 0) | (pl.col("scorp") > 0)).then(rate * sstb_income * phased_share).otherwise(0.0)
-    qbi = pl.when(qbi_income > 0).then(rate * (qbi_income - 0.5 * pl.col("setax_qbi")).clip(0, None)).otherwise(0.0)
-    cap = rate * (taxable - (capgn.clip(0, None) + dividends)).clip(0, None)
-    return pl.min_horizontal(sstb + qbi, cap)
+    qualified = pl.col("pbusinc") + pl.col("sbusinc") - 0.5 * pl.col("setax_qbi")
+    professional = pl.col("pprofinc") + pl.col("sprofinc") - 0.5 * pl.col("setax_sstb")
+    service_s_corporation = pl.col("scorpprof")
+    combined = qualified + (pl.col("scorp") - service_s_corporation) + (professional + service_s_corporation) * phased_share
+    long_term = pl.col("ltcg")
+    net_gain = pl.min_horizontal(long_term, long_term + pl.col("stcg")).clip(0, None)
+    cap = rate * (taxable - (net_gain + dividends)).clip(0, None)
+    return pl.min_horizontal(rate * combined.clip(0, None), cap)
 
 
 def _law87_analytic_rate(
@@ -364,6 +368,27 @@ def _schedule_e(behavior: BehaviorProfile, year: int) -> pl.Expr:
     return pl.col("otherprop") + pl.col("scorp")
 
 
+def _excess_business_loss(year: int, behavior: BehaviorProfile, gross_se_income: pl.Expr, schedule_e: pl.Expr) -> pl.Expr:
+    """The net business loss beyond the threshold, disallowed in AGI (Form 461)."""
+    p = YearParams(FEDERAL_INCOME_TAX_PARAMS["excess_business_loss"], year)
+    if not p.in_effect("threshold"):
+        return pl.lit(0.0)
+    threshold = p.num("threshold")
+    if not behavior.use_published_2026_excess_business_loss_threshold and p.in_effect("taxsim_threshold"):
+        threshold = p.num("taxsim_threshold")
+    if behavior.measure_excess_business_loss_on_business_income:
+        business = gross_se_income + schedule_e
+    else:
+        # TAXSIM (`businc`): self-employment, other non-property and Schedule E income, without the business and
+        # professional inputs.
+        business = pl.col("psemp") + pl.col("ssemp") + pl.col("nonprop") + schedule_e
+    limit = pl.when(files_joint()).then(2.0 * threshold).otherwise(threshold)
+    if not behavior.apply_excess_business_loss_threshold_to_dependents:
+        # TAXSIM multiplies the threshold by its count of taxpayers, which is 0 on a dependent's return.
+        limit = pl.when(is_dependent_filer()).then(0.0).otherwise(limit)
+    return (-business - limit).clip(0, None)
+
+
 def _brackets_by_status(year: int) -> dict[str, list[list[float]]]:
     brackets_by_status = {}
     for status in FILING_STATUSES:
@@ -399,9 +424,9 @@ def compute_federal_income_tax(
         wages=pl.col("pwages") + pl.col("swages"),
     )
     df = with_defaults(df, (
-        "proptax", "otheritem", "mortgage", "state_sales_or_income_tax_ded", "dep13", "childcare", "intrec",
+        "proptax", "othersalt", "otheritem", "mortgage", "state_sales_or_income_tax_ded", "dep13", "childcare", "intrec",
         "psemp", "ssemp", "dividends", "stcg", "ltcg", "ui", "pui", "sui", "charity_cash", "pensions", "gssi",
-        "transfers", "otherprop", "nonprop", "scorp", "pbusinc", "pprofinc", "sbusinc", "sprofinc", "page",
+        "transfers", "otherprop", "nonprop", "scorp", "scorpprof", "pbusinc", "pprofinc", "sbusinc", "sprofinc", "page",
         "sage",
     ))
     df = with_default(df, FORCE_ITEMIZE, None)
@@ -450,6 +475,9 @@ def _income(
     if not behavior.exclude_nonproperty_income_from_federal_earned_income_per_statute:
         # TAXSIM counts the other non-property income input (`nonprop`) as earned income for the EITC and the child tax credit.
         earned_business_inputs = earned_business_inputs + pl.col("nonprop")
+    if pt_p.in_effect("se_deduction_holiday") and not behavior.leave_s_corporation_income_out_of_holiday_earned_income:
+        # TAXSIM's payroll-tax-holiday earned income subtracts S corporation income, which it never added.
+        earned_business_inputs = earned_business_inputs - pl.col("scorp")
     # EITC earned income always deducts the SE-tax share calculated above.
     df = df.with_columns(
         setax=setax_total,
@@ -480,6 +508,8 @@ def _income(
     # Other property income and S corporation income enter as Schedule E
     # income; other non-property income is a (negative) adjustment.
     schedule_e = _schedule_e(behavior, year)
+    df = df.with_columns(excess_business_loss=_excess_business_loss(year, behavior, gross_se_income, schedule_e))
+    business_loss_disallowed = pl.col("excess_business_loss")
     income_before_ui = (
         pl.col("wages")
         + pl.col("intrec")
@@ -490,6 +520,7 @@ def _income(
         + pl.col("pensions")
         + schedule_e
         + pl.col("nonprop") * (1.0 if behavior.count_nonproperty_income_once or year >= 2024 else 2.0)
+        + business_loss_disallowed
     )
 
     # Prefer split unemployment amounts when they exceed the combined input.
@@ -584,7 +615,6 @@ def _income(
 def _deductions(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> pl.DataFrame | pl.LazyFrame:
     """Standard or itemized deduction, exemptions and taxable income."""
     sepret_expr = _sepret()
-    gross_se_income = _gross_se_income(behavior, year)
     analytic_rate = _models_analytic_rate(year)
 
     # Married-separate uses half of the joint standard deduction.
@@ -605,17 +635,23 @@ def _deductions(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorPr
     # Each taxpayer 65 or older adds the additional standard deduction.
     aged_amount = _by_status_at(FEDERAL_INCOME_TAX_PARAMS["aged_standard_deduction"], year)
     std_ded_expr = std_ded_expr + aged_amount * aged_count()
-    # A dependent's standard deduction is limited to the greater of a minimum
-    # and earned income plus an addition (TAXSIM applies the limit twice:
-    # here with wages and gross business income, and again in taxable
-    # income with earned income).
+    # A dependent's standard deduction is limited to the greater of a minimum and earned income plus an addition.
+    # Before 2024 TAXSIM applies the limit twice: here with wages and positive self-employment and business income,
+    # and again in taxable income with earned income and a second minimum.
     dependent_p = YearParams(FEDERAL_INCOME_TAX_PARAMS["dependent_standard_deduction"], year)
     dependent_minimum = dependent_p.num("minimum")
     if not behavior.use_published_dependent_standard_deduction_minimum and dependent_p.in_effect("taxsim_minimum"):
         dependent_minimum = dependent_p.num("taxsim_minimum")
     dependent_addition = dependent_p.num("earned_income_addition")
     dependent = is_dependent_filer()
-    dependent_earnings = pl.col("wages") + (gross_se_income + pl.col("scorp")).clip(0, None) + dependent_addition
+    dependent_earned = pl.col("federal_earned_income") + dependent_addition
+    second_minimum = None
+    if behavior.apply_dependent_standard_deduction_limit_once or year >= 2024:
+        dependent_earnings = dependent_earned
+    else:
+        se_and_business = pl.sum_horizontal(pl.col(c) for c in ("psemp", "ssemp", "pbusinc", "pprofinc", "sbusinc", "sprofinc"))
+        dependent_earnings = pl.col("wages") + se_and_business.clip(0, None) + dependent_addition
+        second_minimum = dependent_p.num("taxsim_taxable_income_minimum")
     std_ded_expr = pl.when(dependent).then(
         pl.min_horizontal(std_ded_expr, pl.max_horizontal(pl.lit(dependent_minimum), dependent_earnings))
     ).otherwise(std_ded_expr)
@@ -625,7 +661,7 @@ def _deductions(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorPr
     # Other itemized deductions sit outside the SALT cap (the 2026 build; earlier builds
     # counted them with state and local taxes). `salt_capped` carries them for the
     # state calculators, which read it as the federal itemized total less mortgage interest.
-    salt_uncapped_expr = pl.col("proptax") + pl.col("state_sales_or_income_tax_ded")
+    salt_uncapped_expr = pl.col("proptax") + pl.col("othersalt") + pl.col("state_sales_or_income_tax_ded")
     if itemized_p.in_effect("salt_cap"):
         taxsim_cap = itemized_p.in_effect("taxsim_salt_cap") and not behavior.index_salt_cap_from_2026
         salt_cap_expr = pl.lit(itemized_p.num("taxsim_salt_cap" if taxsim_cap else "salt_cap")) / sepret_expr
@@ -699,7 +735,7 @@ def _deductions(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorPr
         pl.when(pl.col("itemizes")).then(pl.col("itemized_deduction")).otherwise(0.0),
         pl.min_horizontal(
             dependent_standard,
-            pl.max_horizontal(pl.lit(dependent_minimum), pl.col("federal_earned_income") + dependent_addition),
+            pl.max_horizontal(pl.lit(dependent_minimum if second_minimum is None else second_minimum), dependent_earned),
         ),
     )
     deduction = pl.when(dependent).then(dependent_deduction).otherwise(deduction)
@@ -758,13 +794,22 @@ def _deductions(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorPr
     )
     if income_p.in_effect("qbi_deduction_rate"):
         if behavior.use_form_8995a_qbi_streams:
-            qbi = _qbi_deduction(year, _dividends(), _capital_gain(year))
+            qbi = _qbi_deduction(year, _dividends())
         else:
             qbi = _qbi_deduction_single_formula(year, _dividends())
         df = df.with_columns(qbi_deduction=qbi)
         df = df.with_columns(taxable_income=(pl.col("taxable_income") - pl.col("qbi_deduction")).clip(0, None))
     else:
         df = df.with_columns(qbi_deduction=pl.lit(0.0))
+    if year <= 2023 and not behavior.keep_itemizing_without_federal_benefit:
+        # TAXSIM drops itemizing, and the itemized total, when taxable income is 0 and AGI is below the
+        # exemptions plus its zero bracket amount, which is 0 on the pass that forces itemizing.
+        zero_bracket = pl.when(forced_itemized()).then(0.0).otherwise(pl.col("standard_deduction"))
+        no_benefit = pl.col("itemizes") & (pl.col("taxable_income") <= 0) & (pl.col("agi") - amex - zero_bracket < 0)
+        df = df.with_columns(
+            itemizes=pl.col("itemizes") & ~no_benefit,
+            itemized_deduction=pl.when(no_benefit).then(0.0).otherwise(pl.col("itemized_deduction")),
+        )
     return df
 
 
@@ -948,13 +993,20 @@ def _regular_tax(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorP
     return df
 
 
-def _employee_payroll_tax(behavior: BehaviorProfile) -> pl.Expr:
-    """Payroll tax counted by the alternative refundable child credit: half the wage tax plus self-employment tax.
+def _employee_payroll_tax(year: int, behavior: BehaviorProfile) -> pl.Expr:
+    """Payroll tax counted by the alternative refundable child credit: the employee's wage tax plus self-employment tax.
 
-    Form 8812 counts half the self-employment tax; TAXSIM counts all of it (its `tfica`, c(190)).
+    Form 8812 counts half the self-employment tax; TAXSIM counts all of it (its `tfica`, c(190)). The employee's wage tax
+    is half the combined tax, less the employer's extra OASDI rate in 2011-2012 (Form 8812, W-2 boxes 4 and 6).
     """
     se_share = 0.5 if behavior.count_half_self_employment_tax_in_refundable_child_credit_per_statute else 1.0
-    return 0.5 * pl.col("__payroll_wage_tax") + se_share * pl.col("__payroll_setax")
+    employee_wage_tax = 0.5 * pl.col("__payroll_wage_tax")
+    pt_p = YearParams(PAYROLL_TAX_PARAMS, year)
+    if pt_p.in_effect("employer_oasdi_rate_excess"):
+        base = pt_p.num("oasdi_wage_base")
+        capped_wages = payroll_wages("pwages").clip(None, base) + payroll_wages("swages").clip(None, base)
+        employee_wage_tax = employee_wage_tax - 0.5 * pt_p.num("employer_oasdi_rate_excess") * capped_wages
+    return employee_wage_tax + se_share * pl.col("__payroll_setax")
 
 
 def _alternative_minimum_tax(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> pl.DataFrame | pl.LazyFrame:
@@ -1052,6 +1104,32 @@ def _alternative_minimum_tax(df: pl.DataFrame | pl.LazyFrame, year: int, behavio
     return df
 
 
+def _child_care_earnings_limit(year: int, behavior: BehaviorProfile) -> pl.Expr:
+    """Earned income that limits child care expenses; on a joint return, the lower spouse's."""
+    joint = pl.col("mstat") == 2
+    if not behavior.limit_child_care_expenses_by_each_spouses_earned_income:
+        # TAXSIM (lines 43150-43156): the federal earned income, or on a joint return each spouse's wages plus the net
+        # earnings factor times that spouse's positive self-employment items.
+        factor = YearParams(PAYROLL_TAX_PARAMS, year).num("se_net_earnings_factor")
+        spouses = [
+            pl.col(names[0]) + factor * pl.sum_horizontal(pl.col(name).clip(0, None) for name in names[1:])
+            for names in payroll_items(behavior)
+        ]
+        return pl.when(joint).then(pl.min_horizontal(spouses)).otherwise(pl.col("federal_earned_income"))
+    # Form 2441 lines 4 and 5: wages plus Schedule SE line 3 (a loss reduces it) less the deduction for half the
+    # self-employment tax, figured for each spouse on a joint return.
+    counted = [1] if not (behavior.count_business_and_professional_inputs_as_income or year >= 2024) else [1, 2, 3]
+    setax = pl.col("__payroll_setax")
+    primary_share = pl.when(setax != 0).then(pl.col("__payroll_setax_primary") / setax).otherwise(0.0)
+    shares = [primary_share, 1.0 - primary_share]
+    spouses = [
+        pl.col(names[0]) + pl.sum_horizontal(pl.col(names[k]) for k in counted) - share * pl.col("se_adjustment")
+        for names, share in zip(PAYROLL_ITEMS, shares)
+    ]
+    single = pl.col("wages") + _gross_se_income(behavior, year) - pl.col("se_adjustment")
+    return pl.when(joint).then(pl.min_horizontal(spouses)).otherwise(single)
+
+
 def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> pl.DataFrame | pl.LazyFrame:
     """Child care, earned income, elderly, child and other dependent credits."""
     # Apply CCC before CTC/ODC in the nonrefundable-credit stacking order.
@@ -1065,11 +1143,7 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
     )
     num_qualifying_persons = pl.col("dep13").clip(0, max_qualifying_persons)
     qualifying_expense = pl.col("childcare").clip(0, num_qualifying_persons * max_expense_per_person)
-    ccc_earned_income_cap = (
-        pl.when(pl.col("mstat") == 2)
-        .then(pl.min_horizontal(pl.col("pwages"), pl.col("swages")))
-        .otherwise(pl.col("wages"))
-    )
+    ccc_earned_income_cap = _child_care_earnings_limit(year, behavior)
     ccc_expense = pl.min_horizontal(qualifying_expense, ccc_earned_income_cap).clip(0, None)
     ccc_amount = ccc_rate * ccc_expense
     if ccc_p.value("refundable"):
@@ -1085,7 +1159,10 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
     federal_chcr = ccc
     if year < 1998 and not behavior.apply_nonrefundable_credits_before_1998:
         federal_chcr = pl.min_horizontal(ccc_amount.clip(0, None), pl.col("regular_tax"))
-    df = df.with_columns(ccc=ccc, ccc_uncapped=ccc_amount.clip(0, None), federal_chcr=federal_chcr, ccc_expense=ccc_expense)
+    df = df.with_columns(
+        ccc=ccc, ccc_uncapped=ccc_amount.clip(0, None), federal_chcr=federal_chcr, ccc_expense=ccc_expense,
+        child_care_earnings_limit=ccc_earned_income_cap,
+    )
     if analytic_rate:
         df = df.with_columns(analytic_ccc_expense=ccc_expense)
 
@@ -1094,10 +1171,15 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
     )
     if isinstance(df, pl.LazyFrame):
         eitc_params_year = eitc_params_year.lazy()
-    if year == 2021:
-        # 2021 only: a separate return claims the credit with the single-filer parameters.
+    separate_claims = behavior.allow_separate_return_eitc_with_children_from_2021
+    if year == 2021 or (year > 2021 and separate_claims):
+        # From 2021 a separate return with a qualifying child claims the credit with the single-filer parameters
+        # (TAXSIM: every separate return, in 2021 only).
+        claims = pl.col("filing_status") == "married_separate"
+        if separate_claims:
+            claims = claims & (pl.col("num_children") > 0)
         df = df.with_columns(
-            __eitc_status=pl.when(pl.col("filing_status") == "married_separate").then(pl.lit("single")).otherwise(pl.col("filing_status"))
+            __eitc_status=pl.when(claims).then(pl.lit("single")).otherwise(pl.col("filing_status"))
         )
         df = df.join(
             eitc_params_year.rename({"filing_status": "__eitc_status"}), on=["__eitc_status", "num_children"], how="left"
@@ -1128,13 +1210,25 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
     else:
         df = df.join(eitc_params_year, on=["filing_status", "num_children"], how="left")
 
-    # Through 2002 the phaseout income excludes capital and Schedule E losses,
-    # and from 1997 part of any business loss.
+    # 1996-2001 the phaseout income is modified AGI: AGI plus capital and Schedule E losses and part of any business
+    # (including S corporation) loss.
     eitc_p = YearParams(FEDERAL_EITC_PARAMS_MISC, year)
     phaseout_income = pl.col("agi")
-    if year <= 2002:
-        phaseout_income = phaseout_income - _capital_gain(year).clip(None, 0) - _schedule_e(behavior, year).clip(None, 0)
-        loss_share = eitc_p.num("loss_addback_share") if year >= 1997 else 0.0
+    if behavior.use_modified_agi_for_earned_income_credit_only_1996_2001:
+        modified = 1996 <= year <= 2001
+        add_capital, schedule_e_loss = modified, pl.col("otherprop") if modified else None
+        loss_share = eitc_p.num("loss_addback_share") if eitc_p.in_effect("loss_addback_share") else 0.0
+    else:
+        # TAXSIM adds back capital losses through 2002 and the net Schedule E loss (S corporation income included)
+        # from 1997 on.
+        add_capital = year <= 2002
+        schedule_e_loss = _schedule_e(behavior, year) if year >= 1997 else None
+        loss_share = eitc_p.num("taxsim_loss_addback_share") if eitc_p.in_effect("taxsim_loss_addback_share") else 0.0
+    if add_capital:
+        phaseout_income = phaseout_income - _capital_gain(year).clip(None, 0)
+    if schedule_e_loss is not None:
+        phaseout_income = phaseout_income - schedule_e_loss.clip(None, 0)
+    if loss_share:
         business = _gross_se_income(behavior, year) + pl.col("scorp")
         if not behavior.add_back_self_employment_loss_to_earned_income_credit_phaseout_per_statute:
             # TAXSIM's credit routine reads the business income variable before it is set, so adds nothing back.
@@ -1161,12 +1255,17 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
     if year >= 1996:
         dylim = float(resolve_year(FEDERAL_EITC_PARAMS_MISC["dylim"], year))
         disqy = _capital_gain(year).clip(0, None) + _dividends() + pl.col("intrec")
+        # TAXSIM's Schedule E total (`schede`, c(8)): other property income, and S corporation income with it.
+        schedule_e = pl.lit(0.0)
         if behavior.count_other_property_income_in_eitc_disqualified_income_per_statute or year < 2024:
             # The 2026 TAXSIM build leaves other property income out of the investment income test from 2024.
-            disqy = disqy + pl.col("otherprop").clip(0, None)
+            schedule_e = schedule_e + pl.col("otherprop")
         if not behavior.count_business_and_professional_inputs_as_income:
-            # The 2026 TAXSIM build counts these memo items and S corporation income here.
+            # The 2026 TAXSIM build counts these memo items and S corporation income here, the S corporation income a
+            # second time inside its Schedule E total.
             disqy = disqy + pl.col("pbusinc") + pl.col("sbusinc") + pl.col("scorp").clip(0, None)
+            schedule_e = schedule_e + pl.col("scorp")
+        disqy = disqy + schedule_e.clip(0, None)
         eitc_investment_income = disqy
         eitc = pl.when(disqy > dylim).then(0.0).otherwise(eitc)
         eitc_investment_disqualified = pl.when(disqy > dylim).then(1.0).otherwise(0.0)
@@ -1278,7 +1377,7 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
         earned_formula = pl.when(children > 0).then(
             ctc_p.num("actc_rate") * (pl.col("federal_earned_income").clip(0, None) - ctc_p.num("actc_earned_income_floor")).clip(0, None)
         ).otherwise(0.0)
-        employee_payroll_tax = _employee_payroll_tax(behavior)
+        employee_payroll_tax = _employee_payroll_tax(year, behavior)
         actc = pl.when(children >= 3).then(
             pl.min_horizontal(capped, pl.max_horizontal(earned_formula, employee_payroll_tax))
         ).otherwise(pl.min_horizontal(capped, earned_formula))
@@ -1301,7 +1400,7 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
         unused_nonrefundable = combined_base - nonrefundable_credit
         if not ctc_p.in_effect("actc_rate"):
             # 1998-2000: three or more children, limited by employee payroll tax over the EITC.
-            limit = (_employee_payroll_tax(behavior) - pl.col("eitc")).clip(0, None)
+            limit = (_employee_payroll_tax(year, behavior) - pl.col("eitc")).clip(0, None)
             actc = pl.when(ideps >= 3).then(pl.min_horizontal(limit, reduction.clip(0, None))).otherwise(0.0)
         else:
             earned_formula = ctc_p.num("actc_rate") * (
@@ -1313,10 +1412,10 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
                 actc_cap = unused_nonrefundable
             if year in (2022, 2023) and not behavior.cap_nonrefundable_child_credit_at_three_children_refundable_maximum_per_statute:
                 # With three or more children TAXSIM also allows the employee payroll tax in place of the earnings formula.
-                employee_payroll_tax = (_employee_payroll_tax(behavior) - pl.col("eitc")).clip(0, None)
+                employee_payroll_tax = (_employee_payroll_tax(year, behavior) - pl.col("eitc")).clip(0, None)
                 earned_formula = pl.when(ideps >= 3).then(pl.max_horizontal(earned_formula, employee_payroll_tax)).otherwise(earned_formula)
-            if year <= 2017:
-                alternative = (_employee_payroll_tax(behavior) - pl.col("eitc")).clip(0, None)
+            if year <= 2017 and (year not in (2011, 2012) or behavior.use_payroll_tax_step_of_additional_child_credit_2011_2012):
+                alternative = (_employee_payroll_tax(year, behavior) - pl.col("eitc")).clip(0, None)
                 earned_formula = pl.when((ideps >= 3) & (earned_formula < unused_nonrefundable)).then(
                     pl.max_horizontal(earned_formula, alternative)
                 ).otherwise(earned_formula)
@@ -1330,7 +1429,7 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
         if behavior.allow_additional_child_credit_before_2001 and ctc_p.in_effect("refundable_minimum_children"):
             # With three or more children, the unused credit is refundable up to
             # the employee share of payroll tax in excess of the EITC.
-            employee_payroll_tax = _employee_payroll_tax(behavior)
+            employee_payroll_tax = _employee_payroll_tax(year, behavior)
             limit = (employee_payroll_tax - pl.col("eitc")).clip(0, None)
             minimum_children = ctc_p.num("refundable_minimum_children")
             actc = pl.when(ideps >= minimum_children).then(
@@ -1344,10 +1443,11 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
         actc_earned_income_floor = ctc_p.num("actc_earned_income_floor")
         actc_rate = ctc_p.num("actc_rate")
         actc_earned_formula = actc_rate * (pl.col("federal_earned_income").clip(0, None) - actc_earned_income_floor).clip(0, None)
-        if year <= 2017:
+        if year <= 2017 and (year not in (2011, 2012) or behavior.use_payroll_tax_step_of_additional_child_credit_2011_2012):
             # With three or more children the refundable credit is the greater of the earnings formula and the employee
-            # payroll tax over the EITC (Form 8812, alternative method).
-            alternative = (_employee_payroll_tax(behavior) - pl.col("eitc")).clip(0, None)
+            # payroll tax over the EITC (Form 8812, alternative method). TAXSIM's 2011-2012 payroll tax for this step is
+            # built from a variable it never sets (`ssearn`), so the step adds nothing.
+            alternative = (_employee_payroll_tax(year, behavior) - pl.col("eitc")).clip(0, None)
             actc_earned_formula = pl.when((ideps >= 3) & (actc_earned_formula < unused_nonrefundable)).then(
                 pl.max_horizontal(actc_earned_formula, alternative)
             ).otherwise(actc_earned_formula)
@@ -1469,23 +1569,37 @@ def _net_tax(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
     # Dependent filers get no recovery rebate.
     df = df.with_columns(cares=pl.when(is_dependent_filer()).then(0.0).otherwise(cares))
 
-    # 2008 economic stimulus rebate, limited by tax before the rebate.
+    # 2008 economic stimulus rebate, claimed as the recovery rebate credit.
     if credits_p.in_effect("economic_stimulus_rebate"):
         esr = credits_p.value("economic_stimulus_rebate")
         filers = pl.when(files_joint()).then(2.0).otherwise(1.0)
-        tax_after_credits = (
-            pl.col("tax_before_credits") - pl.col("ccc") - pl.col("elderly_credit") - pl.col("odc")
-        )
-        qualifies = (
-            (pl.col("wages") + pl.col("gssi") > esr["minimum_income"])
-            | (tax_after_credits > 1)
-            | (agi > pl.col("standard_deduction"))
-        )
         phaseout = esr["phaseout_rate"] * (agi - esr["phaseout_start"] * filers).clip(0, None)
-        base = pl.min_horizontal((pl.col("tax_before_credits") - pl.col("ccc") - pl.col("odc")).clip(0, None), esr["per_filer"] * filers)
-        rebate_2008 = pl.when(qualifies).then(
-            (base + esr["per_child"] * pl.col("dep17") - phaseout).clip(0, None)
-        ).otherwise(0.0)
+        if behavior.compute_2008_recovery_rebate_per_worksheet:
+            # Gross income, which counts no losses, is at least AGI; AGI stands in for it.
+            liability = (pl.col("tax_before_credits") - pl.col("ccc") - pl.col("elderly_credit")).clip(0, None)
+            basic = pl.min_horizontal(liability, esr["per_filer"] * filers)
+            raised = (pl.col("federal_earned_income") + pl.col("gssi") >= esr["minimum_income"]) | (
+                (liability > 0) & (agi > by_filing_status(esr["gross_income_threshold"]))
+            )
+            full = pl.max_horizontal(basic, esr["minimum_credit"] * filers) + esr["per_child"] * pl.col("dep17")
+            rebate_2008 = (pl.when(raised).then(full).otherwise(basic) - phaseout).clip(0, None)
+        else:
+            # TAXSIM: the base subtracts the child credit but not the elderly credit, there is no
+            # minimum, and AGI over the zero bracket amount (0 on the pass that forces itemizing)
+            # also qualifies.
+            tax_after_credits = (
+                pl.col("tax_before_credits") - pl.col("ccc") - pl.col("elderly_credit") - pl.col("odc")
+            )
+            zero_bracket = pl.when(forced_itemized()).then(0.0).otherwise(pl.col("standard_deduction"))
+            qualifies = (
+                (pl.col("wages") + pl.col("gssi") > esr["minimum_income"])
+                | (tax_after_credits > 1)
+                | (agi > zero_bracket)
+            )
+            base = pl.min_horizontal((pl.col("tax_before_credits") - pl.col("ccc") - pl.col("odc")).clip(0, None), esr["per_filer"] * filers)
+            rebate_2008 = pl.when(qualifies).then(
+                (base + esr["per_child"] * pl.col("dep17") - phaseout).clip(0, None)
+            ).otherwise(0.0)
     else:
         rebate_2008 = pl.lit(0.0)
     df = df.with_columns(economic_stimulus_rebate=pl.when(is_dependent_filer()).then(0.0).otherwise(rebate_2008))

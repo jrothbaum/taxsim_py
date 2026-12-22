@@ -7,7 +7,7 @@ import polars as pl
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, is_dependent_filer, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
-from taxsim_py.engine.state import by_filing_status, checkpoint, pre1987_federal_itemizing, with_state_detail
+from taxsim_py.engine.state import by_filing_status, checkpoint, local_taxes, pre1987_federal_itemizing, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
@@ -70,7 +70,7 @@ def compute_ut_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             fed_agi = agi
             phas92 = p.num("itemized_limit_threshold") * p.num("itemized_limit_index") / sep
             other_items = pl.col("otheritem") if not behavior.exclude_utah_other_itemized_from_state_tax_limit_per_statute else 0.0
-            xtot = salt + pl.col("proptax") + pl.col("mortgage") + pl.col("charity_cash") + other_items
+            xtot = salt + local_taxes() + pl.col("mortgage") + pl.col("charity_cash") + other_items
             over = fed_agi - phas92
             xconst = pl.min_horizontal(p["itemized_limit_share"] * xtot, p["itemized_limit_rate"] * over)
             lost = xconst / xtot * salt
@@ -128,7 +128,7 @@ def compute_ut_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 # TAXSIM subtracts a variable it never sets, so the state income tax stays in.
                 itemized = pl.col("itemized_deduction")
         else:
-            other = pl.col("proptax") + pl.col("otheritem")
+            other = local_taxes() + pl.col("otheritem")
             sttax = pl.min_horizontal(p.num("salt_cap") / sep, other + salt)
             stt = pl.min_horizontal(salt, sttax - other)
             itemized = pl.col("itemized_before_limit") - stt

@@ -196,13 +196,14 @@ def compute_oh_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     min_income = p["joint_credit_min_spouse_income"]
     joint_eligible = (hagi >= min_income) & (wagi >= min_income)
     if p.in_effect("joint_credit_min_earned") and behavior.require_earned_income_for_ohio_joint_credit:
-        joint_eligible = joint_eligible & (pl.col("earned_income") >= p.num("joint_credit_min_earned"))
+        joint_eligible = joint_eligible & (pl.col("federal_earned_income") >= p.num("joint_credit_min_earned"))
     if y <= 1988 and behavior.limit_ohio_joint_credit_to_joint_returns:
         # TAXSIM does not test the filing status through 1988.
         joint_eligible = joint_eligible & is_joint
     df, (joint_eligible,) = checkpoint(df, oh_joint_eligible=joint_eligible)
 
     brackets = scale_brackets(p.value("brackets"), p.num("bracket_inflation"))
+    taxbc = None
     if y <= 1982:
         # Through 1988 the joint filing credit is not limited to joint returns.
         statax = (bracket_tax(taxinc, brackets) - regcr).clip(0, None)
@@ -250,6 +251,7 @@ def compute_oh_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         elif p.in_effect("zero_bracket"):
             statax = pl.when(taxinc <= p.num("zero_bracket")).then(0.0).otherwise(statax)
         statax = statax + statb
+        taxbc = statax
         statax = (statax - regcr).clip(0, None)
         statax = (statax - excred).clip(0, None)
         df, (statax,) = checkpoint(df, oh_statax=statax)
@@ -270,7 +272,14 @@ def compute_oh_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         statax = _joint_credit(statax, taxinc, businc, p, joint_ok, joint_income)
         statax = (statax - earncr).clip(0, None)
 
-    credits = regcr + excred + earncr
+    if taxbc is not None:
+        # The tax before credits less the tax after them, so the joint filing credit is included.
+        credits = taxbc - statax
+    elif behavior.report_state_credit_totals:
+        credits = regcr + excred + earncr
+    else:
+        # TAXSIM never sets the tax before credits through 1988, so its credit total is the tax, negated.
+        credits = -statax
     if p.in_effect("no_tax_threshold"):
         exempt = taxinc <= p.num("no_tax_threshold")
         statax = pl.when(exempt).then(0.0).otherwise(statax)

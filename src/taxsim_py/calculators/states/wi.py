@@ -8,13 +8,14 @@ from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
-    dividend_input_adjustment,
-    federal_capital_gain_in_agi,
     by_filing_status,
     checkpoint,
+    dividend_input_adjustment,
+    federal_capital_gain_in_agi,
     forced_standard,
     household_income,
     interpolate_table,
+    local_taxes,
     net_earnings_by_spouse,
     pre1987_federal_itemizing,
     tier_values,
@@ -198,7 +199,7 @@ def compute_wi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         )
     d = p["dependent_standard_deduction"]
     stded = pl.when(dependent_filer & (y < 2023 or behavior.limit_wisconsin_dependent_standard_deduction_from_2023)).then(
-        pl.min_horizontal(stded, pl.max_horizontal(pl.lit(float(d["floor"])), pl.col("earned_income") + d["earned_addition"]))
+        pl.min_horizontal(stded, pl.max_horizontal(pl.lit(float(d["floor"])), pl.col("federal_earned_income") + d["earned_addition"]))
     ).otherwise(stded)
     if p.in_effect("low_income_deduction"):
         tables = p.value("low_income_deduction")
@@ -227,7 +228,7 @@ def compute_wi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         gross, _, _ = pre1987_federal_itemizing(y)
         xitded = gross
         if y >= 1979:
-            xitded = gross - pl.col("state_sales_or_income_tax_ded") - pl.col("proptax")
+            xitded = gross - pl.col("state_sales_or_income_tax_ded") - local_taxes()
     else:
         xitded = contr + inrst
         if 1987 <= y <= 2022 and not behavior.exclude_other_itemized_deductions_from_wisconsin_credit:
@@ -391,7 +392,7 @@ def compute_wi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     shares = p.value("eitc_share") if p.in_effect("eitc_share") else None
     if p.in_effect("eitc_own_schedule"):
         c = p.value("eitc_own_schedule")
-        earned = pl.col("earned_income")
+        earned = pl.col("federal_earned_income")
         income = pl.max_horizontal(agi, earned)
 
         def own(n: str) -> pl.Expr:
@@ -437,10 +438,12 @@ def compute_wi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         )
         earncr = pl.when(investment > (3650.0 if y == 2021 else 3800.0)).then(0.0).otherwise(earncr)
     credit = xcred + exempc + earncr + chcr + spcred + wcred
+    before_credits = statax
     if y <= 1988:
         statax = (statax - credit - twocrd).clip(0, None)
     else:
         statax = (statax - exempc - xcred - spcred - wcred - chcr - twocrd).clip(0, None)
+    nonrefundable_taken = before_credits - statax
 
     # --- Minimum tax ---
     amt = pl.lit(0.0)
@@ -505,9 +508,7 @@ def compute_wi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         # TAXSIM's 2023 on routine: to a non-dependent return with a taxpayer 18 or older who is 62 or older or has earned
         # income; property tax (plus a fifth of rent) up to $1,460, less 8.785% of household income over $8,060 (less $500
         # per dependent), at 80%.
-        earned = pl.col("earned_income") + pl.col("nonprop")
-        if y < 2024:
-            earned = earned + pl.col("pbusinc") + pl.col("pprofinc") + pl.col("sbusinc") + pl.col("sprofinc")
+        earned = pl.col("federal_earned_income")
         eligible = (~is_dependent_filer()) & (pl.col("page") >= 18) & ((pl.col("page") >= 62) | (pl.col("sage") >= 62) | (earned > 0))
         property_tax = pl.min_horizontal(pl.lit(1460.0), pl.col("proptax") + 0.2 * rentpaid)
         reduction = 0.08785 * (hy - 500.0 * depx - 8060.0).clip(0, None)
@@ -537,6 +538,11 @@ def compute_wi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         )
         statax = pl.when(line16 > 0).then(pl.min_horizontal(statax, alt_tax)).otherwise(statax)
 
+    # The nonrefundable credits taken plus the refundable ones.
+    credits = nonrefundable_taken + pcred + (earncr if y >= 1989 else 0.0)
+    if y <= 2022 and not behavior.report_state_credit_totals:
+        # TAXSIM's routine through 2022 never sets its credit total.
+        credits = pl.lit(0.0)
     df = df.with_columns(siitax=statax * flate)
     return with_state_detail(
         df,
@@ -548,6 +554,6 @@ def compute_wi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         property_credit=pcred,
         child_care_credit=chcr,
         eic=earncr,
-        credits=credit + twocrd + pcred,
+        credits=credits,
         rate=rate,
     )

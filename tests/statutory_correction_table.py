@@ -1,7 +1,8 @@
 """One row per statutory correction: an input record, the column it changes,
 and that column's value in each calculation mode. Run by
-tests/test_statutory_corrections.py. The taxsim values match taxsim2024.exe
-unless the row says otherwise."""
+tests/test_statutory_corrections.py. The taxsim values are taxsim mode's, which
+matches taxsim2026.exe (compiled from taxsim_2026_11_09.f) on every row's federal
+and state tax."""
 
 from typing import Any
 
@@ -66,6 +67,86 @@ CASES = [
     _case(
         "FED-INCOME-016", "1995 dependent filer", "standard_deduction",
         600.0, 650.0, year=1995, mstat=8, pwages=500,
+    ),
+    # The 2011-2012 payroll tax holiday cut self-employment OASDI to 10.4%; TAXSIM keeps 11.4%.
+    # Statutory: $50,000 x 92.35% x 13.3%.
+    _case(
+        "FED-PAYROLL-010", "2011 self-employment income", "fica",
+        6_603.03, 6_141.28, year=2011, psemp=50_000,
+    ),
+    # TAXSIM gives every 2021 separate return the credit; the law requires a qualifying child.
+    _case(
+        "FED-INCOME-017", "2021 childless separate return", "eitc",
+        1_502.0, 0.0, year=2021, mstat=6, pwages=10_000, page=30,
+    ),
+    # TAXSIM's 2008 rebate has no $300 minimum; the worksheet raises $105 of tax to $300.
+    _case(
+        "FED-INCOME-018", "2008 low-wage single filer", "economic_stimulus_rebate",
+        105.0, 300.0, year=2008, pwages=10_000,
+    ),
+    # TAXSIM's 2011-2012 earned income subtracts S corporation income it never added.
+    _case(
+        "FED-INCOME-019", "2011 wages and S corporation income", "federal_earned_income",
+        0.0, 40_000.0, year=2011, pwages=40_000, scorp=60_000,
+    ),
+    # TAXSIM keeps this record's itemize-forced pass (its 2008 rebate pays $300 per child there) and,
+    # with no taxable income, drops the itemizing and reports no itemized total. Statutory: $20,000.
+    _case(
+        "FED-INCOME-020", "2008 low-wage itemizer with children", "itemized_deduction",
+        0.0, 20_000.0, year=2008, pwages=2_000, mortgage=20_000, depx=2, dep13=2, dep17=2, dep18=2,
+    ),
+    # TAXSIM's 2011-2012 payroll-tax step of the additional child credit reads a figure it never sets. Interest above the
+    # investment income limit removes the EITC; statutory: 5.65% of the $4,000 of wages.
+    _case(
+        "FED-INCOME-021", "2012 parent of three with low wages and interest", "federal_additional_child_tax_credit",
+        150.0, 226.0, year=2012, pwages=4_000, intrec=4_000, depx=3, dep13=3, dep17=3, dep18=3,
+    ),
+    # TAXSIM's child care limit before 1987 is the couple's combined earnings; statutory: the lower spouse's ($0).
+    _case(
+        "FED-INCOME-022", "1984 couple with one earner and child care", "federal_child_and_dependent_care_credit",
+        480.0, 0.0, year=1984, mstat=2, pwages=30_000, childcare=3_000, depx=1, dep13=1, dep17=1, dep18=1,
+    ),
+    # From 1987 TAXSIM counts 92.35% of the spouse's $2,000 of self-employment income; statutory: $2,000 less half the
+    # self-employment tax.
+    _case(
+        "FED-INCOME-022", "2015 couple, one spouse self-employed, with child care", "federal_child_and_dependent_care_credit",
+        490.76, 483.26, year=2015, mstat=2, pwages=30_000, ssemp=2_000, childcare=3_000, depx=1, dep13=1, dep17=1, dep18=1,
+    ),
+    # TAXSIM's taxable income floors a dependent's deduction at its offset 2015 minimum ($1,250); statutory: $1,050.
+    _case(
+        "FED-INCOME-023", "2015 dependent with a self-employment loss", "federal_taxable_income",
+        8_850.0, 9_050.0, year=2015, mstat=8, pwages=1_000, psemp=-900, intrec=10_000,
+    ),
+    # TAXSIM adds a net Schedule E loss (S corporation included) back to the earned income credit's phase-out income
+    # after 2001; statutory: AGI from 2002.
+    _case(
+        "FED-INCOME-027", "2012 parent with an S corporation loss", "federal_earned_income_tax_credit",
+        2385.98, 2625.68, year=2012, pwages=20_000, intrec=2_000, scorp=-1_500, depx=1, age1=5, dep13=1, dep17=1, dep18=1,
+    ),
+    # TAXSIM adds back a capital loss before 1996; statutory: AGI.
+    _case(
+        "FED-INCOME-027", "1995 parent with a capital loss", "federal_earned_income_tax_credit",
+        1820.74, 2060.44, year=1995, pwages=11_000, intrec=2_000, ltcg=-1_500, depx=1, age1=5, dep13=1, dep17=1, dep18=1,
+    ),
+    # TAXSIM adds nothing back for a 1996 Schedule E loss; statutory: modified AGI adds it back.
+    _case(
+        "FED-INCOME-027", "1996 parent with a rental loss", "federal_earned_income_tax_credit",
+        2152.0, 1929.88, year=1996, pwages=11_000, intrec=2_000, otherprop=-1_500, depx=1, age1=5, dep13=1, dep17=1, dep18=1,
+    ),
+    # TAXSIM's 2026 excess business loss threshold is the 2025 $313,000; statutory: $256,000.
+    _case(
+        "FED-INCOME-024", "2026 wages and a large self-employment loss", "federal_adjusted_gross_income",
+        187_000.0, 244_000.0, year=2026, pwages=500_000, psemp=-400_000,
+    ),
+    # TAXSIM gives a dependent's return a $0 excess business loss threshold; statutory: the single threshold.
+    _case(
+        "FED-INCOME-025", "2024 dependent with a self-employment loss", "federal_adjusted_gross_income",
+        11_000.0, 10_100.0, year=2024, mstat=8, pwages=1_000, psemp=-900, intrec=10_000,
+    ),
+    # TAXSIM's excess business loss leaves out the business inputs; statutory: the loss beyond $305,000 is disallowed.
+    _case(
+        "FED-INCOME-026", "2024 wages and a large business-input loss", "federal_adjusted_gross_income",
+        100_000.0, 195_000.0, year=2024, pwages=500_000, pbusinc=-400_000,
     ),
     # v42 reports earnings under the wage base: $168,600 for the primary earner in 2024
     # plus the spouse's $40,000.
@@ -219,6 +300,13 @@ CASES = [
     _case(
         "MD-BOTH-001", "Maryland 2021 dependent filer", "state_standard_deduction",
         1_550.0, 1_550.0, year=2021, state=21, mstat=8, pwages=5_000,
+    ),
+    # TAXSIM limits Maryland's child care subtraction to wages; statutory: the federal Form 2441 earnings limit, which
+    # counts self-employment income.
+    _case(
+        "MD-001", "Maryland 2023 single parent with self-employment income", "state_adjusted_gross_income",
+        18_587.05, 16_587.05, year=2023, state=21, pwages=1_000, psemp=20_000, depx=1, age1=4, dep13=1, dep17=1, dep18=1,
+        childcare=3_000,
     ),
     # Michigan 2013-2022 retirement tiers by birth year: born before 1946,
     # pensions up to the cap; born 1946-1952 and under 67, at most $20,000
@@ -531,6 +619,20 @@ CASES = [
     _case(
         "STATE-HHY-002", "Michigan 2015 household income", "state_household_income",
         20_000.0, 20_000.0, year=2015, state=23, pwages=20_000, proptax=2_000,
+    ),
+    # Ohio through 1988 reports the tax, negated, as its credit total; Wisconsin through 2022 reports none; New
+    # York through 2021 counts the household credit twice.
+    _case(
+        "STATE-CREDIT-001", "Ohio 1985 single filer", "state_total_credits",
+        -472.22, 20.0, year=1985, state=36, pwages=20_000,
+    ),
+    _case(
+        "STATE-CREDIT-001", "Wisconsin 2015 couple with two children", "state_total_credits",
+        0.0, 610.28, year=2015, state=50, mstat=2, pwages=20_000, depx=2, dep13=2, dep17=2, dep18=2,
+    ),
+    _case(
+        "STATE-CREDIT-001", "New York 1985 head of household", "state_total_credits",
+        87.22, 41.39, year=1985, state=33, depx=1, dep13=1, dep17=1, dep18=1, pwages=20_000,
     ),
     # Ohio 1983-1988: both methods get the joint filing credit and the lower
     # tax applies.

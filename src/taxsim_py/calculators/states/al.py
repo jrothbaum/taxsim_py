@@ -5,7 +5,7 @@ import polars as pl
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_single, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
-from taxsim_py.engine.state import by_filing_status, dividend_exclusion_addback, federal_capital_gain_in_agi, with_state_detail
+from taxsim_py.engine.state import by_filing_status, dividend_exclusion_addback, federal_capital_gain_in_agi, local_taxes, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
@@ -141,7 +141,7 @@ def compute_al_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if effective_year < 1982:
         df = df.with_columns(al_xitded_base=pl.col("mortgage") + pl.col("otheritem"))
     else:
-        df = df.with_columns(al_xitded_base=pl.col("mortgage") + pl.col("proptax") + pl.col("otheritem"))
+        df = df.with_columns(al_xitded_base=pl.col("mortgage") + local_taxes() + pl.col("otheritem"))
 
     if effective_year >= 1982 and not behavior.deduct_half_of_fica_in_alabama_itemized_deduction:
         # TAXSIM deducts the taxpayer's own payroll taxes (`c(190)`), including all of the self-employment tax.

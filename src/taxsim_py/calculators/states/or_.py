@@ -9,12 +9,13 @@ from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_h
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
     allocate_pensions,
-    dividend_input_adjustment,
     by_filing_status,
     checkpoint,
     dividend_exclusion_addback,
+    dividend_input_adjustment,
     forced_standard,
     interpolate_table,
+    local_taxes,
     pre1987_federal_itemizing,
     tier_values,
     unemployment_total,
@@ -125,7 +126,7 @@ def compute_or_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         else:
             dependent_std = pl.max_horizontal(
                 pl.lit(p.num("dependent_standard_deduction_floor")),
-                pl.col("earned_income") + p.num("dependent_standard_deduction_earned_addition"),
+                pl.col("federal_earned_income") + p.num("dependent_standard_deduction_earned_addition"),
             )
         stded = pl.when(txp < 1).then(dependent_std).otherwise(stded)
 
@@ -136,9 +137,9 @@ def compute_or_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             cap = p.num("salt_cap")
             if p.in_effect("taxsim_salt_cap") and not behavior.cap_oregon_property_tax_deduction_per_statute:
                 cap = p.num("taxsim_salt_cap")
-            xlin8 = pl.min_horizontal(cap / sep, pl.col("proptax")) + pl.col("otheritem")
+            xlin8 = pl.min_horizontal(cap / sep, local_taxes()) + pl.col("otheritem")
         else:
-            xlin8 = tx + pl.col("proptax") + pl.col("otheritem")
+            xlin8 = tx + local_taxes() + pl.col("otheritem")
         xtot = xlin8 + pl.col("mortgage") + pl.col("charity_cash")
         if p.in_effect("itemized_limit_threshold"):
             if not p.in_effect("itemized_limit_status_factor"):
@@ -214,7 +215,7 @@ def compute_or_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         ecred = p.num("elderly_credit_share") * pl.col("federal_elder")
     if p.in_effect("child_care_rate"):
         children = depx.clip(None, 2) * p.num("child_care_expense_per_child")
-        expenses = pl.min_horizontal(pl.col("earned_income"), pl.col("childcare"), children)
+        expenses = pl.min_horizontal(pl.col("federal_earned_income"), pl.col("childcare"), children)
         rate = interpolate_table(pl.col("taxable_income").clip(0, None), p.value("child_care_rate"))
         chcr = pl.when(fed_ccc > 0).then(rate * expenses).otherwise(0.0)
 
@@ -280,7 +281,7 @@ def compute_or_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         capgn = pl.max_horizontal(pl.col("stcg") + pl.col("ltcg"), -loss_limit / flate / sep)
         investment = pl.col("dividends") + dividend_adjustment + pl.col("intrec") + capgn.clip(0, None)
         eligible = (
-            ~is_sep & (pl.col("earned_income") >= p.num("working_family_earned_min"))
+            ~is_sep & (pl.col("federal_earned_income") >= p.num("working_family_earned_min"))
             & (investment < p.num("working_family_investment_max"))
         )
         shares = p["working_family_shares"]
@@ -338,7 +339,7 @@ def compute_or_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         qualifying = pl.col("dep13") if behavior.count_only_children_under_13_for_oregon_dependent_care else depx
         children = qualifying.clip(None, 2).floor()
         expens = pl.min_horizontal(
-            pl.col("childcare"), p["dependent_care_expense_per_child"] * children, pl.col("earned_income")
+            pl.col("childcare"), p["dependent_care_expense_per_child"] * children, pl.col("federal_earned_income")
         )
         expens = pl.when(is_joint).then(
             pl.min_horizontal(expens, pl.col("pwages"), pl.col("swages")).clip(0, None)

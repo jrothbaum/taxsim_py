@@ -259,7 +259,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &UtParams, t: &mut Trace) -> f64 {
             let mut tx = 0.0;
             if let Some(l) = &g.itemized_limit {
                 let phas92 = l.threshold * l.index / sep;
-                let xtot = salt + i.proptax + i.mortgage + i.charity_cash;
+                let xtot = salt + i.local_taxes() + i.mortgage + i.charity_cash;
                 let over = agi - phas92;
                 let xconst = (l.share * xtot).min(l.rate * over);
                 let lost = xconst / xtot * salt;
@@ -317,7 +317,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &UtParams, t: &mut Trace) -> f64 {
             let itemized = match g.salt_cap {
                 None => (f.itemized_deduction - salt).max(0.0),
                 Some(cap) => {
-                    let other = i.proptax + i.otheritem;
+                    let other = i.local_taxes() + i.otheritem;
                     let sttax = (cap / sep).min(other + salt);
                     let stt = salt.min(sttax - other);
                     f.itemized_before_limit - stt

@@ -71,6 +71,9 @@ def compute_ma_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if y < 2022 and not behavior.count_business_and_professional_inputs_as_income:
         # TAXSIM's net business income (`d(17)`) is self-employment only until 2024.
         d17 = semp
+    if y >= 2022:
+        # The federal excess business loss is disallowed here too (TAXSIM's `c(226)`).
+        d17 = d17 + pl.col("excess_business_loss")
     ui_total = unemployment_total()
     interest_exclusion = p.num("interest_exclusion_per_taxpayer")
     if p.in_effect("taxsim_interest_exclusion_per_taxpayer") and not behavior.exclude_massachusetts_bank_interest_from_2024_per_statute:
@@ -147,7 +150,7 @@ def compute_ma_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         ch1 = pl.min_horizontal(pl.col("childcare"), p.num("child_care_deduction_per_child") * ndep13)
     elif p.in_effect("child_care_credit_per_child"):
         chcred = pl.min_horizontal(pl.col("childcare"), p.num("child_care_credit_per_child") * ndep13)
-    earned = pl.col("earned_income")
+    earned = pl.col("federal_earned_income")
     # A joint return splits earnings by spouse, with self-employment tax
     # shared by business income.
     setaxh = setax * business_h / d17
@@ -185,9 +188,8 @@ def compute_ma_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     bded = fica + ch + rnt - pl.col("nonprop")
     if not behavior.leave_massachusetts_part_b_deductions_uncapped_per_statute:
         # TAXSIM allows the deductions only against earned income, interest and pensions (and, from 2022, unemployment).
-        # (TAXSIM's earned income also counts the business inputs before 2024 and the non-property input.)
-        business_inputs = pl.col("pbusinc") + pl.col("pprofinc") + pl.col("sbusinc") + pl.col("sprofinc") if y < 2024 else pl.lit(0.0)
-        allowed = pl.col("earned_income") + business_inputs + pl.col("nonprop") + pl.col("intrec") + pl.col("pensions")
+        # (TAXSIM's federal earned income, with the business inputs before 2024 and the non-property input.)
+        allowed = pl.col("federal_earned_income") + pl.col("intrec") + pl.col("pensions")
         if y >= 2022:
             allowed = allowed + ui_total
         bded = pl.min_horizontal(fica + ch + rnt, allowed) - pl.col("nonprop")
@@ -443,7 +445,7 @@ def compute_ma_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         df.with_columns(siitax=statax * flate),
         agi=ma_agi,
         exemptions=exemp,
-        taxable_income=taxbin + ainc + cinc - fica,
+        taxable_income=taxbin + ainc + cinc,
         child_care_credit=state_chcr,
         eic=earncr,
         credits=ntscr + txcr + scred + earncr + dependent_credit + cbcred,

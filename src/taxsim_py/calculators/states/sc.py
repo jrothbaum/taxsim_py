@@ -8,13 +8,14 @@ from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
-    federal_zero_bracket,
-    earned_minimum,
-    FORCE_ITEMIZE,
-    dividend_input_adjustment,
     by_filing_status,
     checkpoint,
     dividend_exclusion_addback,
+    dividend_input_adjustment,
+    earned_minimum,
+    federal_zero_bracket,
+    FORCE_ITEMIZE,
+    local_taxes,
     pre1987_federal_itemizing,
     tier_values,
     unemployment_total,
@@ -37,10 +38,12 @@ def compute_sc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if 1981 <= y <= 1984 and behavior.deduct_south_carolina_federal_tax_under_1980_law:
         # The federal tax deduction is figured under 1980 law.
         from taxsim_py.calculators.federal_pre1987 import compute_federal_income_tax_pre1987
-        from taxsim_py.engine.inputs import TAXSIM_INPUTS
+        from taxsim_py.engine.inputs import OPTIONAL_DOLLAR_INPUTS, TAXSIM_INPUTS
 
         names = df.collect_schema().names()
-        inputs = [c for c in (*TAXSIM_INPUTS, FORCE_ITEMIZE, "state_sales_or_income_tax_ded") if c in names]
+        inputs = [
+            c for c in (*TAXSIM_INPUTS, *OPTIONAL_DOLLAR_INPUTS, FORCE_ITEMIZE, "state_sales_or_income_tax_ded") if c in names
+        ]
         df = df.with_row_index("__sc_row")
         fed_1980 = compute_federal_income_tax_pre1987(df.select("__sc_row", *inputs), 1980, behavior).select(
             "__sc_row", sc_federal_tax_1980=pl.col("fiitax")
@@ -158,11 +161,13 @@ def compute_sc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             "taxable_income": taxinc,
             "child_care_credit": chcr,
             "rate": bracket_rate(taxinc, table),
+            # TAXSIM's credit total adds the child care deduction.
+            "credits": chcr,
         }
         if p.in_effect("food_credit"):
             foodcr = (depx + txp) * p.num("food_credit")
             statax = statax - foodcr
-            values["credits"] = foodcr
+            values["credits"] = foodcr + chcr
         else:
             limits = p.value("aged_no_tax_limit")
             limit = pl.when(depx > 0).then(float(limits["with_dependents"])).otherwise(float(limits["alone"]))
@@ -199,7 +204,7 @@ def compute_sc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             cap = p.num("taxsim_salt_cap") / sep
         else:
             cap = pl.col("salt_capped")
-        room = (cap - pl.col("proptax")).clip(0, None)
+        room = (cap - local_taxes()).clip(0, None)
         tx = pl.min_horizontal(salt, pl.min_horizontal(itemized.clip(0, None), room))
         if y >= 2021 and not behavior.use_current_federal_standard_deduction_for_south_carolina_addback:
             # TAXSIM compares the itemized total with the 2021 standard deduction plus the aged addition.

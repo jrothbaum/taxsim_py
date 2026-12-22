@@ -160,7 +160,8 @@ FEDERAL_DETAIL = (
 def _household_income(c: Columns) -> pl.Expr:
     from taxsim_py.engine.state import household_income
 
-    return household_income(c.behavior)
+    # The result frame holds the inputs as given, with `scorpprof` apart from `scorp`.
+    return household_income(c.behavior, pl.col("scorp") + pl.col("scorpprof"))
 
 
 # State lines, in TAXSIM's order (the state routines' shared `/calc/` block).
@@ -214,7 +215,13 @@ def federal_detail(
 def state_detail(
     frame: pl.DataFrame | pl.LazyFrame, behavior: BehaviorProfile = TAXSIM_BEHAVIOR, year: pl.Expr | None = None
 ) -> list[pl.Expr]:
-    """Expressions for `STATE_DETAIL_COLUMNS` over a frame holding the calculation's columns; 0 without a state."""
+    """Expressions for `STATE_DETAIL_COLUMNS` over a frame holding the calculation's columns.
+
+    Without a state every line is 0 except household income, a total of the inputs.
+    """
     c = Columns(set(frame.collect_schema().names()), year if year is not None else pl.lit(0), behavior)
     has_state = pl.col("state") > 0
-    return [pl.when(has_state).then(line.expression(c)).otherwise(0.0).alias(line.name) for line in STATE_DETAIL]
+    return [
+        (line.expression(c) if line.name == "state_household_income" else pl.when(has_state).then(line.expression(c)).otherwise(0.0)).alias(line.name)
+        for line in STATE_DETAIL
+    ]

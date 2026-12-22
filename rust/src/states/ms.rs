@@ -158,7 +158,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MsParams, t: &mut Trace) -> f64 {
     let deducp = if y <= 1986 {
         pre1987_gross_itemized(i, f)
     } else if y <= 2017 {
-        (i.proptax + i.otheritem + salt_ded).max(0.0) + i.mortgage + fed_char
+        (i.local_taxes() + i.otheritem + salt_ded).max(0.0) + i.mortgage + fed_char
     } else {
         f.itemized_deduction
     };

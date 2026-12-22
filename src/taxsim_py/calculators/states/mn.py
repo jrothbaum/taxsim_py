@@ -9,14 +9,15 @@ from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
-    federal_zero_bracket,
-    net_earnings_by_spouse,
-    phaseout_steps,
-    itemize_choice,
     by_filing_status,
     checkpoint,
+    federal_zero_bracket,
     household_income,
     interpolate_table,
+    itemize_choice,
+    local_taxes,
+    net_earnings_by_spouse,
+    phaseout_steps,
     unemployment_total,
     with_state_detail,
 )
@@ -482,7 +483,7 @@ def _working_family_credit(
     eitc = pl.col("eitc")
     if y >= 2023 or (y == 2022 and behavior.use_minnesota_2022_working_family_credit_per_statute):
         # TAXSIM reads its federal earned income (`c(37)`), which counts other non-property income and business inputs.
-        earned = pl.col("earned_income") if behavior.measure_minnesota_credit_earnings_per_statute else pl.col("federal_earned_income")
+        earned = pl.col("federal_earned_income") if behavior.measure_minnesota_credit_earnings_per_statute else pl.col("federal_earned_income")
         credit = _statutory_working_family_credit(
             y, earned, pl.col("agi"), is_joint, behavior.count_unknown_ages_as_eligible_for_minnesota_childless_credit
         )
@@ -672,7 +673,7 @@ def compute_mn_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
     # Federal return values as Minnesota reads them.
     if y <= 1986:
-        fed_deduc = pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage") + salt_ded
+        fed_deduc = local_taxes() + pl.col("otheritem") + pl.col("mortgage") + salt_ded
         fed_zbr = by_filing_status(
             {s: resolve_year(PRE1987_PARAMS["standard_deduction"][s], y) for s in _STATUSES}
         )
@@ -826,7 +827,7 @@ def compute_mn_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         if p.in_effect("taxsim_dependent_standard_deduction") and not behavior.use_published_minnesota_dependent_standard_deduction_per_statute:
             taxsim_dependent = p.value("taxsim_dependent_standard_deduction")
             dependent_floor, dependent_addition = float(taxsim_dependent["floor"]), float(taxsim_dependent["earned_addition"])
-        dependent_limit = pl.max_horizontal(pl.lit(dependent_floor), pl.col("earned_income") + dependent_addition)
+        dependent_limit = pl.max_horizontal(pl.lit(dependent_floor), pl.col("federal_earned_income") + dependent_addition)
         stded = pl.when(dependent_filer).then(pl.min_horizontal(stded, dependent_limit)).otherwise(stded)
 
     # --- Itemized deductions ---
@@ -835,14 +836,14 @@ def compute_mn_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     elif y <= 2012:
         xitded = pl.when(fed_itemizes).then(fed_deduc).otherwise(0.0)
     elif y <= 2017:
-        deduc1 = fed_char + pl.col("proptax") + pl.col("otheritem") + pl.col("mortgage")
+        deduc1 = fed_char + local_taxes() + pl.col("otheritem") + pl.col("mortgage")
         dlim1 = p.num("itemized_phaseout_rate") * (fed_agi - ph13).clip(0, None)
         dlim2 = p.num("itemized_phaseout_max_share") * deduc1.clip(0, None)
         xitded = (deduc1 - pl.min_horizontal(dlim1, dlim2)).clip(0, None)
     elif y <= 2019:
         # TAXSIM leaves other itemized deductions out of the state and local tax add-back.
         other_taxes = pl.col("otheritem") if behavior.treat_minnesota_other_itemized_as_state_tax_2018_2019 else pl.lit(0.0)
-        salt = pl.col("proptax") + salt_ded + other_taxes
+        salt = local_taxes() + salt_ded + other_taxes
         cap = p.num("salt_cap") / sep
         xitded = fed_deduc - pl.min_horizontal(cap, salt) + salt
         disalt = pl.min_horizontal((xitded - stded).clip(0, None), salt_ded + other_taxes)
@@ -859,8 +860,8 @@ def compute_mn_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         xitded = xitded - (disalt + disagi)
     else:
         other_taxes = pl.col("otheritem") if behavior.treat_minnesota_other_itemized_as_state_tax_2018_2019 else pl.lit(0.0)
-        sttax = pl.min_horizontal(p.num("salt_cap") / sep, pl.col("proptax") + salt_ded + other_taxes)
-        stt = pl.min_horizontal(salt_ded, (sttax - (pl.col("proptax") + other_taxes)).clip(0, None))
+        sttax = pl.min_horizontal(p.num("salt_cap") / sep, local_taxes() + salt_ded + other_taxes)
+        stt = pl.min_horizontal(salt_ded, (sttax - (local_taxes() + other_taxes)).clip(0, None))
         xitded = fed_deduc - stt
         dedphs = pl.min_horizontal(
             p.num("itemized_phaseout_max_share") * fed_deduc,
@@ -881,7 +882,7 @@ def compute_mn_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         # TAXSIM's 2024 on routine: the federal total less property and other taxes over the federal SALT limit (the
         # state tax estimate stays in), cut by 3% and 10% of AGI over two tiers, or 80% above a top level.
         t24 = p.value("taxsim_itemized_deduction")
-        over_limit = (pl.col("proptax") - float(t24["salt_limit"])).clip(0, None)
+        over_limit = (local_taxes() - float(t24["salt_limit"])).clip(0, None)
         base = pl.col("itemized_before_limit") - over_limit
         first = (fed_agi - float(t24["start"])).clip(0, float(t24["range"]))
         second = (fed_agi - float(t24["start"]) - float(t24["range"])).clip(0, None)
@@ -1095,7 +1096,7 @@ def compute_mn_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
     # --- Working Family Credit ---
     base_agi = fed_agi + (ui_total - untax if y == 2020 and behavior.add_back_minnesota_unemployment_exclusion_to_working_family_income_per_statute else 0.0)
-    work = _working_family_credit(pl.col("earned_income"), base_agi, fed_agi, is_joint, y, behavior)
+    work = _working_family_credit(pl.col("federal_earned_income"), base_agi, fed_agi, is_joint, y, behavior)
     work = pl.when(dependent_filer).then(0.0).otherwise(work)
 
     df, (work,) = checkpoint(df, mn_work=work)

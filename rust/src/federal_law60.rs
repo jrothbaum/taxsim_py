@@ -226,7 +226,7 @@ pub fn law60(i: &Inp, p: &Law60Params) -> Fed {
     let ti = divall + wages + i.intrec + se_income + capgn + i.pensions + i.otherprop + i.scorp;
     let agi = ti + i.nonprop;
 
-    let deduc = i.proptax + i.otheritem + i.mortgage + if year <= 1975 { i.childcare } else { 0.0 };
+    let deduc = i.local_taxes() + i.otheritem + i.mortgage + if year <= 1975 { i.childcare } else { 0.0 };
     let agix = agi.max(0.0);
     let exemps_count = i.taxpayer_count() + i.depx + i.aged_count();
     let zbr = match &p.zbr {
@@ -315,7 +315,13 @@ pub fn law60(i: &Inp, p: &Law60Params) -> Fed {
     let chcr = match p.care_credit {
         Some((cap, rate)) => {
             let chmax = cap * clip(i.dep13, 0.0, 2.0);
-            chmax.min(wages.max(0.0)).min(i.childcare) * rate
+            // Earned income, on a joint return the lower spouse's (IRC 44A(e)(1)).
+            let earned_cap = if i.mstat == 2.0 {
+                (i.pwages + i.psemp + i.pbusinc + i.pprofinc).min(i.swages + i.ssemp + i.sbusinc + i.sprofinc)
+            } else {
+                wages + se_income
+            };
+            chmax.min(earned_cap.max(0.0)).min(i.childcare) * rate
         }
         None => 0.0,
     };

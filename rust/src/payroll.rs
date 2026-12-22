@@ -16,6 +16,8 @@ pub struct PayrollParams {
     addmed_rate: f64,
     addmed_threshold: [f64; 4],
     own_share: f64,
+    /// 2011-2012: how much the employer's OASDI rate exceeds the employee's.
+    employer_oasdi_excess: f64,
 }
 
 impl PayrollParams {
@@ -32,7 +34,15 @@ impl PayrollParams {
             addmed_rate: p.f("additional_medicare_rate")?,
             addmed_threshold: status_at(crate::params::get(doc, "additional_medicare_threshold")?, year)?,
             own_share: crate::params::num(crate::params::get(doc, "own_share_self_employment")?)?,
+            employer_oasdi_excess: p.opt("employer_oasdi_rate_excess")?.map(crate::params::num).transpose()?.unwrap_or(0.0),
         })
+    }
+
+    /// The employee's share of the wage tax (Form 8812, W-2 boxes 4 and 6): half the combined tax, less the
+    /// employer's extra OASDI rate in 2011-2012.
+    pub fn employee_wage_tax(&self, wage_tax: f64, pwages: f64, swages: f64) -> f64 {
+        let capped = pwages.clamp(0.0, self.wage_base) + swages.clamp(0.0, self.wage_base);
+        0.5 * wage_tax - 0.5 * self.employer_oasdi_excess * capped
     }
 }
 

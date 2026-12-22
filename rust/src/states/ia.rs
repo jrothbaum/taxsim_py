@@ -266,7 +266,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
     }
 
     // ---- itemized deduction ----
-    let smg = if y <= 1986 { i.proptax + i.otheritem + i.mortgage + salt } else { f.salt_capped + i.mortgage };
+    let smg = if y <= 1986 { i.local_taxes() + i.otheritem + i.mortgage + salt } else { f.salt_capped + i.mortgage };
     let mut xitded = (smg - salt).max(0.0);
     let over_thr = agi > phas92 && (1991..=2017).contains(&y) && f.itemizes;
     let state_share = salt * f.itemized_deduction / smg.max(1e-9);
@@ -274,7 +274,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
         xitded = (f.itemized_deduction - state_share).max(0.0);
     }
     if (2018..=2019).contains(&y) {
-        let deduc1 = i.proptax + i.otheritem + i.mortgage;
+        let deduc1 = i.local_taxes() + i.otheritem + i.mortgage;
         let dlim1 = p.phaseout_rate * (agi - phas92).max(0.0);
         let dlim2 = p.cap_rate * deduc1;
         xitded = (deduc1 - dlim1.min(dlim2)).max(0.0);
@@ -375,20 +375,20 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
                 (rate * (income - exclusion) - base_tax).max(0.0)
             };
             // Each spouse's tax with its AMT, reported on every return as the calculation keeps it.
-            let property_h = i.proptax * agih / agi.max(1e-9);
+            let property_h = i.local_taxes() * agih / agi.max(1e-9);
             let (items_h, std_h, items_w, std_w) = if agiw_positive {
                 (xitdh, stded_h_general, xitdw, stded_h_general)
             } else {
                 (xitded, stded, 0.0, 0.0)
             };
             let amt_h = amt_ia(items_h, std_h, taxinh, property_h, tax_h, Fs::Separate);
-            let amt_w = amt_ia(items_w, std_w, taxinw, i.proptax - property_h, tax_w, Fs::Separate);
+            let amt_w = amt_ia(items_w, std_w, taxinw, i.local_taxes() - property_h, tax_w, Fs::Separate);
             (stath, statw) = (tax_h + amt_h, tax_w + amt_w);
             statax = if is_mfc {
-                let amt_j = amt_ia(xitded, stded, taxinc, i.proptax, joint_tax, Fs::Joint);
+                let amt_j = amt_ia(xitded, stded, taxinc, i.local_taxes(), joint_tax, Fs::Joint);
                 (joint_tax + amt_j).min(stath + statw)
             } else {
-                statax + amt_ia(xitded, stded, taxinc, i.proptax, statax, fs)
+                statax + amt_ia(xitded, stded, taxinc, i.local_taxes(), statax, fs)
             };
         }
     }
@@ -402,9 +402,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
         let g = (xmp / 2.0) * (txp + aged) + xmp * depx;
         if is_hoh { g + xmp / 2.0 } else { g }
     } else {
-        let g = xmp * (depx + txp) + (xmp / 2.0) * aged;
+        // A filer claimed as someone else's dependent still takes the taxpayer's own credit.
+        let g = xmp * (depx + txp.max(1.0)) + (xmp / 2.0) * aged;
         if is_hoh { g + xmp } else { g }
     };
+    // TAXSIM's tax before credits: through 2020 a couple's is the two separate taxes, before the alternate tax.
+    let mut taxbc_detail = if y <= 2020 && is_mfc { stath + statw } else { statax };
     statax = (statax - gcred).max(0.0);
 
     // ---- AMT ---- (from 2021 it is part of the alternate tax step above)
@@ -413,7 +416,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
             f.amt * share
         } else {
             // Preferences: property tax only.
-            let mut alminy = taxinc + i.proptax;
+            let mut alminy = taxinc + i.local_taxes();
             if (1991..=2017).contains(&y) && over_thr {
                 alminy -= state_share;
             }
@@ -428,6 +431,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
             || (not_single && !aged_b && agi <= p.no_tax_other)
             || (not_single && aged_b && agi <= p.aged_other);
         statax += if exempt { 0.0 } else { alty };
+        taxbc_detail += if exempt { 0.0 } else { alty };
     }
 
     // ---- child/dependent care credit ----
@@ -514,6 +518,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
         ("ia_stath", stath),
         ("ia_statj", statj),
         ("ia_statw", statw),
+        ("ia_taxbc_detail", taxbc_detail),
         ("ia_stded", stded),
         ("ia_taxinc", taxinc),
         ("ia_taxinh", taxinh),
@@ -541,7 +546,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &IaParams, t: &mut Trace) -> f64 {
         taxable_income: taxinc,
         child_care_credit: chcr,
         eic: earncr,
-        credits: gcred + chcr + earncr,
+        credits: taxbc_detail - statax,
         rate,
         ..Default::default()
     }

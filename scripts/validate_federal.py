@@ -2,7 +2,7 @@
 every year in tests/federal_cases.py's YEARS list.
 
 Builds one test-case table (tests/federal_cases.py), runs it through
-taxsim2024.exe once, runs it through the public API once, diffs every
+the oracle (scripts/oracle.py: taxsim2026_mtr.exe) once, runs it through the public API once, diffs every
 output column we claim to support, and prints only the rows that fail -
 each one labeled by its `description` so a failure is immediately
 legible without hunting through separate scripts.
@@ -46,19 +46,7 @@ COMPARED_COLUMNS = [
 RATE_COLUMNS = ["frate"]
 MISMATCH_TOLERANCE = 0.015
 
-# Years where this project DELIBERATELY does not match taxsim2024.exe, per
-# user direction ("if the model is wrong, use the real parameters that are
-# known"): the oracle's own 2023 parameters for these 4 items are confirmed
-# (via live oracle probes, not assumption) to disagree with real, published
-# law, so this project uses the real values instead. The OASDI wage base
-# fix alone (real $160,200 vs the oracle's stale $153,600) has a wide blast
-# radius - EVERY 2023 wages test above $153,600 shows a `fica`/`tfica`
-# mismatch as a direct, expected consequence, not 600+ independent bugs.
-# See src/taxsim_py/parameters/national/payroll_tax.yaml, eitc.csv, eitc_misc.yaml, and
-# amt.yaml (head_of_household AMT exemption) for the specific values and
-# their sourcing. A failure in a DIFFERENT year is still a real regression
-# to investigate; a 2023 failure should be checked against this list before
-# assuming it's new.
+# Years where taxsim mode deliberately differs from the oracle (none at present).
 KNOWN_ORACLE_DIVERGENT_YEARS: set[int] = set()
 
 def main() -> None:

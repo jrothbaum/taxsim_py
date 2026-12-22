@@ -29,6 +29,10 @@ DOLLAR_INPUTS = (
     "ui", "transfers", "rentpaid", "proptax", "otheritem", "childcare", "mortgage", "scorp",
     "pbusinc", "pprofinc", "sbusinc", "sprofinc", "pui", "sui", "psemp", "ssemp",
 )
+# Optional dollar extensions, not TAXSIM inputs, that default to 0: service-business S corporation income (part of
+# `scorp`), elective deferrals to retirement plans (payroll-tax wages beyond `pwages`/`swages`), and state and local
+# taxes other than real estate tax and the state income tax.
+OPTIONAL_DOLLAR_INPUTS = ("scorpprof", "pdeferral", "sdeferral", "othersalt")
 
 
 def _age_limit(name: str, year: pl.Expr) -> pl.Expr:
@@ -78,7 +82,7 @@ def with_input_defaults(frame: pl.DataFrame | pl.LazyFrame, year: pl.Expr) -> pl
         *[(pl.col(c) if c in present else pl.lit(0)).cast(pl.Int64).fill_null(0).alias(c) for c in OPTIONAL_CHILD_COUNT_INPUTS],
         *[
             (pl.col(c) if c in present else pl.lit(0.0)).cast(pl.Float64).fill_null(0.0).alias(c)
-            for c in DOLLAR_INPUTS
+            for c in (*DOLLAR_INPUTS, *OPTIONAL_DOLLAR_INPUTS)
         ],
         *([row_uses_ages.alias("__uses_child_ages")] if row_uses_ages is not None else []),
     )

@@ -551,7 +551,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams, t: &mut Trace) -> f64 {
     let inrst = i.mortgage;
     let mut xitded = if y <= 1985 {
         let gross = pre1987_gross_itemized(i, f);
-        if y >= 1979 { gross - salt - i.proptax } else { gross }
+        if y >= 1979 { gross - salt - i.local_taxes() } else { gross }
     } else {
         contr + inrst
     };
@@ -703,7 +703,9 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams, t: &mut Trace) -> f64 {
         twocrd = if is_joint { rate * earh.min(earw).min(cap) } else { 0.0 };
     }
     let credit = xcred + exempc + earncr + chcr + spcred + wcred;
+    let before_credits = statax;
     statax = if y <= 1988 { (statax - credit - twocrd).max(0.0) } else { (statax - exempc - xcred - spcred - wcred - twocrd).max(0.0) };
+    let nonrefundable_taken = before_credits - statax;
 
     // ---- minimum tax ----
     let mut amt = 0.0;
@@ -788,7 +790,8 @@ pub fn tax(i: &Inp, f: &Fed, p: &WiParams, t: &mut Trace) -> f64 {
         property_credit: pcred,
         child_care_credit: chcr,
         eic: earncr,
-        credits: credit + twocrd + pcred,
+        // The nonrefundable credits taken plus the refundable ones.
+        credits: nonrefundable_taken + pcred + if y >= 1989 { earncr } else { 0.0 },
         rate,
     }
     .record(t);
