@@ -277,6 +277,20 @@ CASES = [
         "amt_income",
         170_000.0,
     ),
+    (
+        "2020 Maine property tax fairness credit: income adds back a business loss (Schedule PTFC/STFC"
+        " line 2d), so $35,000 less 5% of $35,000 from the $2,100 single base is $350",
+        {**_wage_case(2020, 1, 35_000), "state": 20, "psemp": -3_000, "proptax": 3_000},
+        "me_ptfc",
+        350.0,
+    ),
+    (
+        "2020 Maine property tax fairness credit: income counts Social Security once (AGI with its $2,500"
+        " taxable part, plus the $17,500 left out), so $2,100 less 5% of $40,000 is $100",
+        {**_wage_case(2020, 1, 0), "state": 20, "page": 70, "pensions": 20_000, "gssi": 20_000, "proptax": 3_000},
+        "me_ptfc",
+        100.0,
+    ),
 ]
 
 

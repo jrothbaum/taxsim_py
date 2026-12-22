@@ -226,6 +226,15 @@ eitc_refundable: {2000: false, 2016: true}
 ptfc_rent_share: {2013: 0.2125, 2014: 0.1275}
 # What the TAXSIM build uses from 2014: 15% of rent without the 85% factor.
 taxsim_ptfc_rent_share: {2014: 0.15}
+# The TAXSIM build's own amounts. Caps: 2015 swaps the two, and 2017 caps
+# filers 65 or older at the under-65 amount. Bases from 2017: the single base
+# times these multipliers, not the published amounts.
+taxsim_ptfc_base_multipliers: {2017: {two: 1.31, more: 1.62}, 2022: null}
+taxsim_ptfc_caps:
+  2015: {cap: 900, elderly_cap: 600}
+  2016: null
+  2017: {cap: 600, elderly_cap: 600}
+  2018: null
 property_tax_fairness_credit:
   2013: {income_ceiling: 40000, cap: 300, elderly_cap: 400, income_share: 0.1, benefit_share: 0.4}
   2014:

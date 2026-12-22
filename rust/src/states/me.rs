@@ -729,7 +729,12 @@ pub fn tax(i: &Inp, f: &Fed, p: &MeParams, t: &mut Trace) -> f64 {
     }
 
     // ---- property tax fairness credit (2013+, refundable) ----
-    let ti = (total_income + i.gssi).max(0.0);
+    // Losses the fairness credits' income adds back (Schedule PTFC/STFC line 2d): business losses
+    // (Schedule 1 line 3), rental, royalty and S corporation losses (line 5) and a net capital loss.
+    let capital_loss = -(i.stcg + i.ltcg).min(0.0);
+    let business = i.psemp + i.ssemp + i.pbusinc + i.pprofinc + i.sbusinc + i.sprofinc;
+    let losses_added_back = (-business).max(0.0) + (-(i.scorp + i.otherprop)).max(0.0);
+    let ti = (total_income + i.gssi - f.taxable_social_security + losses_added_back + capital_loss).max(0.0);
     let aged_any = aged > 0.0;
     let nexem = exemps_count.floor();
     let mut ptfc = match &p.ptfc {
@@ -789,7 +794,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MeParams, t: &mut Trace) -> f64 {
         }
         let countable = i.proptax + d.rent_share * i.rentpaid;
         let capgn = i.stcg + i.ltcg;
-        let fair_income = f.agi + setax * 0.5 + i.gssi - f.taxable_social_security - capgn.min(0.0);
+        let fair_income = f.agi + setax * 0.5 + i.gssi - f.taxable_social_security - capgn.min(0.0) + losses_added_back;
         let mut c = (base.min(countable) - d.income_rate * fair_income.max(0.0)).max(0.0);
         c = c.min(if i.aged_count() > 0.0 { d.cap_senior } else { d.cap });
         ptfc = if is_sep { 0.0 } else { c };
@@ -798,8 +803,7 @@ pub fn tax(i: &Inp, f: &Fed, p: &MeParams, t: &mut Trace) -> f64 {
     // ---- sales tax fairness credit (2016+, refundable) ----
     let mut stfc = 0.0;
     if !matches!(p.stfc, Stfc::None) {
-        let capgn = i.stcg + i.ltcg;
-        let mut tis = f.agi + setax * 0.5 + i.gssi - f.taxable_social_security - capgn.min(0.0);
+        let mut tis = f.agi + setax * 0.5 + i.gssi - f.taxable_social_security + capital_loss + losses_added_back;
         if y == 2020 {
             tis += unemployment_total(i) - f.taxable_unemployment;
         }

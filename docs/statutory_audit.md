@@ -7,8 +7,8 @@ in TAXSIM's tables differs from the published value, need a source to confirm th
 behavior is not actually wrong (a modelling choice, or a rule the inputs cannot decide), statutory mode is moved back to
 TAXSIM's behavior in both modes: the switch is removed (a switch exists only to let TAXSIM mode override the correct behavior to reproduce a bug) and listed at the end.
 
-- Switches: 472. Logic errors (no confirmation needed): 392. Parameter errors verified against a primary
-  source: 51; partly verified: 28; still to verify: 1. Switch removed because TAXSIM's behavior
+- Switches: 474. Logic errors (no confirmation needed): 392. Parameter errors verified against a primary
+  source: 53; partly verified: 28; still to verify: 1. Switch removed because TAXSIM's behavior
   is not a bug: 4.
 - Switches whose flip changes at least one household in the sample: 167. The rest change nobody in the sample.
 
@@ -501,6 +501,8 @@ confirmed in part; **unverified** = a parameter error whose published value has 
 | `measure_excess_business_loss_on_business_income` | logic | all | 0/2040 | 0 | logic | the business income in AGI, self-employment, business and professional inputs and Schedule E, without other non-property income (Form 461, Part II). | Structural error found by reading TAXSIM's source (a rule applied in the wrong years, to the wrong filers, or tested wrongly); the row in statutory_corrections.md describes it. No form check needed | not reached by the CPS sample |
 | `use_modified_agi_for_earned_income_credit_only_1996_2001` | logic | all | 0/2040 | 0 | verified | modified AGI (capital, rental and other Schedule E losses added back, an S corporation loss in the partial business-loss add-back) only in 1996-2001; AGI otherw | Pub. 596 for 1995: the phase-out uses AGI (Form 1040 line 31). Pub. 596 for 1996: modified AGI is AGI plus losses on Form 1040 line 13 and Schedule E lines 26 (royalties) and 36, and one-half of business, farm, rental real estate, partnership and S corporation losses. Pub. 596 for 2002 (irs.gov/pub/irs-prior/p596--2002.pdf): "Elimination of modified adjusted gross income ... Your EIC is figured using your AGI" |  |
 | `limit_maryland_child_care_subtraction_by_federal_earnings` | logic | MD | 0/200 | 0 | verified | the expense claimed on federal Form 2441, limited by earned income (self-employment included) as the federal credit is. | Maryland Personal Tax Tip 50 (marylandtaxes.gov/forms/Personal_Tax_Tips/tip50.pdf): complete federal Form 2441 and transfer the child or dependent care expenses claimed there (not the credit) to Form 502 line 9, up to $3,000 for one child or $6,000 for two or more; Form 2441 limits the expenses to earned income, self-employment included |  |
+| `use_published_maine_fairness_credit_amounts_per_statute` | parameter | ME | 0/200 | 0 | verified | the published amounts. | 36 M.R.S. 5219-KK(1)(A), (1)(A-1) and (2) (legislature.maine.gov/statutes/36/title36sec5219-KK.html): benefit base $2,000 single, $2,600 joint or head of household with no more than 2 exemptions, $3,200 with 3 or more (tax years before 2018); $2,050 / $2,650 / $3,250 from 2018, fixed amounts with no multiplier; maximum credit $600 under 65 and $900 at 65 or older before 2018 |  |
+| `add_back_maine_fairness_losses_by_line_per_statute` | logic | ME | 0/200 | 0 | verified | business losses, the combined rental, royalty and S corporation loss and a capital loss, for both credits. | 36 M.R.S. 5219-KK(1)(D)(1): income is federal AGI increased by trade or business losses, capital losses and any net loss from combining rental real estate and royalties, partnerships and S corporations, estates and trusts; the same income serves both credits on the 2020 Schedule PTFC/STFC (line 2d adds back the losses; business income is entered without losses) |  |
 
 ## Switches removed: TAXSIM's behavior is not a bug
 

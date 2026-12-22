@@ -784,6 +784,12 @@ use_payroll_tax_step_of_additional_child_credit_2011_2012:
 use_published_2026_excess_business_loss_threshold:
   source: 'Rev. Proc. 2025-32 (irs.gov/pub/irs-drop/rp-25-32.pdf) section 4.31: for taxable years beginning in 2026 the section 461(l)(3)(A)(ii)(II) amount is $256,000 ($512,000 for joint returns)'
   status: verified
+use_published_maine_fairness_credit_amounts_per_statute:
+  source: '36 M.R.S. 5219-KK(1)(A), (1)(A-1) and (2) (legislature.maine.gov/statutes/36/title36sec5219-KK.html): benefit base $2,000 single, $2,600 joint or head of household with no more than 2 exemptions, $3,200 with 3 or more (tax years before 2018); $2,050 / $2,650 / $3,250 from 2018, fixed amounts with no multiplier; maximum credit $600 under 65 and $900 at 65 or older before 2018'
+  status: verified
+add_back_maine_fairness_losses_by_line_per_statute:
+  source: '36 M.R.S. 5219-KK(1)(D)(1): income is federal AGI increased by trade or business losses, capital losses and any net loss from combining rental real estate and royalties, partnerships and S corporations, estates and trusts; the same income serves both credits on the 2020 Schedule PTFC/STFC (line 2d adds back the losses; business income is entered without losses)'
+  status: verified
 use_published_maine_2024_senior_fairness_base_per_statute:
   source: 'Maine Department of Administrative and Financial Services, 2024 tax relief overview: the 2024 property tax fairness credit benefit base for filers 65 or older is $4,000, indexed for tax years after 2024 (TAXSIM
     uses 4,100)'

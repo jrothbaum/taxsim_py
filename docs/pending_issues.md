@@ -23,6 +23,14 @@ Parameter differences between TAXSIM generations are in
 
 ## Other open items
 
+- **Maine 2020-2021 fairness credit bases:** the statute (36 M.R.S. 5219-KK(1)(A-1)) gives $2,050 /
+  $2,650 / $3,250 for every year from 2018, while the parameters (and TAXSIM) use $2,100 / $2,750 / $3,400 for
+  2020-2021. Check the 2020 and 2021 Schedule PTFC/STFC before changing either.
+- **Maine 1977-1988 in taxsim mode:** 10 CPS households still differ, all elderly: six by $2-11 in 1977-1981
+  and four couples by up to $65 in 1988 (the property tax credit). Not traced.
+- **`scripts/annotate_corrections.py` rewrites hand-written cells:** run on the whole page it replaces
+  published citations in "Confirmed by" with older audit text and garbles rows naming two switches (the
+  Oregon 2019/2021 credit row). Write new rows' cells by hand until it is fixed.
 - **Alabama and Maine 2021 source differences** (the NIIT worksheet and the
   property tax fairness credit row): `compare_cps.py` names them, and they remain
   candidates for statutory-mode switches.
@@ -108,17 +116,17 @@ out, so taxsim mode and existing callers are unchanged.
 `scripts/cps_full_state_check.py` runs all 84,121 CPS ASEC tax units (the 2011 file, aged to each year) through the
 compiled TAXSIM and taxsim mode for each state and every year 1977-2026: 4,206,050 state-year households
 (`docs/data/cps_full_state_check/summary.csv`, with the differing households in `gaps_<year>.parquet`).
-**2,035 differ by more than $1 in state tax** (99.95% agree) and 1,843 in federal tax.
+**1,864 differ by more than $1 in state tax** (99.96% agree) and 1,838 in federal tax.
 
-**1977-2021 (not traced):** 1,813 households differ in state tax, 10 to 151 a year from 1990 on and 59 to
+**1977-2021 (not traced):** 1,647 households differ in state tax, 10 to 104 a year from 1990 on and 59 to
 89 a year in 1977-1982. 32 of the 51 jurisdictions have some. The largest clusters are California (274; 77 of them in
-2018), Montana (222), Vermont (182; mostly 1979-1982), Maine (176; 104 in 2020), Wisconsin (127; 30 in 2021), Missouri
+2018), Montana (222), Vermont (182; mostly 1979-1982), Wisconsin (127; 30 in 2021), Missouri
 (108; 36 in 2017), New York (97), Minnesota (93), Massachusetts (88; 57 in 1977-79) and Virginia (88). Federal tax differs
-on 93 to 166 households a year in 1977-1986 and 1 to 61 a year after (61 in 2008). No cause has been identified for any of
+on 93 to 166 households a year in 1977-1986 and up to 61 a year after (61 in 2008). No cause has been identified for any of
 these.
 
-**2022-2026:** **222** households differ by more than $1 in state tax (2022: 28, 2023: 13, 2024: 29,
-2025: 48, 2026: 104), and 30 of the 51 jurisdictions have none in any year. Federal tax differs on 57 (2026: 40, most of
+**2022-2026:** **217** households differ by more than $1 in state tax (2022: 27, 2023: 12, 2024: 28,
+2025: 47, 2026: 103), and 31 of the 51 jurisdictions have none in any year. Federal tax differs on 57 (2026: 40, most of
 them the 2026 build's unindexed values listed below). What remains, by state (households, largest gap):
 
 | State | Years | Households | What it is |
@@ -130,7 +138,6 @@ them the 2026 build's unindexed values listed below). What remains, by state (ho
 | NJ | 2026 | 21, $2-4 | low-wage single filers; not traced |
 | VT | 2023-26 | 17 in 2024, $2-4; 1 in each other year | not traced |
 | WI | 2022-26 | 2-3, up to $295 | not traced one by one; earned income credit children through 2022 |
-| ME | 2022-26 | 1 a year, up to $151 | property tax fairness credit; not traced further |
 | MT | 2022-23 | 5; 2, up to $39 | not traced |
 | ID | 2022 | 6, $10 | a credit amount; not traced |
 | SC | 2026 | 5, up to $27 | not traced |

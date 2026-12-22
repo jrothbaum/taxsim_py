@@ -18,8 +18,8 @@ states with a wage income tax.
 ## Against TAXSIM
 
 In short: in TAXSIM mode, every CPS household of every state for every year 1977-2026 (4,206,050 state-year
-calculations) was checked against TAXSIM, and 2,035 differ in state tax by more than $1 (99.95% agree).
-Federal tax differs by more than $1 for 1,843 households, 1,272 of them in 1977-1986.
+calculations) was checked against TAXSIM, and 1,864 differ in state tax by more than $1 (99.96% agree).
+Federal tax differs by more than $1 for 1,838 households, 1,272 of them in 1977-1986.
 The state-by-state counts are in `docs/data/cps_full_state_check/summary.csv`.
 
 *TAXSIM mode* reproduces the executable, bugs included. *Statutory mode* follows the law, so it is expected to differ
@@ -71,7 +71,7 @@ mode, the second statutory mode).
 | KS | 100 | 100 | 100 | 100 | 100 | 82 | 78 | 69 | 75 | 49 |
 | KY | 100 | 100 | 100 | 100 | 100 | 87 | 80 | 89 | 79 | 70 |
 | LA | 100 | 100 | 100 | 100 | 100 | 87 | 76 | 66 | 58 | 91 |
-| ME | 100 | 100 | 100 | 99 | 98 | 85 | 23 | 54 | 67 | 56 |
+| ME | 100 | 100 | 100 | 100 | 100 | 85 | 23 | 54 | 67 | 56 |
 | MD | 100 | 100 | 100 | 100 | 100 | 42 | 96 | 89 | 76 | 55 |
 | MA | 100 | 100 | 100 | 100 | 100 | 98 | 99 | 99 | 99 | 62 |
 | MI | 100 | 100 | 100 | 100 | 100 | 93 | 82 | 85 | 87 | 65 |
@@ -99,9 +99,7 @@ mode, the second statutory mode).
 
 State-years where TAXSIM mode agrees for less than 95% of households:
 
-| State | Year | Share within $1 |
-|:--|:--:|:--:|
-| ME | 2020 | 92% |
+None.
 
 The full state-by-year values are in [comparison_taxsim.csv](data/comparison_taxsim.csv).
 

@@ -420,17 +420,11 @@ def compute_me_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             # TAXSIM pays childless taxpayers aged 18 to 24 the match on the federal credit before its age test.
             young_childless = (pl.col("dep18") < 1) & (pl.col("page") >= 18) & (pl.col("page") <= 24)
             earncr = pl.when(young_childless).then(rate_eitc * pl.col("eitc_before_age_test")).otherwise(earncr)
-        if p.in_effect("eitc_rate_childless"):
-            # On the federal credit before its minimum-age test.
+        if p.in_effect("eitc_rate_childless") and behavior.pay_maine_childless_credit_rate_to_all_ages_per_statute:
+            # Childless filers get their own rate, on the federal credit before its minimum-age test. The 2026
+            # TAXSIM build has no childless rate: every filer gets the ordinary rate.
             federal = pl.col("eitc_before_age_test")
-            childless_rate = pl.col("dep18") < 1
-            if not behavior.pay_maine_childless_credit_rate_to_all_ages_per_statute:
-                # TAXSIM gives the childless rate only to taxpayers aged 18 to 24; others get the ordinary rate.
-                childless_rate = childless_rate & (pl.col("page") >= 18) & (pl.col("page") <= 24)
-                federal_other = pl.col("eitc")
-            else:
-                federal_other = federal
-            earncr = pl.when(childless_rate).then(p.num("eitc_rate_childless") * federal).otherwise(rate_eitc * federal_other)
+            earncr = pl.when(pl.col("dep18") < 1).then(p.num("eitc_rate_childless") * federal).otherwise(rate_eitc * federal)
     if p.in_effect("eitc_rates_by_children"):
         # Childless filers from age 18 (not the federal 25).
         rates = p.value("eitc_rates_by_children")
@@ -446,8 +440,20 @@ def compute_me_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         df = df.with_columns(me_statax=(pl.col("me_statax") - pl.col("me_earncr")).clip(0, None))
 
     # --- Property tax fairness credit (2013+, refundable) ---
-    # Federal total income plus Social Security benefits.
-    ti = (pl.col("me_total_income") + pl.col("gssi")).clip(0, None)
+    # Losses the fairness credits' income adds back (Schedule PTFC/STFC line 2d): business
+    # losses (Schedule 1 line 3), rental, royalty and S corporation losses (line 5) and a net capital
+    # loss. TAXSIM adds back only the net of self-employment, S corporation and business income, and
+    # only for the sales tax credit.
+    capital_loss = -pl.min_horizontal(pl.col("stcg") + pl.col("ltcg"), 0.0)
+    business = pl.col("psemp") + pl.col("ssemp") + pl.col("pbusinc") + pl.col("pprofinc") + pl.col("sbusinc") + pl.col("sprofinc")
+    if behavior.add_back_maine_fairness_losses_by_line_per_statute:
+        losses_added_back = (-business).clip(0, None) + (-(pl.col("scorp") + pl.col("otherprop"))).clip(0, None)
+        property_credit_addback = losses_added_back + capital_loss
+    else:
+        losses_added_back = (-(business + pl.col("scorp"))).clip(0, None)
+        property_credit_addback = pl.lit(0.0)
+    # Federal total income plus the Social Security benefits it leaves out.
+    ti = (pl.col("me_total_income") + pl.col("gssi") - pl.col("taxable_social_security") + property_credit_addback).clip(0, None)
     aged_any = aged_count() > 0
     # The federal exemption count is deflated in projected years before
     # truncation, which can zero it.
@@ -469,6 +475,13 @@ def compute_me_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         else:
             base_raw = pl.col("proptax") + rent_share * pl.col("rentpaid")
             base_cap, income_cap = pf["base_cap"], pf["income_cap"]
+            taxsim_amounts = not behavior.use_published_maine_fairness_credit_amounts_per_statute
+            if taxsim_amounts and p.in_effect("taxsim_ptfc_base_multipliers"):
+                # TAXSIM scales the single base, and the income is not capped.
+                multipliers = p.value("taxsim_ptfc_base_multipliers")
+                single_base = float(base_cap["single"])
+                base_cap = {"single": single_base, "two": single_base * multipliers["two"], "more": single_base * multipliers["more"]}
+                income_cap = {"single": float("inf"), "two": float("inf"), "more": float("inf")}
             # Through 2017 the caps for two or more exemptions are halved on
             # separate returns.
             div = pl.col("me_sep") if effective_year <= 2017 else 1.0
@@ -476,7 +489,10 @@ def compute_me_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             base = pl.when(is_single).then(pl.min_horizontal(float(base_cap["single"]), base_raw)).when(nexem <= 2).then(pl.min_horizontal(float(base_cap["two"]) / div, base_raw)).otherwise(pl.min_horizontal(float(base_cap["more"]) / div, base_raw))
             single_income_cap = float(income_cap["single"]) / div if effective_year <= 2017 else float(income_cap["single"])
             tix = pl.when(is_single).then(pl.min_horizontal(single_income_cap, ti)).when(nexem <= 2).then(pl.min_horizontal(float(income_cap["two"]) / div, ti)).otherwise(pl.min_horizontal(float(income_cap["more"]) / div, ti))
-            cap_out = pl.when(aged_any).then(float(pf["elderly_cap"])).otherwise(float(pf["cap"]))
+            caps = pf
+            if taxsim_amounts and p.in_effect("taxsim_ptfc_caps"):
+                caps = p.value("taxsim_ptfc_caps")
+            cap_out = pl.when(aged_any).then(float(caps["elderly_cap"])).otherwise(float(caps["cap"]))
             eligible = nexem > 0
             excess = (base - pf["income_share"] * tix).clip(0, None)
             if "benefit_share" in pf:
@@ -506,6 +522,8 @@ def compute_me_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             pl.col("agi") + pl.col("me_setax") * 0.5 / flate + pl.col("gssi") - pl.col("taxable_social_security")
             - pl.min_horizontal(capgn, 0.0)
         )
+        if behavior.add_back_maine_fairness_losses_by_line_per_statute:
+            fair_income = fair_income + losses_added_back
         credit = (pl.min_horizontal(base, countable) - float(d["income_rate"]) * fair_income.clip(0, None)).clip(0, None)
         credit = pl.min_horizontal(credit, pl.when(aged_count() > 0).then(float(d["cap_senior"])).otherwise(float(d["cap"])))
         ptfc = pl.when(is_sep).then(0.0).otherwise(credit)
@@ -514,11 +532,10 @@ def compute_me_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     stfc = pl.lit(0.0)
     if p.in_effect("sales_tax_fairness_credit") or p.in_effect("sales_tax_fairness_credit_schedule"):
         # Federal AGI plus half of self-employment tax and untaxed Social
-        # Security, with any net capital loss added back.
-        capgn = pl.col("stcg") + pl.col("ltcg")
+        # Security, with the losses above and any net capital loss added back.
         tis = (
             pl.col("agi") + pl.col("me_setax") * 0.5 / flate + pl.col("gssi") - pl.col("taxable_social_security")
-            - pl.min_horizontal(capgn, 0.0)
+            + capital_loss + losses_added_back
         )
         if effective_year == 2020:
             ui_total = unemployment_total()
