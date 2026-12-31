@@ -1,7 +1,6 @@
 //! Arkansas income tax (port of `calculators.states.ar`).
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::common::Brackets;
 use crate::states::Detail;
 use crate::trace::Trace;
@@ -137,18 +136,12 @@ fn dep_tier_matches(tier: u8, depx: f64) -> bool {
     }
 }
 
-fn read_csv(root: &Path, file: &str) -> Result<Vec<Vec<String>>, String> {
-    let path = root.join("states/ar").join(file);
-    let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-    Ok(text.lines().skip(1).filter(|l| !l.trim().is_empty()).map(|l| l.split(',').map(|s| s.to_string()).collect()).collect())
-}
-
 fn status_index(name: &str) -> Result<usize, String> {
     STATUS_KEYS.iter().position(|k| *k == name).ok_or_else(|| format!("unknown filing status {name}"))
 }
 
 impl ArParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "states/ar/income_tax.yaml")?;
         law_year_is_exact(root, &doc, year)?;
         let capital_gains = load(root, "national/capital_gains.yaml")?;
@@ -202,64 +195,47 @@ impl ArParams {
             None => None,
         };
 
-        // Low-income tables: the formula table for 1991-2021 (when the year has rows) or the step table from 2022.
+        // Low-income tables by filing status and number of dependents: formulas for 1991-2021, steps from 2022.
+        let tiers = |table: &serde_yaml::Value| -> Result<Vec<(usize, u8, Vec<Vec<f64>>)>, String> {
+            let mut out = Vec::new();
+            for (status, groups) in table.as_mapping().ok_or("low-income tables are by filing status")? {
+                let status = status_index(status.as_str().ok_or("bad filing status")?)?;
+                for (tier, rows) in groups.as_mapping().ok_or("low-income tables are by number of dependents")? {
+                    let tier = match tier.as_str() {
+                        Some("any_dependents") => 0,
+                        Some("up_to_one_dependent") => 1,
+                        Some("two_or_more_dependents") => 2,
+                        other => return Err(format!("unknown dependents group {other:?}")),
+                    };
+                    out.push((status, tier, params::matrix(rows)?));
+                }
+            }
+            Ok(out)
+        };
         let mut formula = Vec::new();
-        let mut steps: Vec<Steps> = Vec::new();
-        if low_income_schedule.is_none() {
-            if year >= 2022 {
-                for line in read_csv(root, "low_income_step_table.csv")? {
-                    if line[0].parse::<i64>().ok() != Some(year) {
-                        continue;
-                    }
-                    let status = status_index(&line[1])?;
-                    let dep_tier: u8 = line[2].parse().map_err(|_| "bad dep_tier")?;
-                    let threshold: f64 = line[3].parse().map_err(|_| "bad threshold")?;
-                    let amount: f64 = if line[4].trim().is_empty() { 1e18 } else { line[4].parse().map_err(|_| "bad amount")? };
-                    match steps.iter_mut().find(|s| s.status == status && s.dep_tier == dep_tier) {
-                        Some(s) => {
-                            s.starts.push(threshold);
-                            s.amounts.push(amount);
-                        }
-                        None => steps.push(Steps { status, dep_tier, starts: vec![threshold], amounts: vec![amount] }),
-                    }
-                }
-            } else {
-                let mut raw: Vec<(usize, u8, i64, FormulaRow, f64)> = Vec::new();
-                for line in read_csv(root, "low_income_formula_table.csv")? {
-                    if line[0].parse::<i64>().ok() != Some(year) {
-                        continue;
-                    }
-                    let f = |k: usize| -> Result<f64, String> { line[k].parse::<f64>().map_err(|_| format!("bad number {}", line[k])) };
-                    raw.push((
-                        status_index(&line[1])?,
-                        line[2].parse().map_err(|_| "bad dep_tier")?,
-                        line[3].parse().map_err(|_| "bad tier_order")?,
-                        FormulaRow { offset: f(6)?, base: f(7)?, rate: f(8)?, upper: f(5)?, exclusive: line[9].trim() == "1" },
-                        f(4)?,
-                    ));
-                }
-                // Statuses in the order single, married joint, head of household; tiers ascending.
-                for status in [0usize, 1, 3] {
-                    let mut tiers: Vec<u8> = raw.iter().filter(|r| r.0 == status).map(|r| r.1).collect();
-                    tiers.sort();
-                    tiers.dedup();
-                    for tier in tiers {
-                        let mut rows: Vec<&(usize, u8, i64, FormulaRow, f64)> = raw.iter().filter(|r| r.0 == status && r.1 == tier).collect();
-                        rows.sort_by_key(|r| r.2);
-                        let lower0 = rows[0].4;
-                        let upper_last = rows[rows.len() - 1].3.upper;
-                        formula.push(FormulaGroup {
-                            status,
-                            dep_tier: tier,
-                            lower0,
-                            upper_last,
-                            rows: rows
-                                .iter()
-                                .map(|r| FormulaRow { offset: r.3.offset, base: r.3.base, rate: r.3.rate, upper: r.3.upper, exclusive: r.3.exclusive })
-                                .collect(),
-                        });
-                    }
-                }
+        if let Some(table) = p.opt("low_income_tax_formula")? {
+            for (status, dep_tier, rows) in tiers(table)? {
+                formula.push(FormulaGroup {
+                    status,
+                    dep_tier,
+                    lower0: rows[0][0],
+                    upper_last: rows[rows.len() - 1][1],
+                    rows: rows
+                        .iter()
+                        .map(|r| FormulaRow { upper: r[1], offset: r[2], base: r[3], rate: r[4], exclusive: r[5] != 0.0 })
+                        .collect(),
+                });
+            }
+        }
+        let mut steps = Vec::new();
+        if let Some(table) = p.opt("low_income_tax_table")? {
+            for (status, dep_tier, rows) in tiers(table)? {
+                steps.push(Steps {
+                    status,
+                    dep_tier,
+                    starts: rows.iter().map(|r| r[0]).collect(),
+                    amounts: rows.iter().map(|r| r[1]).collect(),
+                });
             }
         }
         let relief = match p.opt("inflationary_relief_credit")? {

@@ -4,8 +4,7 @@
 //! in, rather than differencing the tax. Mirrors `_law87_analytic_rate` in
 //! calculators/federal.py and the pre-1987 rate in calculators/federal_pre1987.py.
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::common::Brackets;
 use crate::params::{load, num, resolve_year, get};
 
@@ -42,7 +41,7 @@ pub struct AnalyticParams {
 }
 
 impl AnalyticParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "national/analytic_rate.yaml")?;
         let f = |key: &str| num(get(&doc, key)?);
         let by_year = |key: &str| -> Result<Option<f64>, String> {

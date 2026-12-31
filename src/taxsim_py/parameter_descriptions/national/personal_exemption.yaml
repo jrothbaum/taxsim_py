@@ -1,0 +1,7 @@
+description: Federal personal and dependent exemptions, 1987 on.
+source: {1960: "NBER TAXSIM (law87)", 2022: IRC section 151}
+amount: {description: Exemption per taxpayer and dependent (none from 2018), unit: dollars per person}
+high_income_phaseout_threshold: {description: AGI above which personal exemptions fall, unit: dollars}
+phaseout_rate: {description: Share of exemptions lost per step of AGI over the threshold, unit: rate}
+phaseout_bracket_size: {description: AGI step of the exemption phaseout (halved for married filing separately), unit: dollars}
+exemption_surtax_threshold: {description: Taxable income above which the 1988-1996 exemption surtax applied, unit: dollars}

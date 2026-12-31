@@ -1,0 +1,4 @@
+amt_rate: {description: "Alternative minimum tax rate", unit: rate}
+amt_exclusion_base_by_status: {description: "Alternative minimum tax exemption by filing status", unit: dollars}
+amt_exclusion_phaseout_threshold_by_status: {description: "Income above which the alternative minimum tax exemption is reduced", unit: dollars}
+amt_exclusion_phaseout_rate: {description: "Rate at which the alternative minimum tax exemption is reduced", unit: rate}

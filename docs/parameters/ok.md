@@ -1,0 +1,51 @@
+# OK parameters
+
+See [Changing the law](index.md) for how to use these names.
+
+## `states/ok`
+
+Oklahoma individual income tax.
+
+Source: 1977-2021 NBER TAXSIM (`oktax`); 2022 on, 68 O.S. 2351 et seq., Form 511 instructions and PolicyEngine-US `gov.states.ok.tax.income`.
+
+| Name | Description | Unit | Years | Value in the last year | Source |
+|---|---|---|---|---|---|
+| `child_care_credit_rate` | Child care credit: a share of the federal credit; from 2008 the larger of that and a share of the federal child tax credit, up to the federal AGI limit, times the Oklahoma share of AGI. |  | 1977-2026 | 0.2 |  |
+| `child_tax_credit_rate` | Child care credit: a share of the federal credit; from 2008 the larger of that and a share of the federal child tax credit, up to the federal AGI limit, times the Oklahoma share of AGI. |  | 2008-2026 | 0.05 |  |
+| `sales_tax_credit` | Sales tax credit per person from 1990, below a household income limit: one limit for everyone (1990-1998 and 2003), otherwise a limit for households without and with dependents (taxpayers 65 or older count as with), where those without get the credit only for taxpayers. |  | 1977-2026 | 40.0 |  |
+| `property_credit_income_share` | Property tax credit for taxpayers 65 or older: property tax over a share of household income (with the federal EITC), up to the maximum, below the limit. |  | 1977-2026 | 0.01 |  |
+| `property_credit_max` | Property tax credit for taxpayers 65 or older: property tax over a share of household income (with the federal EITC), up to the maximum, below the limit. |  | 1977-2026 | 200 |  |
+| `brackets.single` | [start of bracket, rate]. `single` also serves married filing separately and `married` joint returns and heads of household (1977-1978 heads of household have their own). Through 1978 the only schedule, applied to income after federal tax; 1979-2005 the schedule on income before federal tax. 2022 on: 68 O.S. 2355; source PolicyEngine-US gov.states.ok.tax.income.rates. |  | 1977-2026 | [[0, 0.0], [3750, 0.025], [4900, 0.035], [7200, 0.045]] |  |
+| `brackets.head_of_household` | [start of bracket, rate]. `single` also serves married filing separately and `married` joint returns and heads of household (1977-1978 heads of household have their own). Through 1978 the only schedule, applied to income after federal tax; 1979-2005 the schedule on income before federal tax. 2022 on: 68 O.S. 2355; source PolicyEngine-US gov.states.ok.tax.income.rates. |  | 1977-1978 | [[0, 0.005], [1500, 0.01], [3750, 0.02], [5625, 0.03], [7500... |  |
+| `brackets.married` | [start of bracket, rate]. `single` also serves married filing separately and `married` joint returns and heads of household (1977-1978 heads of household have their own). Through 1978 the only schedule, applied to income after federal tax; 1979-2005 the schedule on income before federal tax. 2022 on: 68 O.S. 2355; source PolicyEngine-US gov.states.ok.tax.income.rates. |  | 1977-2026 | [[0, 0.0], [7500, 0.025], [9800, 0.035], [14400, 0.045]] |  |
+| `federal_tax_deduction_cap.threshold` | Federal tax deduction through 1978: the threshold plus a share of tax above it, capped; federal tax before credits when tax is at most the threshold. 1979-2005 federal tax in full. |  | 1977-1978 | 500.0 |  |
+| `federal_tax_deduction_cap.rate` | Federal tax deduction through 1978: the threshold plus a share of tax above it, capped; federal tax before credits when tax is at most the threshold. 1979-2005 federal tax in full. |  | 1977-1978 | 0.05 |  |
+| `federal_tax_deduction_cap.cap` | Federal tax deduction through 1978: the threshold plus a share of tax above it, capped; federal tax before credits when tax is at most the threshold. 1979-2005 federal tax in full. |  | 1977-1978 | 1700.0 |  |
+| `exemption_amount` | Exemption per taxpayer and dependent, and per taxpayer 65 or older. |  | 1977-2026 | 1000.0 |  |
+| `standard_deduction_share.rate` | Standard deduction through 2005: a share of AGI between a minimum and maximum (halved for married filing separately); 2006 flat; from 2007 an amount for heads of household and per taxpayer otherwise. |  | 1977-2005 | 0.15 |  |
+| `standard_deduction_share.minimum` | Standard deduction through 2005: a share of AGI between a minimum and maximum (halved for married filing separately); 2006 flat; from 2007 an amount for heads of household and per taxpayer otherwise. |  | 1977-2005 | 1000.0 |  |
+| `standard_deduction_share.maximum` | Standard deduction through 2005: a share of AGI between a minimum and maximum (halved for married filing separately); 2006 flat; from 2007 an amount for heads of household and per taxpayer otherwise. |  | 1977-2005 | 2000.0 |  |
+| `pension_exclusion` | Retirement income exclusion (pensions) per qualifying taxpayer: through 2006 per taxpayer 65 or older with AGI up to the limit per such taxpayer; 2007-2009 per taxpayer 65 or older with AGI up to the limit for one or two taxpayers; from 2010 per taxpayer. |  | 1977-2026 | 10000 |  |
+| `pension_exclusion_agi_limit` | Retirement income exclusion (pensions) per qualifying taxpayer: through 2006 per taxpayer 65 or older with AGI up to the limit per such taxpayer; 2007-2009 per taxpayer 65 or older with AGI up to the limit for one or two taxpayers; from 2010 per taxpayer. |  | 1977-2006 | 25000 |  |
+| `property_credit_income_limit` | Property tax credit for taxpayers 65 or older: property tax over a share of household income (with the federal EITC), up to the maximum, below the limit. |  | 1977-2026 | 12000 |  |
+| `federal_tax_brackets.single` | 1979-2005: schedule on income after federal tax; the tax is the lesser of the two schedules. |  | 1979-2005 | [[0, 0.005], [1000, 0.01], [2500, 0.02], [3750, 0.03], [4900... |  |
+| `federal_tax_brackets.married` | 1979-2005: schedule on income after federal tax; the tax is the lesser of the two schedules. |  | 1979-2005 | [[0, 0.005], [2000, 0.01], [5000, 0.02], [7500, 0.03], [8900... |  |
+| `aged_exemption_agi_limit.single` | From 1987 the exemption for age only with federal AGI up to the limit. |  | 1987-2026 | 15000 |  |
+| `aged_exemption_agi_limit.married_joint` | From 1987 the exemption for age only with federal AGI up to the limit. |  | 1987-2026 | 25000 |  |
+| `aged_exemption_agi_limit.married_separate` | From 1987 the exemption for age only with federal AGI up to the limit. |  | 1987-2026 | 12500 |  |
+| `aged_exemption_agi_limit.head_of_household` | From 1987 the exemption for age only with federal AGI up to the limit. |  | 1987-2026 | 19000 |  |
+| `sales_tax_credit_income_limit` | Sales tax credit per person from 1990, below a household income limit: one limit for everyone (1990-1998 and 2003), otherwise a limit for households without and with dependents (taxpayers 65 or older count as with), where those without get the credit only for taxpayers. |  | 1990-1998, 2003 | 12000.0 |  |
+| `sales_tax_credit_income_limit.alone` | Sales tax credit per person from 1990, below a household income limit: one limit for everyone (1990-1998 and 2003), otherwise a limit for households without and with dependents (taxpayers 65 or older count as with), where those without get the credit only for taxpayers. |  | 1999-2002, 2004-2026 | 20000.0 |  |
+| `sales_tax_credit_income_limit.with_dependents` | Sales tax credit per person from 1990, below a household income limit: one limit for everyone (1990-1998 and 2003), otherwise a limit for households without and with dependents (taxpayers 65 or older count as with), where those without get the credit only for taxpayers. |  | 1999-2002, 2004-2026 | 50000.0 |  |
+| `eitc_rate` | Earned income credit from 2002: a share of the federal credit times the Oklahoma share of AGI; nonrefundable 2016-2021. |  | 2002-2026 | 0.05 |  |
+| `eitc_refundable` | Earned income credit from 2002: a share of the federal credit times the Oklahoma share of AGI; nonrefundable 2016-2021. |  | 2002-2026 | true |  |
+| `standard_deduction_flat.single` | Standard deduction through 2005: a share of AGI between a minimum and maximum (halved for married filing separately); 2006 flat; from 2007 an amount for heads of household and per taxpayer otherwise. |  | 2006 | 2000.0 |  |
+| `standard_deduction_flat.married` | Standard deduction through 2005: a share of AGI between a minimum and maximum (halved for married filing separately); 2006 flat; from 2007 an amount for heads of household and per taxpayer otherwise. |  | 2006 | 3000.0 |  |
+| `standard_deduction_head_of_household` | Standard deduction through 2005: a share of AGI between a minimum and maximum (halved for married filing separately); 2006 flat; from 2007 an amount for heads of household and per taxpayer otherwise. |  | 2007-2026 | 9350.0 |  |
+| `standard_deduction_per_taxpayer` | Standard deduction through 2005: a share of AGI between a minimum and maximum (halved for married filing separately); 2006 flat; from 2007 an amount for heads of household and per taxpayer otherwise. |  | 2007-2026 | 6350.0 |  |
+| `pension_exclusion_agi_limit.one` | Retirement income exclusion (pensions) per qualifying taxpayer: through 2006 per taxpayer 65 or older with AGI up to the limit per such taxpayer; 2007-2009 per taxpayer 65 or older with AGI up to the limit for one or two taxpayers; from 2010 per taxpayer. |  | 2007-2009 | 100000 |  |
+| `pension_exclusion_agi_limit.two` | Retirement income exclusion (pensions) per qualifying taxpayer: through 2006 per taxpayer 65 or older with AGI up to the limit per such taxpayer; 2007-2009 per taxpayer 65 or older with AGI up to the limit for one or two taxpayers; from 2010 per taxpayer. |  | 2007-2009 | 200000 |  |
+| `child_credit_agi_limit` | Child care credit: a share of the federal credit; from 2008 the larger of that and a share of the federal child tax credit, up to the federal AGI limit, times the Oklahoma share of AGI. |  | 2008-2026 | 100000.0 |  |
+| `itemized_cap` | From 2018 itemized deductions other than medical and charity are capped. |  | 2018-2026 | 17000.0 |  |
+| `salt_cap` | Federal limit on state and local taxes, used to find the state income tax inside the federal itemized deduction (halved on separate returns) | dollars | 2018-2026 | 10000.0 |  |
+| `eitc_federal_law_year` | From 2022 the federal credit under the rules for this year (68 O.S. 2357.43). |  | 2022-2026 | 2020 |  |

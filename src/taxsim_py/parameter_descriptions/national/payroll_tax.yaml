@@ -1,0 +1,19 @@
+description: Social Security (OASDI) and Medicare (HI) taxes on wages and self-employment income.
+source: {1960: "NBER TAXSIM (sstax)", 2022: "IRC sections 1401, 3101 and 3111, SSA wage bases and Schedule SE instructions"}
+oasdi_wage_base: {description: Largest earnings per person subject to Social Security tax, unit: dollars per person, source: {2023: SSA contribution and benefit base}}
+hi_wage_base: {description: Largest earnings per person subject to Medicare tax (a very large number from 1994), unit: dollars per person}
+oasdi_rate_combined: {description: Social Security tax rate on wages, employer and employee together, unit: rate}
+hi_rate_combined: {description: Medicare tax rate on wages, employer and employee together, unit: rate}
+additional_medicare_rate: {description: Additional Medicare tax rate on earnings over the threshold, unit: rate}
+additional_medicare_threshold: {description: Household earnings above which the additional Medicare tax applies, unit: dollars}
+se_net_earnings_factor: {description: Share of self-employment income subject to self-employment tax, unit: share}
+se_oasdi_rate: {description: Social Security part of the self-employment tax rate, unit: rate}
+taxsim_se_oasdi_rate: {description: TAXSIM's Social Security part of the self-employment tax rate in the payroll tax holiday, unit: rate}
+se_hi_rate: {description: Medicare part of the self-employment tax rate, unit: rate}
+employer_oasdi_rate_excess: {description: Employer's Social Security rate less the employee's in the 2011-2012 payroll tax holiday, unit: rate}
+se_deduction_holiday:
+  description: AGI deduction for self-employment tax in the 2011-2012 payroll tax holiday.
+  threshold_share: {description: Self-employment tax as a share of the wage base up to which the first deduction rate applies, unit: share}
+  low_rate: {description: Share of self-employment tax deducted up to the threshold, unit: share}
+  addon_rate: {description: Rate in the fixed amount added to half the self-employment tax above the threshold, unit: rate}
+own_share_self_employment: {description: Share of the tax on each self-employment item counted as the taxpayer's own, unit: share}

@@ -11,7 +11,7 @@ from taxsim_py.engine.amt import alternative_minimum_tax, separate_return_amt_in
 from taxsim_py.engine.brackets import bracket_rate, bracket_rate_by_status, bracket_tax, bracket_tax_by_status
 from taxsim_py.engine.capital_gains import preferential_rate_tax
 from taxsim_py.engine.credits import child_care_credit_rate
-from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, trapezoid_credit
+from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, eitc_schedule, trapezoid_credit
 from taxsim_py.engine.inputs import aged_count, files_joint, files_separate, files_single, filing_status, is_dependent_filer
 from taxsim_py.engine.niit import net_investment_income_tax
 from taxsim_py.engine.social_security import taxable_social_security
@@ -30,7 +30,6 @@ from taxsim_py.engine.state import (
 # Parameters use published 2023 EITC law rather than TAXSIM's extrapolated
 # 2022 values. See the validation documentation for the known divergence.
 FEDERAL_INCOME_TAX_PARAMS = load_yaml(PARAMETERS_ROOT / "national" / "income_tax.yaml")
-FEDERAL_EITC_PARAMS = pl.read_csv(PARAMETERS_ROOT / "national" / "eitc.csv")
 FEDERAL_EITC_PARAMS_MISC = load_yaml(PARAMETERS_ROOT / "national" / "eitc_misc.yaml")
 FEDERAL_CREDITS_PARAMS = load_yaml(PARAMETERS_ROOT / "national" / "credits.yaml")
 FEDERAL_ITEMIZED_PARAMS = load_yaml(PARAMETERS_ROOT / "national" / "itemized.yaml")
@@ -1141,7 +1140,7 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
     ccc_rate = child_care_credit_rate(
         pl.col("agi"), ccc_p.value("rate"), round_up=behavior.round_up_phaseout_steps or year >= 2024
     )
-    num_qualifying_persons = pl.col("dep13").clip(0, max_qualifying_persons)
+    num_qualifying_persons = pl.col("dep13").cast(pl.Float64).clip(0, max_qualifying_persons)
     qualifying_expense = pl.col("childcare").clip(0, num_qualifying_persons * max_expense_per_person)
     ccc_earned_income_cap = _child_care_earnings_limit(year, behavior)
     ccc_expense = pl.min_horizontal(qualifying_expense, ccc_earned_income_cap).clip(0, None)
@@ -1166,9 +1165,7 @@ def _credits(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
     if analytic_rate:
         df = df.with_columns(analytic_ccc_expense=ccc_expense)
 
-    eitc_params_year = FEDERAL_EITC_PARAMS.filter(pl.col("year") == year).select(
-        "filing_status", "num_children", "rate_in", "max_credit", "phaseout_start", "rate_out"
-    )
+    eitc_params_year = eitc_schedule(year)
     if isinstance(df, pl.LazyFrame):
         eitc_params_year = eitc_params_year.lazy()
     separate_claims = behavior.allow_separate_return_eitc_with_children_from_2021

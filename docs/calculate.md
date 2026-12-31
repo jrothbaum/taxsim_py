@@ -113,6 +113,17 @@ California household, and for a year outside those the page lists. A name nothin
 calculates gives a warning and a column of 0, so a list can be tried without
 checking each name first.
 
+### Changing the law: `parameters`
+
+`parameters` changes tax-law values for one calculation, one value in one tax year at a time:
+
+```python
+calculate_taxes(df, parameters={2025: {"national/credits.child_tax_credit.amount_per_child": 3000}})
+```
+
+An unknown name, a parameter not used in that year and a value of the wrong kind are errors.
+See [Changing the law](parameters/index.md) for the names and how to find them.
+
 ### Calculation mode
 
 | `calculation_mode` | Behavior |

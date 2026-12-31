@@ -13,7 +13,7 @@ Parameter differences between TAXSIM generations are in
   equivalence, nonnegative taxes where the law requires them, and stable results under irrelevant-column changes.
 - **Stress unusual but valid inputs.** Cover very large incomes, losses, zero and negative components, dependent filers,
   married-separate returns, conflicting dependent-age/count inputs, nulls, mixed states and years, and large batches.
-- **Add parameter provenance.** Give each YAML/CSV policy table a source citation and a review status.
+- **Add parameter provenance.** Give each YAML policy table a source citation and a review status.
 - **1981 detail field.** TAXSIM `v26` differs on about 1,690 CPS units while taxes mostly agree. Either fix the semantic
   `federal_alternative_minimum_taxable_income` output or document the executable's worksheet behavior.
 - **Publish reproducible benchmark and parity artifacts** as compact machine-readable results.

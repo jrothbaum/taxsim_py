@@ -85,7 +85,7 @@ Use `in_effect` where a provision simply starts or stops; keep a year comparison
 only where the formula itself changes shape.
 
 Rates, thresholds, caps, exemption amounts, phaseout values, inflation factors,
-and tax tables must remain in YAML or CSV rather than Python literals.
+and tax tables must remain in YAML rather than Python literals.
 
 ## State-Year Extrapolation
 
@@ -121,7 +121,7 @@ state calculators should not implement that loop.
 | `engine.brackets` | `bracket_tax_by_status`, `bracket_rate_by_status` | The same with a schedule per filing status. |
 | `engine.brackets` | `scale_brackets` | Multiplying every threshold by an inflation factor. |
 | `engine.eitc` | `trapezoid_credit` | Credits with phase-in, plateau, and phaseout regions. |
-| `engine.eitc` | `federal_eitc` | The federal EITC from one year's `eitc.csv` rows for a chosen AGI (TAXSIM `eitcr`), e.g. a state recomputing it on its own AGI. |
+| `engine.eitc` | `federal_eitc` | The federal EITC from one year's `eitc.yaml` schedule for a chosen AGI (TAXSIM `eitcr`), e.g. a state recomputing it on its own AGI. |
 | `engine.credits` | `child_care_credit_rate` | The federal child care credit rate for one year's `rate` parameters (one or two phase-downs). |
 | `engine.capital_gains` | `preferential_rate_tax` | Preferential-rate capital gains and qualified dividends. |
 | `engine.amt` | `alternative_minimum_tax` | Federal AMT calculations. |

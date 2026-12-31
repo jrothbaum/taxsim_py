@@ -1,0 +1,2 @@
+property_credit_phaseout_final: {description: "Through 2021, the last point of the property tax credit reduction, [steps, share]"}
+property_credit_requires_dependent_or_elderly: {description: "Whether the property tax credit is only for filers with a dependent or 65 or older", unit: yes/no}

@@ -13,8 +13,6 @@ from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, reso
 
 AR_PARAMS = load_yaml(PARAMETERS_ROOT / "states" / "ar" / "income_tax.yaml")
 STATE_ADJUSTMENT_PARAMS = load_yaml(PARAMETERS_ROOT / "national" / "state_adjustments.yaml")
-AR_LOW_INCOME_TABLE = pl.read_csv(PARAMETERS_ROOT / "states" / "ar" / "low_income_formula_table.csv")
-AR_LOW_INCOME_STEPS = pl.read_csv(PARAMETERS_ROOT / "states" / "ar" / "low_income_step_table.csv")
 
 
 def _upper_bound_brackets(raw_pairs: list[list[float]]) -> list[list[float]]:
@@ -37,44 +35,31 @@ def _rate_lookup_brackets(rows: list[list[float]]) -> pl.Expr:
     return build
 
 
-def _low_income_override(df: pl.DataFrame, effective_year: int) -> pl.Expr | None:
-    table = AR_LOW_INCOME_TABLE.filter(pl.col("year") == effective_year)
-    if table.height == 0:
+def _dependents_condition(tier: str) -> pl.Expr:
+    """The returns a low-income table's dependents group covers."""
+    return {
+        "any_dependents": pl.lit(True),
+        "up_to_one_dependent": pl.col("depx") <= 1,
+        "two_or_more_dependents": pl.col("depx") >= 2,
+    }[tier]
+
+
+def _low_income_override(p: YearParams) -> pl.Expr | None:
+    if not p.in_effect("low_income_tax_formula"):
         return None
-    ge_lower = effective_year >= 2017
+    ge_lower = p.year >= 2017
     applies = pl.lit(False)
     value = pl.lit(0.0)
-    for status in ("single", "married_joint", "head_of_household"):
-        rows = table.filter(pl.col("status") == status).sort("tier_order")
-        if rows.height == 0:
-            continue
-        for dep_tier in sorted(set(rows["dep_tier"].to_list())):
-            tier_rows = rows.filter(pl.col("dep_tier") == dep_tier).sort("tier_order")
-            if dep_tier == 0:
-                dep_cond = pl.lit(True)
-            elif dep_tier == 1:
-                dep_cond = pl.col("depx") <= 1
-            else:
-                dep_cond = pl.col("depx") >= 2
-            status_cond = (pl.col("filing_status") == status) & dep_cond
-            group_upper = float(tier_rows["upper_bound"][-1])
-            group_lower0 = float(tier_rows["lower_bound"][0])
-            lower_test = (pl.col("ar_agi") >= group_lower0) if ge_lower else (pl.col("ar_agi") > group_lower0)
+    for status, tiers in p.value("low_income_tax_formula").items():
+        for tier, rows in tiers.items():
+            status_cond = (pl.col("filing_status") == status) & _dependents_condition(tier)
+            group_lower, group_upper = float(rows[0][0]), float(rows[-1][1])
+            lower_test = (pl.col("ar_agi") >= group_lower) if ge_lower else (pl.col("ar_agi") > group_lower)
             in_range = status_cond & lower_test & (pl.col("ar_agi") <= group_upper)
             applies = applies | (status_cond & (pl.col("ar_agi") <= group_upper))
-            zero_upper = float(tier_rows["lower_bound"][0])
-            tier_val = pl.when(pl.col("ar_agi") <= zero_upper).then(0.0).otherwise(pl.lit(None, dtype=pl.Float64))
-            policy = tier_rows.select(
-                "formula_offset", "base", "rate", "upper_bound", "upper_exclusive"
-            ).to_dict(as_series=False)
-            for offset, base, rate, upper, excl in zip(
-                policy["formula_offset"],
-                policy["base"],
-                policy["rate"],
-                policy["upper_bound"],
-                policy["upper_exclusive"],
-            ):
-                cond = (pl.col("ar_agi") < upper) if excl else (pl.col("ar_agi") <= upper)
+            tier_val = pl.when(pl.col("ar_agi") <= group_lower).then(0.0).otherwise(pl.lit(None, dtype=pl.Float64))
+            for _, upper, offset, base, rate, exclusive in rows:
+                cond = (pl.col("ar_agi") < upper) if exclusive else (pl.col("ar_agi") <= upper)
                 tier_val = pl.when(cond & tier_val.is_null()).then(base + rate * (pl.col("ar_agi") - offset)).otherwise(tier_val)
             value = pl.when(in_range).then(tier_val.fill_null(0.0)).otherwise(value)
     return pl.when(applies).then(value).otherwise(None)
@@ -357,22 +342,18 @@ def compute_ar_tax(
     elif effective_year >= 2022 and behavior.limit_arkansas_low_income_table_to_its_range:
         # Dated statutory tables: step lookups on net taxable income; the tax
         # is the lesser of the table and the main schedule.
-        table = AR_LOW_INCOME_STEPS.filter(pl.col("year") == effective_year)
         lookup = pl.lit(None, dtype=pl.Float64)
-        for (status, dep_tier), rows in table.group_by(["status", "dep_tier"], maintain_order=True):
-            starts = rows["threshold"].to_list()
-            amounts = [1e18 if a is None else a for a in rows["amount"].to_list()]
-            dep_cond = pl.lit(True) if dep_tier == 0 else (pl.col("depx") <= 1 if dep_tier == 1 else pl.col("depx") >= 2)
-            group = (pl.col("filing_status") == status) & dep_cond
-            value = bracket_rate(pl.col("ar_agi"), [[a, b] for a, b in zip(starts, amounts)])
-            lookup = pl.when(group).then(value).otherwise(lookup)
+        for status, tiers in p.value("low_income_tax_table").items():
+            for tier, rows in tiers.items():
+                group = (pl.col("filing_status") == status) & _dependents_condition(tier)
+                lookup = pl.when(group).then(bracket_rate(pl.col("ar_agi"), rows)).otherwise(lookup)
         df = df.with_columns(
             ar_statax=pl.when(pl.col("ar_low_income_eligible") & lookup.is_not_null())
             .then(pl.min_horizontal(pl.col("ar_statax"), lookup))
             .otherwise(pl.col("ar_statax"))
         )
     else:
-        override_expr = _low_income_override(df, effective_year)
+        override_expr = _low_income_override(p)
         if override_expr is not None:
             df = df.with_columns(
                 ar_override=pl.when(pl.col("ar_low_income_eligible")).then(override_expr).otherwise(None)

@@ -52,6 +52,18 @@ worksheets, `taxsim_names=True` renames them to TAXSIM's labels,
 Calculated values page of the documentation), and `keep_intermediate=True` keeps every
 intermediate column for auditing.
 
+## Changing the law
+
+`parameters={year: {name: value}}` changes any tax-law value for one calculation, in one tax
+year at a time:
+
+```python
+calculate_taxes(households, parameters={2021: {"national/credits.child_tax_credit.enhanced.older_child_amount": 4000}})
+```
+
+`list_parameters(2021, state="federal", search="child tax credit")` finds names, with their values,
+descriptions and sources; the documentation lists them all.
+
 ## Calculation modes
 
 `statutory` (default) follows the tax law, correcting known TAXSIM errors, so it can

@@ -1,0 +1,5 @@
+description: Values shared by several state calculators.
+source: NBER TAXSIM
+itemized_phaseout_inflation: {description: Inflation factor on state itemized deduction phaseout thresholds, unit: factor}
+household_income_dividend_adjustment: {description: Fixed amount TAXSIM adds to dividends in household income, unit: dollars}
+household_income_record_adjustment: {description: Fixed amount TAXSIM adds to household income on every record after the first, unit: dollars}

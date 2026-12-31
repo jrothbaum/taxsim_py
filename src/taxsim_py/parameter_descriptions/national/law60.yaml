@@ -1,0 +1,49 @@
+description: Federal income tax, 1960-1976.
+source: NBER TAXSIM (law60)
+brackets: {description: "Income tax rate schedule by filing status, as [start of bracket, rate] rows", unit: "[dollars, rate] rows"}
+surtax_multiplier: {description: 1968-1970 surtax; tax before credits is multiplied by this, unit: factor}
+dividend_exclusion: {description: Dividends excluded from income, unit: dollars}
+capital_gains_exclusion_rate: {description: Share of net long-term gains excluded from income, unit: share}
+net_capital_loss_limit: {description: Largest net capital loss deducted against other income, unit: dollars}
+net_capital_loss_limit_married_separate: {description: Largest net capital loss deducted by a married person filing separately, unit: dollars}
+personal_exemption_amount: {description: Exemption per taxpayer and dependent, unit: dollars per person}
+standard_deduction_pct: {description: Standard deduction as a share of AGI, unit: rate}
+standard_deduction_ceiling_other: {description: Largest standard deduction except on joint returns that have their own, unit: dollars}
+standard_deduction_ceiling_joint: {description: Largest standard deduction on a joint return, unit: dollars}
+standard_deduction_floor_other: {description: Smallest standard deduction except on joint returns that have their own, unit: dollars}
+standard_deduction_floor_joint: {description: Smallest standard deduction on a joint return, unit: dollars}
+standard_deduction_per_exemption_base: {description: Fixed part of the 1964-1970 minimum standard deduction, unit: dollars}
+standard_deduction_per_exemption_amount: {description: 1964-1970 minimum standard deduction per exemption, unit: dollars per exemption}
+low_income_allowance:
+  description: 1970 additional standard deduction for low incomes.
+  base: {description: Low income allowance before reductions, unit: dollars}
+  per_exemption: {description: Reduction of the allowance per exemption, unit: dollars per exemption}
+  income_base: {description: Fixed part of the AGI above which the allowance falls, unit: dollars}
+  income_per_exemption: {description: AGI above which the allowance falls, unit: dollars per exemption}
+  phaseout_rate: {description: Share of AGI over the threshold by which the allowance falls, unit: rate}
+alt_capital_gains_threshold: {description: Long-term gains above which the alternative capital gains tax applies (halved for married filing separately), unit: dollars}
+alt_capital_gains_cap_rate: {description: Largest rate on gains over the threshold (a very large number where there was no cap), unit: rate}
+alt_capital_gains_flat_component: {description: Alternative tax on gains up to the threshold, unit: dollars}
+max_tax_earned_income_floor: {description: Personal-service taxable income above which the maximum tax applied, unit: dollars}
+max_tax_earned_income_accumulated: {description: Regular tax up to the floor of the maximum tax on personal-service income, unit: dollars}
+max_tax_earned_income_etop_multiplier: {description: Maximum tax rate on personal-service income, unit: rate}
+excess_itemized_preference:
+  description: Itemized deductions counted as a minimum tax preference.
+  agi_floor_share: {description: Share of AGI above which itemized deductions are a preference, unit: share}
+  cap_share: {description: Largest itemized deduction preference as a share of AGI, unit: share}
+preference_exemption: {description: Preferences that do not reduce income eligible for the maximum tax, unit: dollars}
+addmin_rate: {description: Add-on minimum tax rate on preferences, unit: rate}
+addmin_offset_flat: {description: Preferences exempt from the add-on minimum tax (halved for married filing separately), unit: dollars}
+addmin_offset_pct_floor: {description: Smallest amount of preferences exempt from the add-on minimum tax from 1976, unit: dollars}
+child_care_credit_expense_cap: {description: Largest care expense per child for up to two children, unit: dollars per child}
+child_care_credit_flat_rate: {description: Child care credit as a share of expenses, unit: rate}
+personal_exemption_credit_amount: {description: 1975 credit per exemption, unit: dollars per exemption}
+general_tax_credit:
+  description: 1976 general tax credit, the larger of an amount per exemption and a share of taxable income.
+  per_exemption: {description: General tax credit per exemption, unit: dollars}
+  cap: {description: Largest general tax credit based on taxable income, unit: dollars}
+  rate: {description: General tax credit as a share of taxable income, unit: rate}
+eitc_rate_in: {description: Earned income credit as a share of earned income while it phases in, unit: rate}
+eitc_max_credit: {description: Largest earned income credit, unit: dollars}
+eitc_phaseout_start: {description: Income above which the earned income credit falls, unit: dollars}
+eitc_rate_out: {description: Share of income over the start by which the earned income credit falls, unit: rate}

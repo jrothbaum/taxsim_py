@@ -1,7 +1,6 @@
 //! California income tax (port of `calculators.states.ca`).
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::common::Brackets;
 use crate::states::Detail;
 use crate::trace::Trace;
@@ -130,7 +129,7 @@ fn four(v: &serde_yaml::Value) -> Result<[f64; 4], String> {
 }
 
 impl CaParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "states/ca/income_tax.yaml")?;
         law_year_is_exact(root, &doc, year)?;
         let amt_doc = load(root, "national/amt.yaml")?;

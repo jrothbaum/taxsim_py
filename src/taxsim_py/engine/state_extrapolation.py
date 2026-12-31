@@ -13,15 +13,15 @@ from taxsim_py.engine.schema import PARAMETERS_ROOT, load_yaml
 
 _PARAMS = load_yaml(PARAMETERS_ROOT / "national" / "state_cpi_extrapolation.yaml")
 LASTAT = int(_PARAMS["lastat"])
-_XNDXA = {int(y): float(v) for y, v in _PARAMS["xndxa"].items()}
 
 
 def _index(year: int) -> float:
     """The CPI proxy, continued past its last year at the source's assumed 3% a year."""
-    last = max(_XNDXA)
+    index = _PARAMS["xndxa"]
+    last = max(index)
     if year <= last:
-        return _XNDXA[year]
-    return _XNDXA[last] * 1.03 ** (year - last)
+        return float(index[year])
+    return float(index[last]) * 1.03 ** (year - last)
 
 
 def resolve_state_year(year: int, behavior: BehaviorProfile, params: Mapping[str, Any] | None = None) -> tuple[int, float]:

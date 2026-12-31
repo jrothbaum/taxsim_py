@@ -1,0 +1,17 @@
+description: Federal itemized deductions for state and local taxes, mortgage interest and cash charitable gifts.
+source: {1960: "NBER TAXSIM (law87)", 2022: "IRC sections 63, 68, 164 and 170 and Schedule A instructions; checked against PolicyEngine-US"}
+salt_cap: {description: Largest state and local tax (SALT) deduction per return (halved for married filing separately), unit: dollars, source: {2025: "P.L. 119-21 sec. 70120"}}
+salt_phaseout:
+  description: Reduction of the SALT cap at high AGI, 2025-2029.
+  source: P.L. 119-21 sec. 70120
+  rate: {description: Share of AGI over the threshold by which the SALT cap falls, unit: rate}
+  threshold: {description: AGI above which the SALT cap falls (halved for married filing separately), unit: dollars}
+  floor: {description: Lowest SALT cap at high AGI (halved for married filing separately), unit: dollars}
+taxsim_salt_cap: {description: TAXSIM's SALT cap, unit: dollars}
+taxsim_salt_phaseout: {description: TAXSIM's reduction of the SALT cap at high AGI}
+pease_limitation_threshold: {description: AGI above which itemized deductions were reduced (the Pease limitation), unit: dollars}
+pease_reduction_rate: {description: Share of AGI over the threshold by which itemized deductions were reduced, unit: rate}
+pease_cap_rate: {description: Largest reduction as a share of itemized deductions, unit: share}
+limitation_phasedown_share: {description: Share of the itemized deduction and personal exemption phaseouts in force while they were being repealed, unit: share}
+nonitemizer_charity_deduction: {description: "Largest cash charity deduction for those who do not itemize, 2020 per return and 2021 per taxpayer", unit: dollars}
+cash_charity_agi_limit_share: {description: Cash charitable gifts deductible as a share of AGI (a very large number where there was no limit), unit: share}

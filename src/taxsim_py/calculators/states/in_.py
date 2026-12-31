@@ -4,14 +4,13 @@
 from __future__ import annotations
 import polars as pl
 
-from taxsim_py.engine.eitc import trapezoid_credit
+from taxsim_py.engine.eitc import eitc_schedule, trapezoid_credit
 from taxsim_py.engine.inputs import aged_count, files_joint, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
 from taxsim_py.engine.state import federal_dividend_exclusion_limit, household_income, interpolate_table, unemployment_total, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
-FEDERAL_EITC_PARAMS = pl.read_csv(PARAMETERS_ROOT / "national" / "eitc.csv")
 IN_PARAMS = load_yaml(PARAMETERS_ROOT / "states" / "in" / "income_tax.yaml")
 
 def compute_in_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> pl.DataFrame:
@@ -153,7 +152,7 @@ def compute_in_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             if 2021 <= effective_year <= 2022:
                 # 2022 is computed on its own formula: at most two children and no
                 # higher phase-out start for joint returns.
-                rows = FEDERAL_EITC_PARAMS.filter((pl.col("year") == effective_year) & (pl.col("filing_status") == "single"))
+                rows = eitc_schedule(effective_year).filter(pl.col("filing_status") == "single")
                 children = pl.col("dep18").clip(0, 3)
                 decoupled = pl.lit(0.0)
                 for row in rows.to_dicts():

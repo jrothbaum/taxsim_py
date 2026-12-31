@@ -1,7 +1,6 @@
 //! Tennessee Hall income tax on interest and dividends (port of `calculators.states.tn`).
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::states::Detail;
 use crate::trace::Trace;
 use crate::federal::Inp;
@@ -19,7 +18,7 @@ pub struct TnParams {
 }
 
 impl TnParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "states/tn/income_tax.yaml")?;
         law_year_is_exact(root, &doc, year)?;
         let p = YearParams::new(&doc, year);

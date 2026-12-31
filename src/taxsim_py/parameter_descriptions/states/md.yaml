@@ -1,0 +1,2 @@
+standard_deduction_limits: {description: "Least and greatest standard deduction, 2019-2024", unit: dollars}
+standard_deduction_flat: {description: "Standard deduction by filing status from 2025", unit: dollars}

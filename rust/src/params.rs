@@ -12,8 +12,37 @@ use serde_yaml::Value;
 
 static CACHE: OnceLock<Mutex<HashMap<PathBuf, Arc<Value>>>> = OnceLock::new();
 
+/// One law year's changes to the parameter files: each changed file's changed entries, whole.
+pub type Overrides = HashMap<String, HashMap<String, Value>>;
+
+/// The parameter files as they apply to one law year, with the caller's overrides in place.
+pub struct ParamFiles<'a> {
+    root: &'a Path,
+    overrides: Option<&'a Overrides>,
+}
+
+impl<'a> ParamFiles<'a> {
+    pub fn new(root: &'a str, overrides: Option<&'a Overrides>) -> Self {
+        Self { root: Path::new(root), overrides }
+    }
+}
+
+/// A parameter file with its overrides, if any.
+pub fn load(files: &ParamFiles, file: &str) -> Result<Arc<Value>, String> {
+    let base = parsed(files.root, file)?;
+    let Some(entries) = files.overrides.and_then(|o| o.get(file)) else {
+        return Ok(base);
+    };
+    let mut changed = (*base).clone();
+    let map = changed.as_mapping_mut().ok_or_else(|| format!("{file} is not a mapping"))?;
+    for (key, value) in entries {
+        map.insert(Value::from(key.as_str()), value.clone());
+    }
+    Ok(Arc::new(changed))
+}
+
 /// Parse a parameter file once per process.
-pub fn load(root: &Path, file: &str) -> Result<Arc<Value>, String> {
+fn parsed(root: &Path, file: &str) -> Result<Arc<Value>, String> {
     let path = root.join(file);
     let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
     if let Some(found) = cache.lock().unwrap().get(&path) {

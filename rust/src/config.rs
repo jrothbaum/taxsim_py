@@ -3,7 +3,11 @@
 //! The compiled calculator implements statutory mode only, so there are no
 //! behavior switches: Python never routes TAXSIM-mode batches here.
 
+use std::collections::HashMap;
+
 use serde::Deserialize;
+
+use crate::params::Overrides;
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct Config {
@@ -20,4 +24,7 @@ pub struct Config {
     /// values a calculation records (`trace::Trace`); 0 where nothing records one.
     #[serde(default)]
     pub outputs: Vec<String>,
+    /// The caller's parameter overrides, by law year.
+    #[serde(default)]
+    pub overrides: HashMap<i64, Overrides>,
 }

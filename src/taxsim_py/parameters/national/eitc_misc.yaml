@@ -1,4 +1,4 @@
-# Federal earned income credit rules other than the schedule (eitc.csv:
+# Federal earned income credit rules other than the schedule (eitc.yaml:
 # rate_in, max_credit, phaseout_start and rate_out by year, filing status and
 # number of children).
 #

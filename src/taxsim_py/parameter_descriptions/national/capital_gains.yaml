@@ -1,0 +1,19 @@
+description: Federal tax on long-term capital gains and qualified dividends. All dividends are treated as qualified.
+source: {1960: "NBER TAXSIM (law87)", 2022: "IRC section 1(h) and the Qualified Dividends and Capital Gain Tax Worksheet; checked against PolicyEngine-US", 2024: "Rev. Proc. 2023-34", 2025: "Rev. Proc. 2024-40"}
+net_capital_loss_limit: {description: Largest net capital loss deducted against other income (halved for married filing separately), unit: dollars}
+maximum_rate: {description: Maximum rate on long-term gains before the 1997 preferential rates, unit: rate}
+rate_28_ceiling: {description: Top of the 28% bracket in 1987; the maximum gains rate applies above it, unit: dollars}
+rate_0_ceiling: {description: Taxable income at which the lowest rate on gains and dividends ends and the middle rate starts, unit: dollars}
+rate_15_ceiling: {description: Taxable income at which the middle rate on gains and dividends ends and the top rate starts (a very large number where there is no top rate), unit: dollars}
+rate_0: {description: Lowest rate on gains and dividends (10% before 2003), unit: rate}
+rate_15: {description: Middle rate on gains and dividends (20% before 2003), unit: rate}
+rate_20: {description: Top rate on gains and dividends, unit: rate}
+transition_rates:
+  description: 2003 rates, when dividends had the new rates and gains the old ones.
+  dividends_low: {description: 2003 lower rate on qualified dividends, unit: rate}
+  dividends_high: {description: 2003 higher rate on qualified dividends, unit: rate}
+  gains_low: {description: 2003 lower rate on long-term gains, unit: rate}
+  gains_high: {description: 2003 higher rate on long-term gains, unit: rate}
+taxsim_rate_0_ceiling: {description: TAXSIM's start of the 15% rate, unit: dollars}
+taxsim_rate_15_ceiling: {description: TAXSIM's start of the 20% rate, unit: dollars}
+taxsim_rate_15_ceiling_single: {description: TAXSIM's 2022 start of the 20% rate for single filers, unit: dollars}

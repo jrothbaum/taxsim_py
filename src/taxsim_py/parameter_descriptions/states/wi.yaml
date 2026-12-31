@@ -1,0 +1,4 @@
+married_couple_credit:
+  description: "Married couple credit from 1986"
+  rate: {description: "Married couple credit from 1986: rate on the lower earner's earnings", unit: rate}
+  cap: {description: "Married couple credit from 1986: most earnings counted", unit: dollars}

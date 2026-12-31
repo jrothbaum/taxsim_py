@@ -2,7 +2,7 @@
 
 import polars as pl
 
-from taxsim_py.engine.schema import PARAMETERS_ROOT, load_yaml
+from taxsim_py.engine.schema import PARAMETERS_ROOT, load_yaml, resolve_year
 
 
 def sales_tax_deduction(
@@ -33,7 +33,7 @@ def state_sales_tax_deduction(
     # `coefficient_year` above already does for the formula coefficients.
     deflation_year = min(year, max(xndxa))
     factor = float(xndxa[coefficient_year]) / float(xndxa[deflation_year])
-    coefficients = _SALES_TAX_PARAMS["coefficients"][coefficient_year]
+    coefficients = resolve_year(_SALES_TAX_PARAMS["coefficients"], year)
     a = b = c = pl.lit(0.0)
     for code, (a_value, b_value, c_value) in coefficients.items():
         is_state = state_code == int(code)

@@ -1,6 +1,9 @@
 """Parameter loading and effective-year resolution."""
 
 from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -13,9 +16,51 @@ PARAMETERS_ROOT = Path(__file__).resolve().parents[1] / "parameters"
 _YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
-def load_yaml(path: Path) -> dict[str, Any]:
+@lru_cache(maxsize=None)
+def read_yaml(path: Path) -> dict[str, Any]:
+    """The file as written, parsed once per process."""
     with path.open() as f:
         return yaml.load(f, Loader=_YAML_LOADER)
+
+
+# The caller's overrides for the tax year being calculated: each changed file's changed entries.
+_ACTIVE: ContextVar[Mapping[str, Mapping[str, Any]]] = ContextVar("parameter_overrides", default={})
+
+
+@contextmanager
+def overridden(entries: Mapping[str, Mapping[str, Any]]) -> Iterator[None]:
+    """Parameter files read `entries` ({file: {entry: value}}) in place of their own inside this block."""
+    token = _ACTIVE.set(entries)
+    try:
+        yield
+    finally:
+        _ACTIVE.reset(token)
+
+
+class ParameterFile(Mapping[str, Any]):
+    """A parameter file's entries, with the active overrides (`overridden`) in place."""
+
+    def __init__(self, file: str, entries: Mapping[str, Any]) -> None:
+        self.file = file
+        self._entries = entries
+
+    def __getitem__(self, key: str) -> Any:
+        changed = _ACTIVE.get().get(self.file)
+        return changed[key] if changed and key in changed else self._entries[key]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._entries)
+
+    def __len__(self) -> int:
+        return len(self._entries)
+
+
+def load_yaml(path: Path) -> Mapping[str, Any]:
+    """The file at `path`; a parameter file follows the active overrides."""
+    entries = read_yaml(path)
+    if PARAMETERS_ROOT in path.parents:
+        return ParameterFile(path.relative_to(PARAMETERS_ROOT).as_posix(), entries)
+    return entries
 
 
 def resolve_year(by_year: dict[int, Any], year: int) -> Any:

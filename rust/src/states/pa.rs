@@ -1,7 +1,6 @@
 //! Pennsylvania personal income tax (port of `calculators.states.pa`).
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::states::Detail;
 use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
@@ -32,7 +31,7 @@ pub struct PaParams {
 }
 
 impl PaParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "states/pa/income_tax.yaml")?;
         law_year_is_exact(root, &doc, year)?;
         let p = YearParams::new(&doc, year);

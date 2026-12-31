@@ -112,9 +112,9 @@ def _with_table_weights(calculator: StateCalculator) -> StateCalculator:
 
 def _with_rebates(taxsim_state: int, calculator: StateCalculator) -> StateCalculator:
     """Subtract the one-time rebates the 2026 TAXSIM build pays, in TAXSIM mode."""
-    from taxsim_py.engine.state_rebates import STATE_REBATE_PARAMS, state_rebate
+    from taxsim_py.engine.state_rebates import REBATE_STATES, state_rebate
 
-    if taxsim_state not in STATE_REBATE_PARAMS:
+    if taxsim_state not in REBATE_STATES:
         return calculator
 
     def with_rebate(df: pl.LazyFrame, year: int, behavior: BehaviorProfile) -> pl.LazyFrame:

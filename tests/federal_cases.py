@@ -100,7 +100,7 @@ def _eitc_edges_for(eitc_params: pl.DataFrame, year: int, num_children: int, sta
     if r["rate_in"] == 0:
         # The childless EITC didn't exist at all before 1994 - the
         # source's own guard is `if(lawyr.lt.1994.and.data(8).eq.0)
-        # earncr=0.` (taxsim_2022_10_21.f:27745). eitc.csv's 1993/kids=0
+        # earncr=0.` (taxsim_2022_10_21.f:27745). eitc.yaml's 1993/kids=0
         # row is genuinely all-zero to reproduce that with no code
         # branch, not a real (rate_in=0%) credit worth boundary-testing.
         return []
@@ -1096,9 +1096,10 @@ def build_federal_test_cases() -> pl.DataFrame:
     import sys
 
     sys.path.insert(0, str(ROOT / "src"))
+    from taxsim_py.engine.eitc import eitc_schedule
     from taxsim_py.engine.schema import load_yaml
 
-    eitc_params = pl.read_csv(ROOT / "src" / "taxsim_py" / "parameters" / "national" / "eitc.csv")
+    eitc_params = pl.concat(eitc_schedule(year).with_columns(year=pl.lit(year)) for year in YEARS if year >= 1987)
     credits_params = load_yaml(ROOT / "src" / "taxsim_py" / "parameters" / "national" / "credits.yaml")
     income_tax_params = load_yaml(ROOT / "src" / "taxsim_py" / "parameters" / "national" / "income_tax.yaml")
     payroll_params = load_yaml(ROOT / "src" / "taxsim_py" / "parameters" / "national" / "payroll_tax.yaml")

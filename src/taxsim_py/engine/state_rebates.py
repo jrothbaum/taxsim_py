@@ -21,7 +21,8 @@ def _taxsim_code(abbreviation: str) -> int:
     raise KeyError(abbreviation)
 
 
-STATE_REBATE_PARAMS = {_taxsim_code(abbreviation): years for abbreviation, years in _BY_ABBREVIATION.items()}
+# The states with a rebate, by TAXSIM code.
+REBATE_STATES = {_taxsim_code(abbreviation): abbreviation for abbreviation in _BY_ABBREVIATION}
 
 
 def state_rebate(
@@ -33,7 +34,9 @@ def state_rebate(
     state tax before credits. `state_agi` replaces federal AGI in the income test where the
     state's own routine tests its own income (New Mexico).
     """
-    spec: dict[str, Any] | None = STATE_REBATE_PARAMS.get(state, {}).get(year)
+    if state not in REBATE_STATES:
+        return None
+    spec: dict[str, Any] | None = _BY_ABBREVIATION[REBATE_STATES[state]].get(year)
     if spec is None:
         return None
     filers = pl.when(files_joint()).then(2.0).otherwise(1.0)

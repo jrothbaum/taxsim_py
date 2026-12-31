@@ -1,0 +1,4 @@
+standard_deduction_single: {description: "Standard deduction, single and head of household", unit: dollars}
+standard_deduction_married_joint: {description: "Standard deduction, joint returns", unit: dollars}
+standard_deduction_married_separate: {description: "Standard deduction, separate returns", unit: dollars}
+standard_deduction_head_of_household: {description: "Standard deduction, head of household", unit: dollars}

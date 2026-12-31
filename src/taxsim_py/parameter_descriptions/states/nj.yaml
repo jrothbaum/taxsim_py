@@ -1,0 +1,3 @@
+exemption_per_taxpayer: {description: "Exemption per taxpayer", unit: dollars}
+exemption_per_dependent: {description: "Exemption per dependent", unit: dollars}
+exemption_per_aged_taxpayer: {description: "Additional exemption per taxpayer 65 or older", unit: dollars}

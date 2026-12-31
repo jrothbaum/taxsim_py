@@ -1,0 +1,5 @@
+description: Payroll tax as the states that deduct it count it.
+source: NBER TAXSIM (socsec)
+rate: {description: Payroll tax rate up to the wage ceiling, unit: rate}
+wage_ceiling: {description: Wages up to which the full payroll tax rate applies, unit: dollars}
+rate_above_ceiling: {description: Medicare tax rate on wages above the ceiling, unit: rate}

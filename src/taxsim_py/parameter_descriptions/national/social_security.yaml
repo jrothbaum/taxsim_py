@@ -1,0 +1,6 @@
+description: Taxation of Social Security benefits, from 1984.
+source: IRC section 86
+first_tier_rate: {description: Largest share of benefits taxed in the first tier, unit: share}
+second_tier_rate: {description: Largest share of benefits taxed in the second tier (from 1994), unit: share}
+base_amount: {description: Provisional income (other income plus half of benefits) above which benefits are taxed, unit: dollars}
+first_tier_width: {description: Provisional income over the base amount at which the second tier starts, unit: dollars}

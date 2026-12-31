@@ -1,0 +1,75 @@
+description: Federal credits other than the earned income credit.
+source: {1960: "NBER TAXSIM (law87)", 2022: "Internal Revenue Code, Form 1040 instructions and Revenue Procedures; checked against PolicyEngine-US"}
+child_care_credit:
+  description: Child and dependent care credit, a rate on care expenses that falls with AGI.
+  source: IRC section 21
+  max_qualifying_persons: {description: Most children or dependents whose care expenses count, unit: people}
+  max_expense_per_person: {description: Largest care expense per child or dependent, unit: dollars per person}
+  refundable: {description: Whether the child care credit is refundable, unit: true or false}
+  rate:
+    description: Child care credit rate and how it falls with AGI.
+    top_rate: {description: Child care credit rate at low AGI, unit: rate}
+    floor_rate: {description: Lowest child care credit rate, unit: rate}
+    phase_start: {description: AGI above which the child care credit rate falls, unit: dollars}
+    step_amount: {description: AGI over the start that lowers the child care credit rate by one point, unit: dollars}
+    mid_rate: {description: 2021 child care credit rate between the two phases, unit: rate}
+    first_phase_start: {description: 2021 AGI above which the rate falls from the top to the middle rate, unit: dollars}
+    first_phase_ceiling: {description: 2021 AGI at which the rate reaches the middle rate, unit: dollars}
+    first_phase_step_amount: {description: 2021 AGI that lowers the rate by one point in the first phase, unit: dollars}
+    second_phase_start: {description: 2021 AGI above which the rate falls from the middle rate to zero, unit: dollars}
+    second_phase_ceiling: {description: 2021 AGI at which the rate reaches zero, unit: dollars}
+    second_phase_step_amount: {description: 2021 AGI that lowers the rate by one point in the second phase, unit: dollars}
+child_tax_credit:
+  description: Child tax credit for children under 17, from 1998, with its refundable part (the additional child tax credit).
+  source: IRC section 24
+  amount_per_child: {description: Child tax credit per child, unit: dollars per child, source: {2025: "P.L. 119-21 sec. 70104"}}
+  phaseout_threshold: {description: AGI above which the child tax credit and other dependent credit fall, unit: dollars}
+  phaseout_rate_per_1000: {description: "Fall in the credits per $1,000 of AGI over the threshold", unit: dollars}
+  actc_earned_income_floor: {description: Earned income above which part of the child tax credit is refundable, unit: dollars}
+  actc_rate: {description: Share of earned income over the floor that is refundable, unit: rate}
+  actc_max_refundable_per_child: {description: Largest refundable child tax credit per child, unit: dollars per child}
+  refundable_minimum_children: {description: Children needed for the credit to be refundable in 1998-2000, unit: children, source: "IRC 24(d) as enacted by P.L. 105-34"}
+  enhanced:
+    description: 2021 expanded and fully refundable child tax credit.
+    source: American Rescue Plan Act of 2021
+    young_child_amount: {description: 2021 credit per child under 6, unit: dollars per child}
+    older_child_amount: {description: 2021 credit per older child, unit: dollars per child}
+    base_amount_offset: {description: Part of the 2021 credit per child that the first phaseout does not reduce, unit: dollars per child}
+    low_income_phaseout_rate: {description: Share of AGI over the first threshold by which the 2021 increase falls, unit: rate}
+    low_income_phaseout_threshold: {description: AGI above which the 2021 increase falls, unit: dollars}
+    enhanced_cap: {description: Largest reduction of the 2021 increase in the first phaseout, unit: dollars}
+other_dependent_credit:
+  description: Credit for dependents who do not qualify for the child tax credit, phased out with it.
+  source: IRC section 24
+  amount: {description: Credit per dependent who does not qualify for the child tax credit, unit: dollars per dependent}
+recovery_rebate:
+  description: 2020 and 2021 recovery rebate credits (economic impact payments).
+  source: IRC sections 6428 and 6428B
+  payments: {description: "The two 2020 payments, each per adult and per child under 13", unit: dollars per person}
+  payment: {description: 2021 payment per adult and per dependent, unit: dollars per person}
+  phaseout_start: {description: AGI above which the payments fall, unit: dollars}
+  phaseout_rate: {description: Share of AGI over the start by which each 2020 payment falls, unit: rate}
+  phaseout_end: {description: AGI at which the 2021 payment reaches zero, unit: dollars}
+economic_stimulus_rebate:
+  description: 2008 economic stimulus rebate, claimed as a credit on the 2008 return.
+  source: Economic Stimulus Act of 2008; Form 1040 instructions, Recovery Rebate Credit Worksheet
+  per_filer: {description: Largest rebate per taxpayer, unit: dollars per person}
+  minimum_credit: {description: Smallest rebate per taxpayer who qualifies, unit: dollars per person}
+  per_child: {description: Rebate per qualifying child, unit: dollars per child}
+  phaseout_start: {description: AGI per taxpayer above which the rebate falls, unit: dollars per person}
+  phaseout_rate: {description: Share of AGI over the start by which the rebate falls, unit: rate}
+  minimum_income: {description: Earned income plus Social Security benefits that qualify for the smallest rebate, unit: dollars}
+  gross_income_threshold: {description: Gross income above which any tax qualifies for the smallest rebate, unit: dollars}
+making_work_pay:
+  description: 2009-2010 Making Work Pay credit per taxpayer.
+  rate: {description: Making Work Pay credit as a share of earned income, unit: rate}
+  max_credit: {description: Largest Making Work Pay credit per taxpayer, unit: dollars per person}
+  phaseout_start: {description: AGI per taxpayer above which the credit falls, unit: dollars per person}
+  phaseout_rate: {description: Share of AGI over the start by which the credit falls, unit: rate}
+  income_ceiling: {description: AGI per taxpayer at which there is no credit, unit: dollars per person}
+  benefit_offset: {description: Largest reduction of the credit for Social Security benefits, unit: dollars per person}
+telephone_excise_credit:
+  description: 2006 one-time refund of the telephone excise tax, by number of exemptions.
+  per_exemption: {description: Refund per exemption, unit: dollars}
+  max_exemptions: {description: Most exemptions that count, unit: exemptions}
+  base_exemptions: {description: Exemptions added to every return's count, unit: exemptions}

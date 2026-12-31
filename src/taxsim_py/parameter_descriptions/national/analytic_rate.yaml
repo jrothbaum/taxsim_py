@@ -1,0 +1,30 @@
+description: Constants of TAXSIM's analytic federal marginal tax rate, which some states read for 1977-2000.
+source: NBER TAXSIM (law79, law87)
+social_security_first_tier_share: {description: Share of the bracket rate added while benefits phase in at the first tier, unit: share}
+social_security_second_tier_share: {description: Share of the bracket rate added while benefits phase in at the second tier, unit: share}
+partial_unemployment_share: {description: Share of the bracket rate added while unemployment compensation is partly taxable, unit: share}
+surtax_rate: {description: Rate added while the 1988-1996 surtaxes phase in, unit: rate}
+exemption_surtax_cap_share: {description: Share of exemptions at which the exemption surtax stops, unit: share}
+exemption_phaseout_rate: {description: Slope of the personal exemption phaseout per step, unit: rate}
+exemption_phaseout_step: {description: AGI step of the personal exemption phaseout, unit: dollars}
+exemption_phaseout_range: {description: AGI range over which the personal exemption phaseout adds to the rate, unit: dollars}
+gains_maximum_rate: {description: Maximum rate on long-term gains reported as the bracket rate, unit: rate}
+itemized_limitation_rate: {description: Slope of the itemized deduction limitation, unit: rate}
+child_care_rate_agi_start: {description: AGI at which the child care credit rate starts to fall, unit: dollars}
+child_care_rate_agi_end: {description: AGI at which the child care credit rate stops falling, unit: dollars}
+child_care_rate_step: {description: AGI that lowers the child care credit rate by one point, unit: dollars}
+elderly_credit_share: {description: Rate of the credit for the elderly, unit: rate}
+elderly_credit_points: {description: Percentage points used in the slope of the credit for the elderly, unit: percentage points}
+child_tax_credit_points: {description: Slope of the child tax credit phaseout, unit: rate}
+amt_exemption_phaseout_coefficient: {description: Multiple of the AMT rate while the AMT exemption phases out, unit: factor}
+amt_rate: {description: AMT rate, unit: rate}
+amt_high_rate: {description: AMT rate above the breakpoint, unit: rate}
+amt_breakpoint: {description: AMT income at which the higher AMT rate starts, unit: dollars}
+amt_gains_margin: {description: Excess of gains over AMT income at which the rate on gains is used, unit: dollars}
+amt_gains_rate: {description: Rate on gains above the 15% bracket within the AMT, unit: rate}
+amt_gains_low_rate: {description: Rate on gains within the 15% bracket within the AMT, unit: rate}
+law79_child_care_rate_floor: {description: Lowest child care credit rate in the 1977-1986 rate, unit: rate}
+law79_child_care_rate_top: {description: Highest child care credit rate in the 1977-1986 rate, unit: rate}
+law79_child_care_slope_divisor: {description: Divisor in the slope of the 1977-1986 child care credit, unit: factor}
+law79_child_care_low_rate_points: {description: Points taken off the rate at the lowest 1977-1986 child care credit rate, unit: percentage points}
+law79_child_care_high_rate_points: {description: Points taken off the rate at the highest 1977-1986 child care credit rate, unit: percentage points}

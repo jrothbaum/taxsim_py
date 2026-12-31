@@ -9,9 +9,9 @@ calculators change only when the shape of the law changes.
 | What | Where |
 | --- | --- |
 | Federal law from 1987 | `src/taxsim_py/parameters/national/income_tax.yaml` (brackets, standard deductions, QBI, senior deduction), `itemized.yaml`, `personal_exemption.yaml`, `credits.yaml`, `capital_gains.yaml`, `amt.yaml`, `niit.yaml`, `payroll_tax.yaml`, `social_security.yaml`, `eitc_misc.yaml` |
-| Federal EITC schedule | `src/taxsim_py/parameters/national/eitc.csv`: one row per year, number of children (0-3) and filing status |
+| Federal EITC schedule | `src/taxsim_py/parameters/national/eitc.yaml`: by year, number of children (0-3) and, for the phaseout start, filing status |
 | Federal law 1960-1986 | `src/taxsim_py/parameters/national/law60.yaml`, `pre1987.yaml` (fixed history) |
-| A state's law | `src/taxsim_py/parameters/states/xx/income_tax.yaml` (plus any CSV tables beside it) |
+| A state's law | `src/taxsim_py/parameters/states/xx/income_tax.yaml` |
 | Federal calculator | `src/taxsim_py/calculators/federal.py` (`federal_law60.py`, `federal_pre1987.py` for the early law) |
 | A state's calculator | `src/taxsim_py/calculators/states/xx.py` (`in_.py` and `or_.py` for Indiana and Oregon) |
 | Shared formulas | `src/taxsim_py/engine/` (see [Shared Functions](shared_functions.md)) |
@@ -113,7 +113,7 @@ The example is moving from 2025 to 2026.
    dependent standard deductions, the AMT exemptions, phaseout thresholds, rate
    breakpoint and child exemption cap (`amt.yaml`), the capital gains rate
    thresholds (`capital_gains.yaml` and `amt.yaml`'s own copy), EITC amounts and the
-   investment income limit (`eitc.csv`, `eitc_misc.yaml`), the refundable child
+   investment income limit (`eitc.yaml`, `eitc_misc.yaml`), the refundable child
    credit cap and QBI thresholds. The Social Security wage base comes from SSA.
    Check new legislation for anything that starts or ends: add a `null` for an
    expiring provision rather than deleting it. Then raise `law_coded_through` in
@@ -132,7 +132,16 @@ The example is moving from 2025 to 2026.
    whose relationship follows from the cited rule). Cite the form or document in
    the case description.
 
-5. **Check** as in the last section.
+5. **Parameter list.** Describe a new federal parameter in
+   `src/taxsim_py/parameter_descriptions/national/` (a state's is described by the
+   comment above it in its parameter file), then run
+   `scripts/build_parameter_catalog.py`. It records the years in which calculations
+   read each parameter, which decides what `calculate_taxes(parameters=...)` accepts,
+   and rewrites `docs/parameters/`. If a new rule replaces a parameter that the
+   calculator goes on reading, add it to `SUPERSEDED` in that script. After
+   editing only values or descriptions, `--pages-only` is enough.
+
+6. **Check** as in the last section.
 
 ## When the law changes shape
 
@@ -529,15 +538,12 @@ tcja_reduction = ((agi - odc_threshold_expr).clip(0, None) / 1000) * odc_rate_pe
 combined_after_phaseout = (combined_base - tcja_reduction).clip(0, None)
 ```
 
-**6. A table too large for YAML.** The EITC, which varies by year, status and number
-of children, is a CSV joined onto the rows for the year; the credit is then the
-shared trapezoid (phase-in, plateau, phaseout).
+**6. A schedule by status and number of children.** `eitc_schedule(year)` returns the
+year's EITC values, one row per status and number of children, to join onto the
+rows; the credit is then the shared trapezoid (phase-in, plateau, phaseout).
 
 ```python
-eitc_params_year = FEDERAL_EITC_PARAMS.filter(pl.col("year") == year).select(
-    "filing_status", "num_children", "rate_in", "max_credit", "phaseout_start", "rate_out"
-)
-df = df.join(eitc_params_year, on=["filing_status", "num_children"], how="left")
+df = df.join(eitc_schedule(year), on=["filing_status", "num_children"], how="left")
 eitc = trapezoid_credit(
     pl.col("earned_income"), phaseout_income,
     pl.col("rate_in"), pl.col("max_credit"), pl.col("phaseout_start"), pl.col("rate_out"),

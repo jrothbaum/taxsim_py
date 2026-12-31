@@ -1,0 +1,2 @@
+rate: {description: "Interest and dividends tax rate (repealed from 2025)", unit: rate}
+exemption_per_taxpayer: {description: "Interest and dividends exempt per taxpayer", unit: dollars}

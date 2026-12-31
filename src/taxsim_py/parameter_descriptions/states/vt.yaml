@@ -1,0 +1,1 @@
+minimum_tax_agi: {description: "Federal AGI above which the minimum tax applies", unit: dollars}

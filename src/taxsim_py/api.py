@@ -27,7 +27,8 @@ from taxsim_py.engine.detail import (
 from taxsim_py.engine import rust_backend
 from taxsim_py.engine.federal_state import StateCalculator, resolve_federal_and_state
 from taxsim_py.engine.inputs import SUPPORTED_MSTAT, with_input_defaults
-from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
+from taxsim_py.engine.parameters import ParameterOverrides
+from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, overridden
 from taxsim_py.engine.variables import Requested, reported, requested_outputs
 
 StateIdType = Literal["taxsim", "fips"]
@@ -201,6 +202,8 @@ def _resolve(
     behavior: BehaviorProfile,
     keep_columns: tuple[str, ...] = (),
     result_columns: tuple[str, ...] | None = None,
+    *,
+    overrides: ParameterOverrides,
 ) -> pl.DataFrame:
     """Resolve state/year partitions in batches, several batches at a time.
 
@@ -237,9 +240,9 @@ def _resolve(
 
     def resolve_batch(task: tuple[int, StateCalculator | dict[int, StateCalculator], pl.DataFrame]) -> pl.DataFrame:
         batch_year, calculator, batch = task
-        def python(rows: pl.DataFrame) -> pl.DataFrame:
+        with overridden(overrides.entries(batch_year)):
             return resolve_federal_and_state(
-                rows,
+                batch,
                 batch_year,
                 calculator,
                 keep_intermediate=keep_intermediate,
@@ -248,8 +251,6 @@ def _resolve(
                 behavior=behavior,
                 max_state_workers=state_workers,
             )
-
-        return python(batch)
 
     worker_limit = _default_year_workers() if max_year_workers is None else max_year_workers
     workers = min(worker_limit, _MAX_BATCH_WORKERS, len(tasks))
@@ -382,6 +383,7 @@ def calculate_taxes(
     idtl: int | None = None,
     taxsim_names: bool = False,
     outputs: Sequence[str] = (),
+    parameters: Mapping[int, Mapping[str, Any]] | None = None,
     calculation_mode: str | CalculationMode = CalculationMode.STATUTORY,
     engine: str | None = None,
 ) -> pl.DataFrame | pl.LazyFrame:
@@ -424,6 +426,12 @@ def calculate_taxes(
     rows whose calculation does not set it; a name no calculation sets gives a warning
     and a column of 0.
 
+    ``parameters`` changes the law: ``{year: {name: value}}``, with the names that
+    ``taxsim_py.list_parameters(year)`` gives, e.g.
+    ``{2025: {"national/credits.child_tax_credit.amount_per_child": 3000}}``. Each change
+    applies to that tax year and no other. A name that is unknown or not in effect that year,
+    or a value unlike the current one, raises an error.
+
     ``calculation_mode="statutory"`` is the default and applies the canonical
     parameter tables plus independently verified corrections recorded in
     ``docs/statutory_corrections.md``. ``calculation_mode="taxsim"`` preserves
@@ -445,11 +453,12 @@ def calculate_taxes(
     ``max_year_workers`` and ``batch_rows`` apply to the Python engine only.
     """
     behavior = resolve_behavior(calculation_mode)
+    overrides = ParameterOverrides(parameters, behavior)
     if rust_backend.engine(engine) == "rust":
         return _calculate_taxes_rust(
             df, year=year, year_column=year_column, state_column=state_column, state_id_type=state_id_type,
             mtr=mtr, idtl=idtl, keep_intermediate=keep_intermediate, behavior=behavior,
-            taxsim_names=taxsim_names, outputs=outputs,
+            taxsim_names=taxsim_names, outputs=outputs, overrides=overrides,
         )
     frame = df.collect() if isinstance(df, pl.LazyFrame) else df
     columns = frame.columns
@@ -481,7 +490,8 @@ def calculate_taxes(
     if state_id_type == "fips":
         state_expr = state_expr.replace_strict(FIPS_TO_TAXSIM, return_dtype=pl.Int64)
     year_expr = pl.lit(int(year)) if year is not None else pl.col(year_column).cast(pl.Int64)
-    work = with_input_defaults(work.with_columns(state_expr.alias("state")), year_expr)
+    age_limits = overrides.by_year("national/dependent_ages.yaml")
+    work = with_input_defaults(work.with_columns(state_expr.alias("state")), year_expr, age_limits)
 
     def resolve(rows: pl.DataFrame) -> pl.DataFrame:
         result_columns = None
@@ -502,6 +512,7 @@ def calculate_taxes(
             behavior,
             keep_columns=tuple(dict.fromkeys((*(STATE_DETAIL_SOURCES.values() if want_detail else ()), *requested.calculated))),
             result_columns=result_columns,
+            overrides=overrides,
         ).sort(row_column)
 
     marginal_input = None if mtr is None else _as_marginal_input(mtr)
@@ -644,6 +655,7 @@ def _calculate_taxes_rust(
     behavior: BehaviorProfile,
     taxsim_names: bool,
     outputs: Sequence[str] = (),
+    overrides: ParameterOverrides,
 ) -> pl.DataFrame | pl.LazyFrame:
     """The compiled calculator: a plan over the prepared inputs, collected unless the input was lazy."""
     eager = isinstance(df, pl.DataFrame)
@@ -693,7 +705,7 @@ def _calculate_taxes_rust(
         lf, year=year, year_column=year_column, state_expr=state_expr, marginal=marginal,
         marginal_values=marginal_values, year_outputs=year_outputs, output_columns=OUTPUT_COLUMNS,
         supported_mstat=SUPPORTED_MSTAT, last_year=LAST_SUPPORTED_YEAR,
-        detail=detail, taxsim_names=taxsim_names, behavior=behavior, requested=requested,
+        detail=detail, taxsim_names=taxsim_names, behavior=behavior, requested=requested, overrides=overrides,
     )
     if not eager:
         return plan

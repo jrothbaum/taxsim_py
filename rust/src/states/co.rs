@@ -1,7 +1,6 @@
 //! Colorado income tax (port of `calculators.states.co`).
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::common::Brackets;
 use crate::states::Detail;
 use crate::trace::Trace;
@@ -151,7 +150,7 @@ pub struct CoParams {
 }
 
 impl CoParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "states/co/income_tax.yaml")?;
         law_year_is_exact(root, &doc, year)?;
         let federal_tax = load(root, "national/income_tax.yaml")?;

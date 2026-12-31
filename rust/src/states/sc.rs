@@ -1,7 +1,6 @@
 //! South Carolina income tax (port of `calculators.states.sc`).
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::common::Brackets;
 use crate::states::Detail;
 use crate::trace::Trace;
@@ -82,7 +81,7 @@ pub struct ScParams {
 }
 
 impl ScParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "states/sc/income_tax.yaml")?;
         law_year_is_exact(root, &doc, year)?;
         let fed_exemption = load(root, "national/personal_exemption.yaml")?;

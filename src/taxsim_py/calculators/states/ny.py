@@ -8,7 +8,7 @@ from taxsim_py.calculators.federal_pre1987 import PRE1987_PARAMS
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.calculators.federal import FEDERAL_CREDITS_PARAMS
 from taxsim_py.engine.credits import child_care_credit_rate
-from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, federal_eitc
+from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, eitc_schedule, federal_eitc
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
@@ -30,7 +30,6 @@ from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, reso
 
 NY_PARAMS = load_yaml(PARAMETERS_ROOT / "states" / "ny" / "income_tax.yaml")
 CAPITAL_GAINS_PARAMS = load_yaml(PARAMETERS_ROOT / "national" / "capital_gains.yaml")
-FEDERAL_EITC_PARAMS = pl.read_csv(PARAMETERS_ROOT / "national" / "eitc.csv")
 FEDERAL_EITC_MISC = load_yaml(PARAMETERS_ROOT / "national" / "eitc_misc.yaml")
 _STATUSES = ["single", "married_joint", "married_separate", "head_of_household"]
 # Rate-schedule class by filing status.
@@ -781,7 +780,7 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         disqy = capgn.clip(0, None) + pl.col("ny_dividends") + pl.col("intrec") + pl.col("otherprop").clip(0, None)
 
         def eitc_for(law: int, agi_value: pl.Expr, eligibility_year: int | None = None) -> pl.Expr:
-            params = FEDERAL_EITC_PARAMS.filter(pl.col("year") == law)
+            params = eitc_schedule(law)
             dylim = float(resolve_year(FEDERAL_EITC_MISC["dylim"], law))
             credit_status = status
             if y == 2021 and not behavior.deny_new_york_2021_earned_income_credit_to_separate_returns:

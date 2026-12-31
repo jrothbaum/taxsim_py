@@ -1,0 +1,3 @@
+description: TAXSIM's price index.
+source: NBER TAXSIM (xndxa)
+xndxa: {description: "Price index by year, used to carry the sales tax deduction and projected state law across years", unit: index}

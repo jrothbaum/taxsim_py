@@ -1,5 +1,10 @@
 """TAXSIM input variables and how absent values default."""
 
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
 import polars as pl
 
 from taxsim_py.engine.schema import PARAMETERS_ROOT, load_yaml
@@ -35,17 +40,22 @@ DOLLAR_INPUTS = (
 OPTIONAL_DOLLAR_INPUTS = ("scorpprof", "pdeferral", "sdeferral", "othersalt")
 
 
-def _age_limit(name: str, year: pl.Expr) -> pl.Expr:
-    """The year's age limit from `dependent_ages.yaml`, row by row."""
+def _age_limit(name: str, year: pl.Expr, changed: Mapping[str, Mapping[int, Any]]) -> pl.Expr:
+    """The year's age limit from `dependent_ages.yaml`, or the caller's `changed` one, row by row."""
     table = _AGE_PARAMS[name]
-    years = sorted(table)
-    expr = pl.lit(float(table[years[0]]))
-    for start in years[1:]:
-        expr = pl.when(year >= start).then(float(table[start])).otherwise(expr)
+    if isinstance(table, Mapping):
+        years = sorted(table)
+        expr = pl.lit(float(table[years[0]]))
+        for start in years[1:]:
+            expr = pl.when(year >= start).then(float(table[start])).otherwise(expr)
+    else:
+        expr = pl.lit(float(table))
+    for changed_year, limit in changed.get(name, {}).items():
+        expr = pl.when(year == changed_year).then(float(limit)).otherwise(expr)
     return expr
 
 
-def child_counts_from_ages(year: pl.Expr) -> dict[str, pl.Expr]:
+def child_counts_from_ages(year: pl.Expr, changed: Mapping[str, Mapping[int, Any]] = {}) -> dict[str, pl.Expr]:
     """`dep6`, `dep13`, `dep17` and `dep18` counted from `age1`-`age3` (ages above 0 are children)."""
     def count(limit: pl.Expr) -> pl.Expr:
         return pl.sum_horizontal(
@@ -53,10 +63,10 @@ def child_counts_from_ages(year: pl.Expr) -> dict[str, pl.Expr]:
         )
 
     return {
-        "dep6": count(pl.lit(float(_AGE_PARAMS["young_child_age"]))),
-        "dep13": count(_age_limit("child_care_age", year)),
-        "dep17": count(_age_limit("child_tax_credit_age", year)),
-        "dep18": count(_age_limit("eitc_age", year)),
+        "dep6": count(_age_limit("young_child_age", year, changed)),
+        "dep13": count(_age_limit("child_care_age", year, changed)),
+        "dep17": count(_age_limit("child_tax_credit_age", year, changed)),
+        "dep18": count(_age_limit("eitc_age", year, changed)),
         "children_under_3": count(pl.lit(3.0)),
         "children_under_4": count(pl.lit(4.0)),
         "children_under_7": count(pl.lit(7.0)),
@@ -66,12 +76,15 @@ def child_counts_from_ages(year: pl.Expr) -> dict[str, pl.Expr]:
     }
 
 
-def with_input_defaults(frame: pl.DataFrame | pl.LazyFrame, year: pl.Expr) -> pl.DataFrame | pl.LazyFrame:
+def with_input_defaults(
+    frame: pl.DataFrame | pl.LazyFrame, year: pl.Expr, age_limits: Mapping[str, Mapping[int, Any]] = {}
+) -> pl.DataFrame | pl.LazyFrame:
     """Fill absent or null inputs, cast counts to integers and dollar amounts to floats.
 
     A row with any child age (`age1`-`age3`) takes its age-group dependent
     counts from the ages, as TAXSIM does for a file with age columns; other
-    rows use `dep13`, `dep17` and `dep18`, defaulting to `depx`.
+    rows use `dep13`, `dep17` and `dep18`, defaulting to `depx`. `age_limits` are
+    the caller's changes to `dependent_ages.yaml`: {entry: {tax year: limit}}.
     """
     present = frame.collect_schema().names() if isinstance(frame, pl.LazyFrame) else frame.columns
     ages_present = [c for c in CHILD_AGE_INPUTS if c in present]
@@ -97,7 +110,7 @@ def with_input_defaults(frame: pl.DataFrame | pl.LazyFrame, year: pl.Expr) -> pl
             **counts, **child_counts, children_under_18=counts["dep18"], children_under_17=counts["dep18"],
             children_under_19=counts["dep18"], child_ages_given=pl.lit(False),
         )
-    from_ages = child_counts_from_ages(year)
+    from_ages = child_counts_from_ages(year, age_limits)
     return frame.with_columns(
         **{c: pl.when(pl.col("__uses_child_ages")).then(from_ages[c]).otherwise(counts[c]) for c in counts},
         **{c: pl.when(pl.col("__uses_child_ages")).then(from_ages[c]).otherwise(child_counts[c]) for c in OPTIONAL_CHILD_COUNT_INPUTS},

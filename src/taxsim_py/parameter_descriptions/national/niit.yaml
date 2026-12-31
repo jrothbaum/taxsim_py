@@ -1,0 +1,5 @@
+description: Net investment income tax.
+source: {1960: NBER TAXSIM, 2022: "IRC section 1411 and Form 8960 instructions"}
+rate: {description: Tax rate on the lesser of net investment income and AGI over the threshold, unit: rate}
+threshold: {description: AGI above which net investment income is taxed, unit: dollars}
+expense_cap: {description: Largest state and local tax deduction counted against investment income, unit: dollars}

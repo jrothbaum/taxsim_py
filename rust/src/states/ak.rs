@@ -1,8 +1,7 @@
 //! Alaska income tax, through 1979 (port of `calculators.states.ak`); there is
 //! none afterwards.
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::common::Brackets;
 use crate::states::Detail;
 use crate::trace::Trace;
@@ -18,7 +17,7 @@ pub struct AkParams {
 }
 
 impl AkParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "states/ak/income_tax.yaml")?;
         let p = YearParams::new(&doc, year);
         let table = |key: &str| -> Result<Brackets, String> { Ok(Brackets::new(&params::brackets(get(&doc, key)?)?)) };

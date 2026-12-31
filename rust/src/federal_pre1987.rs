@@ -2,8 +2,7 @@
 //! `taxsim_py.calculators.federal_pre1987`, statutory mode). The payroll tax is
 //! added by `Federal::run`.
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::analytic_rate::AnalyticParams;
 use crate::common::Brackets;
 use crate::federal::{clip, Fed, Inp, Pre87};
@@ -85,7 +84,7 @@ pub struct Pre87Params {
 }
 
 impl Pre87Params {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         if !(1977..=1986).contains(&year) {
             return Err(format!("law year {year} is not supported by the compiled calculator"));
         }

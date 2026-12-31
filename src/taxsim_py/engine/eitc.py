@@ -7,12 +7,31 @@ from typing import TYPE_CHECKING
 import polars as pl
 
 from taxsim_py.engine.inputs import aged_count, is_dependent_filer, taxpayer_count
-from taxsim_py.engine.schema import PARAMETERS_ROOT, load_yaml, resolve_year
+from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 
 if TYPE_CHECKING:
     from taxsim_py.behavior import BehaviorProfile
 
 _EITC_MISC = load_yaml(PARAMETERS_ROOT / "national" / "eitc_misc.yaml")
+_EITC_SCHEDULE = load_yaml(PARAMETERS_ROOT / "national" / "eitc.yaml")
+_CHILDREN = ("no_children", "one_child", "two_children", "three_or_more_children")
+
+
+def eitc_schedule(year: int) -> pl.DataFrame:
+    """The federal schedule of `year`: a row per filing status and number of children (0-3)."""
+    p = YearParams(_EITC_SCHEDULE, year)
+    return pl.DataFrame(
+        {
+            "filing_status": status,
+            "num_children": children,
+            "rate_in": p.num("phase_in_rate", key),
+            "max_credit": p.num("max_credit", key),
+            "phaseout_start": p.num("phaseout_start", status, key),
+            "rate_out": p.num("phaseout_rate", key),
+        }
+        for status in p.value("phaseout_start")
+        for children, key in enumerate(_CHILDREN)
+    )
 
 
 def eitc_filer_eligible(childless: pl.Expr, year: int) -> pl.Expr:
@@ -88,8 +107,7 @@ def federal_eitc(
 ) -> pl.Expr:
     """Federal EITC from one year's parameter rows (TAXSIM `eitcr`).
 
-    `params` holds that year's rows of `src/taxsim_py/parameters/national/eitc.csv`;
-    statuses without a row (married separate) receive no credit.
+    `params` is a year's `eitc_schedule`; statuses without a row (married separate) receive no credit.
     """
     credit = pl.lit(0.0)
     for row in params.to_dicts():

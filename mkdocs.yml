@@ -24,6 +24,9 @@ nav:
   - Inputs: inputs.md
   - Outputs: outputs.md
   - Calculated values: variables.md
+  - Changing the law:
+      - Using parameters: parameters/index.md
+      - Federal parameters: parameters/federal.md
   - Files and command line: files.md
   - Stata: stata.md
   - Browser: browser.md

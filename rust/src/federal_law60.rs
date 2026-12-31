@@ -2,8 +2,7 @@
 //! `taxsim_py.calculators.federal_law60`, statutory mode). The payroll tax is
 //! added by `Federal::run`.
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::common::Brackets;
 use crate::federal::{clip, Fed, Inp, Pre87};
 use crate::params::{self, brackets, get, load, num, status_at, status_direct, Fs, YearParams};
@@ -79,7 +78,7 @@ fn halve_thresholds(rows: &[Vec<f64>]) -> Vec<Vec<f64>> {
 }
 
 impl Law60Params {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         if !(1960..=1976).contains(&year) {
             return Err(format!("law year {year} is not supported by the compiled calculator"));
         }

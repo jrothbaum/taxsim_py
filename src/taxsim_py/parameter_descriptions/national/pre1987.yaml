@@ -1,0 +1,60 @@
+description: Federal income tax, 1977-1986.
+source: NBER TAXSIM (law79)
+brackets: {description: "Income tax rate schedule by filing status, as [start of bracket, rate] rows; from 1979 the first bracket starts at the zero bracket amount", unit: "[dollars, rate] rows"}
+standard_deduction: {description: Zero bracket amount (the standard deduction of these years), unit: dollars}
+personal_exemption_amount: {description: "Exemption per taxpayer, dependent and taxpayer 65 or older", unit: dollars per person}
+rate_reduction_credit_multiplier: {description: 1981 rate reduction credit; regular tax is multiplied by this, unit: factor}
+dividend_exclusion: {description: Dividends excluded from income (in 1981 interest and dividends together), unit: dollars}
+elderly_credit:
+  description: Credit for the elderly, a rate on a base amount less nontaxable Social Security and a share of AGI over a threshold.
+  source: {1977: IRC section 37, 1984: "IRC section 22, P.L. 98-21"}
+  rate: {description: Rate of the credit for the elderly, unit: rate}
+  agi_share: {description: Share of AGI over the threshold that reduces the base, unit: share}
+  base: {description: Base amount with one or two people 65 or older, unit: dollars}
+  agi_threshold: {description: AGI above which the credit falls, unit: dollars}
+capital_gains_exclusion_rate: {description: Share of net long-term gains excluded from income, unit: share}
+net_capital_loss_limit: {description: Largest net capital loss deducted against other income (halved for married filing separately), unit: dollars}
+long_term_loss_share: {description: Share of long-term losses that is deductible, unit: share}
+two_earner_deduction_rate: {description: Two-earner deduction as a share of the lower earner's wages, unit: rate}
+two_earner_deduction_cap: {description: Largest two-earner deduction, unit: dollars}
+unemployment_exclusion_threshold: {description: Income above which half the excess makes unemployment compensation taxable, unit: dollars}
+alternative_capital_gains:
+  description: Alternative tax on capital gains, used when lower than regular tax.
+  threshold: {description: Gains taxed at the lower alternative rate (halved for married filing separately), unit: dollars}
+  subd_rate: {description: Alternative rate on gains up to the threshold, unit: rate}
+  capded_rate: {description: Alternative rate on the excluded gain, unit: rate}
+  excluded_share: {description: Share of long-term gains taken out of ordinary income in the 1981 alternative tax, unit: share}
+  rate: {description: 1981 alternative rate on long-term gains, unit: rate}
+max_tax_earned_income_floor: {description: Personal-service taxable income above which the 50% maximum tax applied, unit: dollars}
+max_tax_earned_income_accumulated: {description: Regular tax up to the floor of the maximum tax on personal-service income, unit: dollars}
+excess_itemized_preference:
+  description: Itemized deductions counted as a minimum tax preference.
+  agi_floor_share: {description: Share of AGI above which itemized deductions are a preference, unit: share}
+  cap_share: {description: Largest itemized deduction preference as a share of AGI, unit: share}
+minimum_tax_tier1_threshold: {description: Income at which the first minimum tax rate starts (halved for married filing separately), unit: dollars}
+minimum_tax_tier2_threshold: {description: Income at which the second minimum tax rate starts, unit: dollars}
+minimum_tax_tier3_threshold: {description: Income at which the third minimum tax rate starts, unit: dollars}
+minimum_tax_tier1_rate: {description: First minimum tax rate, unit: rate}
+minimum_tax_tier2_rate: {description: Second minimum tax rate, unit: rate}
+minimum_tax_tier3_rate: {description: Third minimum tax rate, unit: rate}
+minimum_tax_excess_itemized_share: {description: Share of the excess itemized preference netted out of the 1982 marginal rate, unit: share}
+minimum_tax_flat_rate: {description: Alternative minimum tax rate from 1983, unit: rate}
+minimum_tax_offset_single_hoh: {description: Alternative minimum tax exemption of single and head of household filers, unit: dollars}
+minimum_tax_offset_joint_sep: {description: Alternative minimum tax exemption of joint filers (halved for married filing separately), unit: dollars}
+child_care_credit_expense_cap: {description: Largest care expense per child for up to two children, unit: dollars per child}
+child_care_credit_rate:
+  description: Child care credit as a share of expenses
+  unit: rate
+  max_rate: {description: Child care credit rate at low AGI, unit: rate}
+  min_rate: {description: Lowest child care credit rate, unit: rate}
+  agi_floor: {description: AGI above which the child care credit rate falls, unit: dollars}
+  agi_step: {description: AGI that lowers the child care credit rate by one point, unit: dollars}
+general_tax_credit:
+  description: 1977-1978 general tax credit, the larger of an amount per exemption and a share of taxable income.
+  per_exemption: {description: General tax credit per exemption, unit: dollars}
+  maximum: {description: Largest general tax credit based on taxable income, unit: dollars}
+  taxable_income_rate: {description: General tax credit as a share of taxable income, unit: rate}
+eitc_rate_in: {description: Earned income credit as a share of earned income while it phases in, unit: rate}
+eitc_max_credit: {description: Largest earned income credit, unit: dollars}
+eitc_phaseout_start: {description: Income above which the earned income credit falls, unit: dollars}
+eitc_rate_out: {description: Share of income over the start by which the earned income credit falls, unit: rate}

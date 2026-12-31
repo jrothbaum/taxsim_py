@@ -1,0 +1,9 @@
+capital_gains_exclusion_rate: {description: "Share of net capital gains excluded from income", unit: share}
+standard_deduction_pct: {description: "Through 2023, the standard deduction as a share of AGI", unit: share}
+standard_deduction_cap: {description: "Through 2023, the greatest standard deduction per taxpayer (a head of household counts as two)", unit: dollars}
+standard_deduction_floor: {description: "Through 2023, the least standard deduction per taxpayer (a head of household counts as two)", unit: dollars}
+exemption: {description: "Exemption per taxpayer, taxpayer 65 or older and dependent, through 2023", unit: dollars}
+surtax: {description: "Multiplier applied to the tax: 1.1 is a 10 percent surtax", unit: multiplier}
+eitc_match_rate: {description: "State earned income credit as a share of the federal credit", unit: share}
+elderly_credit_max: {description: "Greatest elderly homeowner and renter credit", unit: dollars}
+head_of_household_standard_deduction_taxpayers: {description: "Taxpayers a head of household counts as for the standard deduction, through 2023", unit: people}

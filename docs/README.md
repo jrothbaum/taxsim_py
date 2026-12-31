@@ -3,11 +3,12 @@
 - [Project README](../README.md): install, use, supported years and inputs
 - [TAXSIM errors and corrections](statutory_corrections.md): every apparent TAXSIM error, how it is handled, and where the default mode departs from compiled TAXSIM
 - [PolicyEngine comparison](policyengine_recent_state_comparison.md): remaining differences from PolicyEngine-US
+- [Changing the law](parameters/index.md): changing any parameter for a calculation, and the list of parameters
 - [Architecture](architecture.md): calculators, parameters, and the public API
 - [Shared functions](shared_functions.md): reusable calculation helpers
 - [Performance](performance.md): benchmarks and memory
 - [Pending issues](pending_issues.md): open work and known gaps
-- [Parameter tables](../src/taxsim_py/parameters/README.md): editing YAML and CSV tax-law data
+- [Parameter tables](../src/taxsim_py/parameters/README.md): editing the YAML tax-law data
 
 ## Development
 

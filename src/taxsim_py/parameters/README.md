@@ -1,6 +1,6 @@
 # Parameter tables
 
-The YAML and CSV files here are the canonical, law-oriented tables used by the
+The YAML files here are the canonical, law-oriented tables used by the
 default `calculation_mode="statutory"`. `docs/updating.md` explains how they are
 organized and how to add a year; `tests/test_parameter_conventions.py` checks the
 rules below.
@@ -10,6 +10,9 @@ rules below.
 - Names describe the concept, never a year (`standard_deduction`, not
   `standard_deduction_2018`). Integer keys are years, except TAXSIM state codes in
   `national/sales_tax_deduction.yaml`.
+- `../parameter_descriptions/` describes parameters for users; an entry without a
+  description there is described by the comment above it here, so start that
+  comment with what the entry is.
 - Each file opens with a comment naming its sources; each state file has
   `law_coded_through`, the last year of actual law statutory mode uses.
 

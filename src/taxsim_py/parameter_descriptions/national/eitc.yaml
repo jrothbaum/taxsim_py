@@ -1,0 +1,6 @@
+description: Federal earned income credit schedule by number of qualifying children.
+source: {1960: NBER TAXSIM, 2022: "IRC section 32 and Revenue Procedures; checked against PolicyEngine-US"}
+phase_in_rate: {description: Earned income credit as a share of earned income while it phases in, unit: rate}
+max_credit: {description: Largest earned income credit, unit: dollars}
+phaseout_start: {description: Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts., unit: dollars}
+phaseout_rate: {description: Share of income over the start by which the earned income credit falls, unit: rate}

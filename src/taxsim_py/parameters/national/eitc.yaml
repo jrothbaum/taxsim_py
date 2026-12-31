@@ -1,0 +1,232 @@
+# Federal earned income credit schedule by number of qualifying children: the credit is
+# `phase_in_rate` of earned income up to `max_credit`, less `phaseout_rate` of the greater
+# of earned income and AGI over `phaseout_start`. Other rules are in eitc_misc.yaml.
+#
+# Sources: 1987-2021 NBER TAXSIM; 2022 on, Internal Revenue Code section 32
+# and Revenue Procedures, checked against PolicyEngine-US
+# `gov.irs.credits.eitc`.
+
+phase_in_rate:
+  1987: {no_children: 0, one_child: 0.14, two_children: 0.14, three_or_more_children: 0.14}
+  1991: {no_children: 0, one_child: 0.167, two_children: 0.1703, three_or_more_children: 0.1703}
+  1992: {no_children: 0, one_child: 0.176, two_children: 0.184, three_or_more_children: 0.184}
+  1993: {no_children: 0, one_child: 0.185, two_children: 0.195, three_or_more_children: 0.195}
+  1994: {no_children: 0.0765, one_child: 0.26, two_children: 0.3, three_or_more_children: 0.3}
+  1995: {no_children: 0.0765, one_child: 0.34, two_children: 0.36, three_or_more_children: 0.36}
+  1996: {no_children: 0.0765, one_child: 0.34, two_children: 0.4, three_or_more_children: 0.4}
+  2009: {no_children: 0.0765, one_child: 0.34, two_children: 0.4, three_or_more_children: 0.45}
+  2021: {no_children: 0.153, one_child: 0.34, two_children: 0.4, three_or_more_children: 0.45}
+  2022: {no_children: 0.0765, one_child: 0.34, two_children: 0.4, three_or_more_children: 0.45}
+max_credit:
+  1987: {no_children: 0, one_child: 851, two_children: 851, three_or_more_children: 851}
+  1988: {no_children: 0, one_child: 874, two_children: 874, three_or_more_children: 874}
+  1989: {no_children: 0, one_child: 910, two_children: 910, three_or_more_children: 910}
+  1990: {no_children: 0, one_child: 953, two_children: 953, three_or_more_children: 953}
+  1991: {no_children: 0, one_child: 1192, two_children: 1235, three_or_more_children: 1235}
+  1992: {no_children: 0, one_child: 1324, two_children: 1384, three_or_more_children: 1384}
+  1993: {no_children: 0, one_child: 1434, two_children: 1511, three_or_more_children: 1511}
+  1994: {no_children: 306, one_child: 2038, two_children: 2528, three_or_more_children: 2528}
+  1995: {no_children: 314, one_child: 2094, two_children: 3110, three_or_more_children: 3110}
+  1996: {no_children: 323, one_child: 2152, two_children: 3556, three_or_more_children: 3556}
+  1997: {no_children: 332, one_child: 2210, two_children: 3656, three_or_more_children: 3656}
+  1998: {no_children: 341, one_child: 2271, two_children: 3756, three_or_more_children: 3756}
+  1999: {no_children: 347, one_child: 2312, two_children: 3816, three_or_more_children: 3816}
+  2000: {no_children: 353, one_child: 2353, two_children: 3888, three_or_more_children: 3888}
+  2001: {no_children: 364, one_child: 2428, two_children: 4008, three_or_more_children: 4008}
+  2002: {no_children: 376, one_child: 2506, two_children: 4140, three_or_more_children: 4140}
+  2003: {no_children: 382, one_child: 2547, two_children: 4204, three_or_more_children: 4204}
+  2004: {no_children: 390, one_child: 2604, two_children: 4300, three_or_more_children: 4300}
+  2005: {no_children: 399, one_child: 2662, two_children: 4400, three_or_more_children: 4400}
+  2006: {no_children: 412, one_child: 2747, two_children: 4536, three_or_more_children: 4536}
+  2007: {no_children: 428, one_child: 2853, two_children: 4716, three_or_more_children: 4716}
+  2008: {no_children: 438, one_child: 2917, two_children: 4824, three_or_more_children: 4824}
+  2009: {no_children: 457, one_child: 3043, two_children: 5028, three_or_more_children: 5657}
+  2010: {no_children: 457, one_child: 3050, two_children: 5036, three_or_more_children: 5666}
+  2011: {no_children: 464, one_child: 3094, two_children: 5112, three_or_more_children: 5751}
+  2012: {no_children: 475, one_child: 3169, two_children: 5236, three_or_more_children: 5891}
+  2013: {no_children: 487, one_child: 3250, two_children: 5372, three_or_more_children: 6044}
+  2014: {no_children: 496, one_child: 3305, two_children: 5460, three_or_more_children: 6143}
+  2015: {no_children: 503, one_child: 3359, two_children: 5548, three_or_more_children: 6242}
+  2016: {no_children: 506, one_child: 3373, two_children: 5572, three_or_more_children: 6269}
+  2017: {no_children: 510, one_child: 3400, two_children: 5616, three_or_more_children: 6318}
+  2018: {no_children: 519, one_child: 3461, two_children: 5716, three_or_more_children: 6431}
+  2019: {no_children: 529, one_child: 3526, two_children: 5828, three_or_more_children: 6557}
+  2020: {no_children: 538, one_child: 3584, two_children: 5920, three_or_more_children: 6660}
+  2021: {no_children: 1502, one_child: 3618, two_children: 5980, three_or_more_children: 6728}
+  2022: {no_children: 560, one_child: 3733, two_children: 6164, three_or_more_children: 6935}
+  2023: {no_children: 600, one_child: 3995, two_children: 6604, three_or_more_children: 7430}
+  2024: {no_children: 632, one_child: 4213, two_children: 6960, three_or_more_children: 7830}
+  2025: {no_children: 649, one_child: 4328, two_children: 7152, three_or_more_children: 8046}
+  2026: {no_children: 664, one_child: 4427, two_children: 7316, three_or_more_children: 8231}
+phaseout_rate:
+  1987: {no_children: 0, one_child: 0.1, two_children: 0.1, three_or_more_children: 0.1}
+  1991: {no_children: 0, one_child: 0.1193, two_children: 0.1236, three_or_more_children: 0.1236}
+  1992: {no_children: 0, one_child: 0.1257, two_children: 0.1314, three_or_more_children: 0.1314}
+  1993: {no_children: 0, one_child: 0.1321, two_children: 0.1393, three_or_more_children: 0.1393}
+  1994: {no_children: 0.0765, one_child: 0.1598, two_children: 0.1768, three_or_more_children: 0.1768}
+  1995: {no_children: 0.0765, one_child: 0.1598, two_children: 0.2022, three_or_more_children: 0.2022}
+  1996: {no_children: 0.0765, one_child: 0.1598, two_children: 0.2106, three_or_more_children: 0.2106}
+  2021: {no_children: 0.153, one_child: 0.1598, two_children: 0.2106, three_or_more_children: 0.2106}
+  2022: {no_children: 0.0765, one_child: 0.1598, two_children: 0.2106, three_or_more_children: 0.2106}
+# By filing status; a married separate return that may claim the credit (from 2021) uses the single amounts.
+phaseout_start:
+  1987:
+    single: {no_children: 0, one_child: 6920, two_children: 6920, three_or_more_children: 6920}
+    married_joint: {no_children: 0, one_child: 6920, two_children: 6920, three_or_more_children: 6920}
+    head_of_household: {no_children: 0, one_child: 6920, two_children: 6920, three_or_more_children: 6920}
+  1988:
+    single: {no_children: 0, one_child: 9840, two_children: 9840, three_or_more_children: 9840}
+    married_joint: {no_children: 0, one_child: 9840, two_children: 9840, three_or_more_children: 9840}
+    head_of_household: {no_children: 0, one_child: 9840, two_children: 9840, three_or_more_children: 9840}
+  1989:
+    single: {no_children: 0, one_child: 10240, two_children: 10240, three_or_more_children: 10240}
+    married_joint: {no_children: 0, one_child: 10240, two_children: 10240, three_or_more_children: 10240}
+    head_of_household: {no_children: 0, one_child: 10240, two_children: 10240, three_or_more_children: 10240}
+  1990:
+    single: {no_children: 0, one_child: 10730, two_children: 10730, three_or_more_children: 10730}
+    married_joint: {no_children: 0, one_child: 10730, two_children: 10730, three_or_more_children: 10730}
+    head_of_household: {no_children: 0, one_child: 10730, two_children: 10730, three_or_more_children: 10730}
+  1991:
+    single: {no_children: 0, one_child: 11250, two_children: 11250, three_or_more_children: 11250}
+    married_joint: {no_children: 0, one_child: 11250, two_children: 11250, three_or_more_children: 11250}
+    head_of_household: {no_children: 0, one_child: 11250, two_children: 11250, three_or_more_children: 11250}
+  1992:
+    single: {no_children: 0, one_child: 11840, two_children: 11840, three_or_more_children: 11840}
+    married_joint: {no_children: 0, one_child: 11840, two_children: 11840, three_or_more_children: 11840}
+    head_of_household: {no_children: 0, one_child: 11840, two_children: 11840, three_or_more_children: 11840}
+  1993:
+    single: {no_children: 0, one_child: 12200, two_children: 12200, three_or_more_children: 12200}
+    married_joint: {no_children: 0, one_child: 12200, two_children: 12200, three_or_more_children: 12200}
+    head_of_household: {no_children: 0, one_child: 12200, two_children: 12200, three_or_more_children: 12200}
+  1994:
+    single: {no_children: 5000, one_child: 11000, two_children: 11000, three_or_more_children: 11000}
+    married_joint: {no_children: 5000, one_child: 11000, two_children: 11000, three_or_more_children: 11000}
+    head_of_household: {no_children: 5000, one_child: 11000, two_children: 11000, three_or_more_children: 11000}
+  1995:
+    single: {no_children: 5150, one_child: 11290, two_children: 11290, three_or_more_children: 11290}
+    married_joint: {no_children: 5150, one_child: 11300, two_children: 11300, three_or_more_children: 11300}
+    head_of_household: {no_children: 5150, one_child: 11290, two_children: 11290, three_or_more_children: 11290}
+  1996:
+    single: {no_children: 5300, one_child: 11610, two_children: 11610, three_or_more_children: 11610}
+    married_joint: {no_children: 5300, one_child: 11650, two_children: 11650, three_or_more_children: 11650}
+    head_of_household: {no_children: 5300, one_child: 11610, two_children: 11610, three_or_more_children: 11610}
+  1997:
+    single: {no_children: 5450, one_child: 11930, two_children: 11930, three_or_more_children: 11930}
+    married_joint: {no_children: 5450, one_child: 11950, two_children: 11950, three_or_more_children: 11950}
+    head_of_household: {no_children: 5450, one_child: 11930, two_children: 11930, three_or_more_children: 11930}
+  1998:
+    single: {no_children: 5600, one_child: 12260, two_children: 12260, three_or_more_children: 12260}
+    married_joint: {no_children: 5600, one_child: 12300, two_children: 12300, three_or_more_children: 12300}
+    head_of_household: {no_children: 5600, one_child: 12260, two_children: 12260, three_or_more_children: 12260}
+  1999:
+    single: {no_children: 5700, one_child: 12460, two_children: 12460, three_or_more_children: 12460}
+    married_joint: {no_children: 5700, one_child: 12500, two_children: 12500, three_or_more_children: 12500}
+    head_of_household: {no_children: 5700, one_child: 12460, two_children: 12460, three_or_more_children: 12460}
+  2000:
+    single: {no_children: 5800, one_child: 12690, two_children: 12690, three_or_more_children: 12690}
+    married_joint: {no_children: 5800, one_child: 12700, two_children: 12700, three_or_more_children: 12700}
+    head_of_household: {no_children: 5800, one_child: 12690, two_children: 12690, three_or_more_children: 12690}
+  2001:
+    single: {no_children: 5950, one_child: 13090, two_children: 13090, three_or_more_children: 13090}
+    married_joint: {no_children: 5950, one_child: 13090, two_children: 13090, three_or_more_children: 13090}
+    head_of_household: {no_children: 5950, one_child: 13090, two_children: 13090, three_or_more_children: 13090}
+  2002:
+    single: {no_children: 6050, one_child: 13520, two_children: 13520, three_or_more_children: 13520}
+    married_joint: {no_children: 7050, one_child: 14520, two_children: 14520, three_or_more_children: 14520}
+    head_of_household: {no_children: 6050, one_child: 13520, two_children: 13520, three_or_more_children: 13520}
+  2003:
+    single: {no_children: 6240, one_child: 13730, two_children: 13730, three_or_more_children: 13730}
+    married_joint: {no_children: 7240, one_child: 14730, two_children: 14730, three_or_more_children: 14730}
+    head_of_household: {no_children: 6240, one_child: 13730, two_children: 13730, three_or_more_children: 13730}
+  2004:
+    single: {no_children: 6390, one_child: 14040, two_children: 14040, three_or_more_children: 14040}
+    married_joint: {no_children: 7390, one_child: 15040, two_children: 15040, three_or_more_children: 15040}
+    head_of_household: {no_children: 6390, one_child: 14040, two_children: 14040, three_or_more_children: 14040}
+  2005:
+    single: {no_children: 6550, one_child: 14370, two_children: 14370, three_or_more_children: 14370}
+    married_joint: {no_children: 8550, one_child: 16400, two_children: 16370, three_or_more_children: 16370}
+    head_of_household: {no_children: 6550, one_child: 14370, two_children: 14370, three_or_more_children: 14370}
+  2006:
+    single: {no_children: 6740, one_child: 14810, two_children: 14810, three_or_more_children: 14810}
+    married_joint: {no_children: 8750, one_child: 16850, two_children: 16810, three_or_more_children: 16810}
+    head_of_household: {no_children: 6740, one_child: 14810, two_children: 14810, three_or_more_children: 14810}
+  2007:
+    single: {no_children: 7000, one_child: 15390, two_children: 15390, three_or_more_children: 15390}
+    married_joint: {no_children: 9000, one_child: 17390, two_children: 17390, three_or_more_children: 17390}
+    head_of_household: {no_children: 7000, one_child: 15390, two_children: 15390, three_or_more_children: 15390}
+  2008:
+    single: {no_children: 7160, one_child: 15740, two_children: 15740, three_or_more_children: 15740}
+    married_joint: {no_children: 10160, one_child: 18740, two_children: 18740, three_or_more_children: 18740}
+    head_of_household: {no_children: 7160, one_child: 15740, two_children: 15740, three_or_more_children: 15740}
+  2009:
+    single: {no_children: 7470, one_child: 16420, two_children: 16420, three_or_more_children: 16420}
+    married_joint: {no_children: 12470, one_child: 21420, two_children: 21420, three_or_more_children: 21420}
+    head_of_household: {no_children: 7470, one_child: 16420, two_children: 16420, three_or_more_children: 16420}
+  2010:
+    single: {no_children: 7480, one_child: 16460, two_children: 16460, three_or_more_children: 16460}
+    married_joint: {no_children: 12490, one_child: 21460, two_children: 21460, three_or_more_children: 21460}
+    head_of_household: {no_children: 7480, one_child: 16460, two_children: 16460, three_or_more_children: 16460}
+  2011:
+    single: {no_children: 7590, one_child: 16690, two_children: 16690, three_or_more_children: 16690}
+    married_joint: {no_children: 12590, one_child: 21690, two_children: 21690, three_or_more_children: 21790}
+    head_of_household: {no_children: 7590, one_child: 16690, two_children: 16690, three_or_more_children: 16690}
+  2012:
+    single: {no_children: 7750, one_child: 17100, two_children: 17100, three_or_more_children: 17100}
+    married_joint: {no_children: 13000, one_child: 22300, two_children: 22300, three_or_more_children: 22300}
+    head_of_household: {no_children: 7750, one_child: 17100, two_children: 17100, three_or_more_children: 17100}
+  2013:
+    single: {no_children: 7970, one_child: 17530, two_children: 17530, three_or_more_children: 17530}
+    married_joint: {no_children: 13310, one_child: 22870, two_children: 22870, three_or_more_children: 22870}
+    head_of_household: {no_children: 7970, one_child: 17530, two_children: 17530, three_or_more_children: 17530}
+  2014:
+    single: {no_children: 8110, one_child: 17830, two_children: 17830, three_or_more_children: 17830}
+    married_joint: {no_children: 13540, one_child: 23260, two_children: 23260, three_or_more_children: 23260}
+    head_of_household: {no_children: 8110, one_child: 17830, two_children: 17830, three_or_more_children: 17830}
+  2015:
+    single: {no_children: 8250, one_child: 18150, two_children: 18150, three_or_more_children: 18150}
+    married_joint: {no_children: 13750, one_child: 23650, two_children: 23650, three_or_more_children: 23650}
+    head_of_household: {no_children: 8250, one_child: 18150, two_children: 18150, three_or_more_children: 18150}
+  2016:
+    single: {no_children: 8270, one_child: 18190, two_children: 18190, three_or_more_children: 18190}
+    married_joint: {no_children: 13820, one_child: 23740, two_children: 23740, three_or_more_children: 23740}
+    head_of_household: {no_children: 8270, one_child: 18190, two_children: 18190, three_or_more_children: 18190}
+  2017:
+    single: {no_children: 8340, one_child: 18340, two_children: 18340, three_or_more_children: 18340}
+    married_joint: {no_children: 13930, one_child: 23930, two_children: 23930, three_or_more_children: 23930}
+    head_of_household: {no_children: 8340, one_child: 18340, two_children: 18340, three_or_more_children: 18340}
+  2018:
+    single: {no_children: 8490, one_child: 18660, two_children: 18660, three_or_more_children: 18660}
+    married_joint: {no_children: 14170, one_child: 24350, two_children: 24350, three_or_more_children: 24350}
+    head_of_household: {no_children: 8490, one_child: 18660, two_children: 18660, three_or_more_children: 18660}
+  2019:
+    single: {no_children: 8650, one_child: 19030, two_children: 19030, three_or_more_children: 19030}
+    married_joint: {no_children: 14450, one_child: 24820, two_children: 24820, three_or_more_children: 24820}
+    head_of_household: {no_children: 8650, one_child: 19030, two_children: 19030, three_or_more_children: 19030}
+  2020:
+    single: {no_children: 8790, one_child: 19330, two_children: 19330, three_or_more_children: 19330}
+    married_joint: {no_children: 14680, one_child: 25220, two_children: 25220, three_or_more_children: 25220}
+    head_of_household: {no_children: 8790, one_child: 19330, two_children: 19330, three_or_more_children: 19330}
+  2021:
+    single: {no_children: 11610, one_child: 19520, two_children: 19520, three_or_more_children: 19520}
+    married_joint: {no_children: 17550, one_child: 25470, two_children: 25470, three_or_more_children: 25470}
+    head_of_household: {no_children: 11610, one_child: 19520, two_children: 19520, three_or_more_children: 19520}
+  2022:
+    single: {no_children: 9160, one_child: 20130, two_children: 20130, three_or_more_children: 20130}
+    married_joint: {no_children: 15290, one_child: 26260, two_children: 26260, three_or_more_children: 26260}
+    head_of_household: {no_children: 9160, one_child: 20130, two_children: 20130, three_or_more_children: 20130}
+  2023:
+    single: {no_children: 9800, one_child: 21560, two_children: 21560, three_or_more_children: 21560}
+    married_joint: {no_children: 16370, one_child: 28120, two_children: 28120, three_or_more_children: 28120}
+    head_of_household: {no_children: 9800, one_child: 21560, two_children: 21560, three_or_more_children: 21560}
+  2024:
+    single: {no_children: 10330, one_child: 22720, two_children: 22720, three_or_more_children: 22720}
+    married_joint: {no_children: 17250, one_child: 29640, two_children: 29640, three_or_more_children: 29640}
+    head_of_household: {no_children: 10330, one_child: 22720, two_children: 22720, three_or_more_children: 22720}
+  2025:
+    single: {no_children: 10620, one_child: 23350, two_children: 23350, three_or_more_children: 23350}
+    married_joint: {no_children: 17730, one_child: 30470, two_children: 30470, three_or_more_children: 30470}
+    head_of_household: {no_children: 10620, one_child: 23350, two_children: 23350, three_or_more_children: 23350}
+  2026:
+    single: {no_children: 10860, one_child: 23890, two_children: 23890, three_or_more_children: 23890}
+    married_joint: {no_children: 18140, one_child: 31160, two_children: 31160, three_or_more_children: 31160}
+    head_of_household: {no_children: 10860, one_child: 23890, two_children: 23890, three_or_more_children: 23890}

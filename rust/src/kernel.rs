@@ -2,8 +2,6 @@
 //! choice and the state-tax feedback passes for every household, in one
 //! plugin call.
 
-use std::path::Path;
-
 use polars::prelude::*;
 use pyo3_polars::derive::polars_expr;
 use rayon::prelude::*;
@@ -12,6 +10,7 @@ use serde::Deserialize;
 use crate::common::{struct_output, Inputs, Outputs};
 use crate::config::Config;
 use crate::federal::{Fed, Federal, Inp};
+use crate::params::ParamFiles;
 use crate::payroll::round_half_even;
 use crate::sales_tax::SalesTax;
 use crate::states::StateCalc;
@@ -101,7 +100,7 @@ struct Row {
 
 impl Context {
     fn load(config: &Config, year: i64, codes: Vec<i64>) -> Result<Self, String> {
-        let root = Path::new(&config.parameters_root);
+        let root = &ParamFiles::new(&config.parameters_root, config.overrides.get(&year));
         Ok(Self {
             federal: Federal::load(root, year)?,
             sales: SalesTax::load(root, year)?,

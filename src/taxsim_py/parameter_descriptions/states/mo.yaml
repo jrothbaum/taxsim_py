@@ -1,0 +1,2 @@
+brackets: {description: "Rate schedule, [start of bracket, rate]"}
+bracket_inflation: {description: "Index applied to the bracket starts", unit: multiplier}

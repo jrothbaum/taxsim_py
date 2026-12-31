@@ -4,7 +4,7 @@ Tax calculations are split into policy data and calculation mechanics.
 
 ## Policy data
 
-All values set by tax law live under `src/taxsim_py/parameters/` in YAML or CSV files: rates,
+All values set by tax law live under `src/taxsim_py/parameters/` in YAML files: rates,
 thresholds, caps, exemptions, phaseouts, and year-specific adjustment factors.
 Values are keyed by the first year they apply and forward-filled by
 `resolve_year`, so a value is repeated only when it changes; `null` marks the
@@ -12,6 +12,16 @@ year a provision ended. Parameter names describe the concept, never a year.
 Adding a tax year should normally need parameter edits and test cases; change a
 calculator only when the shape of the law changes (see
 [Updating the Tax Law](updating.md)).
+
+A caller's changes (`calculate_taxes(parameters=...)`) are checked by
+`engine.parameters.ParameterOverrides` before anything is calculated. While a tax
+year is calculated, `schema.overridden` puts that year's changed entries in front
+of the files, so calculators read them like any other value; the compiled engine
+receives the same entries by year. `load_yaml` therefore returns a view that must be
+read at calculation time: a value copied from it when a module is imported does not
+see changes. `parameter_catalog.yaml` lists the years in which calculations read each
+parameter, and is what makes a change that could have no effect an error
+(`scripts/build_parameter_catalog.py`).
 
 ## Calculators
 

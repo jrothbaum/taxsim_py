@@ -5,7 +5,7 @@ from __future__ import annotations
 import polars as pl
 
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
-from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, federal_eitc
+from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, eitc_schedule, federal_eitc
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
@@ -26,7 +26,6 @@ from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, reso
 
 MT_PARAMS = load_yaml(PARAMETERS_ROOT / "states" / "mt" / "income_tax.yaml")
 CAPITAL_GAINS_PARAMS = load_yaml(PARAMETERS_ROOT / "national" / "capital_gains.yaml")
-FEDERAL_EITC_PARAMS = pl.read_csv(PARAMETERS_ROOT / "national" / "eitc.csv")
 FEDERAL_EITC_MISC = load_yaml(PARAMETERS_ROOT / "national" / "eitc_misc.yaml")
 
 
@@ -396,7 +395,7 @@ def compute_mt_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         status = pl.col("filing_status")
         nkids = pl.col("dep18").clip(0, 3)
         disqy = capgn.clip(0, None) + pl.col("dividends") + pl.col("intrec") + pl.col("otherprop").clip(0, None)
-        eitc_params = FEDERAL_EITC_PARAMS.filter(pl.col("year") == y)
+        eitc_params = eitc_schedule(y)
         dylim = float(resolve_year(FEDERAL_EITC_MISC["dylim"], y))
 
         def spouse_credit(earned: pl.Expr) -> pl.Expr:

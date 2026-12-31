@@ -1,0 +1,2 @@
+personal_exemption: {description: "Personal exemption: joint and head-of-household returns, and other returns", unit: dollars}
+dependent_exemption_flat: {description: "Exemption per dependent through 2006", unit: dollars}

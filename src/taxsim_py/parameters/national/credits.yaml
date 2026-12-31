@@ -1,4 +1,4 @@
-# Federal credits other than the EITC (eitc.csv, eitc_misc.yaml).
+# Federal credits other than the EITC (eitc.yaml, eitc_misc.yaml).
 #
 # Sources: 1987-2021 NBER TAXSIM (`law87`); 2022 on, Internal Revenue Code
 # sections 21, 24, 6428 and 6428B, Form 1040 instructions and Revenue

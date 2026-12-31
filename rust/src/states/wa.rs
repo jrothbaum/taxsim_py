@@ -1,8 +1,7 @@
 //! Washington: no income tax, but the refundable Working Families Tax Credit
 //! (statutory mode; port of `calculators.states.wa`).
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::trace::Trace;
 use crate::federal::{Fed, Inp};
 use crate::params::{get, load, num, Fs, YearParams};
@@ -15,7 +14,7 @@ pub struct WaParams {
 }
 
 impl WaParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "states/wa/income_tax.yaml")?;
         let p = YearParams::new(&doc, year);
         if !p.in_effect("working_families_credit_amount")? {

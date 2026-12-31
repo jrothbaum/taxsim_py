@@ -1,7 +1,6 @@
 //! Minnesota income tax (port of `calculators.states.mn`).
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use serde_yaml::Value;
 
 use crate::common::Brackets;
@@ -259,7 +258,7 @@ fn kind(v: &Value, y: i64) -> Result<Kind, String> {
 }
 
 impl MnParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "states/mn/income_tax.yaml")?;
         law_year_is_exact(root, &doc, year)?;
         let capital_gains = load(root, "national/capital_gains.yaml")?;

@@ -1,0 +1,3 @@
+description: Federal deduction for state general sales tax, used in place of state income tax when larger.
+source: NBER TAXSIM (saletx), from the IRS optional sales tax tables
+coefficients: {description: "Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))", unit: coefficients}

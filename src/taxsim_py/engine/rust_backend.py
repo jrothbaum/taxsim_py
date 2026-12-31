@@ -42,6 +42,7 @@ from taxsim_py.engine.detail import (
     state_detail,
 )
 from taxsim_py.engine.inputs import with_input_defaults
+from taxsim_py.engine.parameters import ParameterOverrides
 from taxsim_py.engine.schema import PARAMETERS_ROOT
 from taxsim_py.engine.variables import Requested, reported
 
@@ -96,6 +97,7 @@ def expression(
     columns: Sequence[str] = (*_INPUTS, *_OPTIONAL_INPUTS),
     marginal: int | str | None = None,
     outputs: Sequence[str] = (),
+    overrides: ParameterOverrides | None = None,
 ) -> pl.Expr:
     """The compiled calculator as an expression: a struct of the output columns.
 
@@ -105,8 +107,11 @@ def expression(
     `columns` are the input columns, which must exist, hold no nulls and be numeric.
     `outputs` adds struct fields by name: federal results (the plugin's `trace::FEDERAL_FIELDS`)
     or values a calculation records under the Python engine's column name; 0 where none does.
+    `overrides` are the caller's parameter changes.
     """
-    config = dict(parameters_root=str(PARAMETERS_ROOT), outputs=list(outputs))
+    config = dict(
+        parameters_root=str(PARAMETERS_ROOT), outputs=list(outputs), overrides=overrides.for_rust() if overrides else {}
+    )
     inputs = list(columns)
     if isinstance(year, str):
         config["year_column"] = year
@@ -145,6 +150,7 @@ def lazy_taxes(
     taxsim_names: bool = False,
     behavior: BehaviorProfile | None = None,
     requested: Requested = Requested(),
+    overrides: ParameterOverrides | None = None,
 ) -> pl.LazyFrame:
     """The input frame plus the output columns, as a lazy plan for the compiled calculator.
 
@@ -152,7 +158,8 @@ def lazy_taxes(
     calculation; only then does the plugin see them. The plan streams. `marginal` is one
     marginal-rate code for every row, or `marginal_values` an expression for each row's code.
     `detail` adds the detailed outputs (`engine.detail`), renamed to TAXSIM's labels with
-    `taxsim_names`. `requested` adds the values `calculate_taxes(outputs=...)` asks for.
+    `taxsim_names`. `requested` adds the values `calculate_taxes(outputs=...)` asks for;
+    `overrides` are the parameter changes of `calculate_taxes(parameters=...)`.
     """
     names = lf.collect_schema().names()
     year_expr = pl.lit(int(year)) if year is not None else pl.col(year_column).cast(pl.Int64)
@@ -176,7 +183,8 @@ def lazy_taxes(
     extra = [state_expr.alias("state"), year_expr.alias(_YEAR)]
     if marginal_values is not None:
         extra.append(marginal_values.fill_null(0).cast(pl.Int64).alias(_MARGINAL))
-    wide = with_input_defaults(wide.with_columns(extra), year_expr)
+    age_limits = overrides.by_year("national/dependent_ages.yaml") if overrides else {}
+    wide = with_input_defaults(wide.with_columns(extra), year_expr, age_limits)
     wide = wide.with_columns(
         pl.struct(pl.col("mstat"), pl.col(_YEAR)).map_batches(check, return_dtype=pl.Int64, is_elementwise=True).alias("mstat")
     )
@@ -188,7 +196,7 @@ def lazy_taxes(
     sources = detail_sources() if any_detail else ()
     # Every value is asked of the plugin by name; it reports its main outputs regardless.
     wanted = dict.fromkeys((*output_columns, *year_outputs.values(), *requested.calculated, *sources))
-    computed = wide.with_columns(expression(_YEAR, inputs, code, list(wanted)).alias(_RESULT))
+    computed = wide.with_columns(expression(_YEAR, inputs, code, list(wanted), overrides).alias(_RESULT))
     detail_names: list[str] = []
     asked: dict[str, pl.Expr] = {
         name: reported(name, pl.col(_RESULT).struct.field(name), pl.col(_YEAR), pl.col("state"))

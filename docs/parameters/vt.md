@@ -1,0 +1,63 @@
+# VT parameters
+
+See [Changing the law](index.md) for how to use these names.
+
+## `states/vt`
+
+Vermont personal income tax.
+
+Source: 1977-2021 NBER TAXSIM (`vttax`); 2022 on, 32 V.S.A. Chapter 151, IN-111 instructions and PolicyEngine-US `gov.states.vt.tax.income`.
+
+| Name | Description | Unit | Years | Value in the last year | Source |
+|---|---|---|---|---|---|
+| `minimum_tax_agi` | Federal AGI above which the minimum tax applies | dollars | 2018-2026 | 150000.0 |  |
+| `social_security_exemption_range` | From 2018 taxable Social Security is exempt, phased out over the range of federal AGI above the start. |  | 2018-2026 | 10000.0 |  |
+| `low_income_credit_income` | Low income credit through 1990: a share of tax by tax (interpolated) for household income at most the limit; 1977 only for taxpayers 65 or older with household income below the aged limit. |  | 1978-1990 | 7000.0 |  |
+| `renter_rebate_rent_share` | From 1995 renters only, on Vermont household income: a share of rent over a share of income (interpolated), none above the income limit. 1995-1997 only for taxpayers 65 or older, up to the maximum through the full limit, then reduced by half the excess. |  | 1995-2026 | 0.21 |  |
+| `renter_rebate_income_limit` | From 1995 renters only, on Vermont household income: a share of rent over a share of income (interpolated), none above the income limit. 1995-1997 only for taxpayers 65 or older, up to the maximum through the full limit, then reduced by half the excess. |  | 1995-2026 | 47000 |  |
+| `renter_income_investment_threshold` | Vermont household income counts interest and dividends above this again. |  | 1995-2026 | 10000 |  |
+| `federal_tax_share` | Through 2000: a share of federal tax (regular tax plus minimum tax, less the federal child care credit and, from 1987, the credit for the elderly); 1991-1993 a schedule on that federal tax. |  | 1977-1990, 1994-2000 | 0.24 |  |
+| `low_income_credit_share` | Low income credit through 1990: a share of tax by tax (interpolated) for household income at most the limit; 1977 only for taxpayers 65 or older with household income below the aged limit. |  | 1977-1990 | [[52, 1.0], [68, 0.9], [84, 0.8], [99, 0.7], [115, 0.6], [13... |  |
+| `low_income_credit_aged_income` | Low income credit through 1990: a share of tax by tax (interpolated) for household income at most the limit; 1977 only for taxpayers 65 or older with household income below the aged limit. |  | 1977 | 6000.0 |  |
+| `child_care_rate` | Child care credit: a share of the federal credit (nonrefundable), or from 2003 the refundable share at federal AGI up to the limit. From 2022 the full refundable share for everyone and no nonrefundable credit (32 V.S.A. 5828c, Schedule IN-112). |  | 1977-2021 | 0.24 |  |
+| `property_rebate.rent_share` | Homeowner/renter rebate (refundable) through 1994 for taxpayers 65 or older: property tax plus a share of rent over a share of household income (interpolated), up to a maximum, below any income limit. |  | 1977-1994 | 0.2 |  |
+| `property_rebate.max` | Homeowner/renter rebate (refundable) through 1994 for taxpayers 65 or older: property tax plus a share of rent over a share of household income (interpolated), up to a maximum, below any income limit. |  | 1977-1994 | 1350 |  |
+| `property_rebate.table` | Homeowner/renter rebate (refundable) through 1994 for taxpayers 65 or older: property tax plus a share of rent over a share of household income (interpolated), up to a maximum, below any income limit. |  | 1977-1994 | [[4000, 0.035], [8000, 0.04], [12000, 0.045], [1e+20, 0.05]] |  |
+| `telephone_credit` | Telephone credit 1986-2021 for households below an income limit (taxpayers 65 or older from 1986, others from 2000). |  | 1986-2021 | 111.0 |  |
+| `telephone_credit_aged_income_limit` | Telephone credit 1986-2021 for households below an income limit (taxpayers 65 or older from 1986, others from 2000). |  | 1986-2021 | 28035 |  |
+| `eitc_rate` | Earned income credit from 1988: a share of the federal credit; from 2025 `eitc_childless_rate` for filers with no child dependents. |  | 1988-2026 | 0.38 |  |
+| `property_rebate.income_limit` | Homeowner/renter rebate (refundable) through 1994 for taxpayers 65 or older: property tax plus a share of rent over a share of household income (interpolated), up to a maximum, below any income limit. |  | 1990-1994 | 45000.01 |  |
+| `federal_tax_brackets` | Through 2000: a share of federal tax (regular tax plus minimum tax, less the federal child care credit and, from 1987, the credit for the elderly); 1991-1993 a schedule on that federal tax. |  | 1991-1993 | [[0, 0.28], [3400, 0.31], [13100, 0.34]] |  |
+| `renter_rebate_table` | From 1995 renters only, on Vermont household income: a share of rent over a share of income (interpolated), none above the income limit. 1995-1997 only for taxpayers 65 or older, up to the maximum through the full limit, then reduced by half the excess. |  | 1995-2026 | [[10000, 0.02], [25000, 0.045], [1e+20, 0.05]] |  |
+| `renter_rebate_aged_cap.max` | From 1995 renters only, on Vermont household income: a share of rent over a share of income (interpolated), none above the income limit. 1995-1997 only for taxpayers 65 or older, up to the maximum through the full limit, then reduced by half the excess. |  | 1995-1997 | 1500 |  |
+| `renter_rebate_aged_cap.full_limit` | From 1995 renters only, on Vermont household income: a share of rent over a share of income (interpolated), none above the income limit. 1995-1997 only for taxpayers 65 or older, up to the maximum through the full limit, then reduced by half the excess. |  | 1995-1997 | 44000 |  |
+| `telephone_credit_income_limit` | Telephone credit 1986-2021 for households below an income limit (taxpayers 65 or older from 1986, others from 2000). |  | 2000-2021 | 24030.0 |  |
+| `brackets.single` | From 2001, [start of bracket, rate] on federal (from 2018 Vermont) taxable income, thresholds times `bracket_index`; separate returns use the married table at twice their income, halved. 2022 on: 32 V.S.A. 5822; source PolicyEngine-US gov.states.vt.tax.income.rates. |  | 2001-2026 | [[0, 0.0335], [50500, 0.066], [122400, 0.076], [255350, 0.08... |  |
+| `brackets.head_of_household` | From 2001, [start of bracket, rate] on federal (from 2018 Vermont) taxable income, thresholds times `bracket_index`; separate returns use the married table at twice their income, halved. 2022 on: 32 V.S.A. 5822; source PolicyEngine-US gov.states.vt.tax.income.rates. |  | 2001-2026 | [[0, 0.0335], [67700, 0.066], [174850, 0.076], [283100, 0.08... |  |
+| `brackets.married` | From 2001, [start of bracket, rate] on federal (from 2018 Vermont) taxable income, thresholds times `bracket_index`; separate returns use the married table at twice their income, halved. 2022 on: 32 V.S.A. 5822; source PolicyEngine-US gov.states.vt.tax.income.rates. |  | 2001-2026 | [[0, 0.0335], [84350, 0.066], [203950, 0.076], [310850, 0.08... |  |
+| `bracket_index` | From 2001, [start of bracket, rate] on federal (from 2018 Vermont) taxable income, thresholds times `bracket_index`; separate returns use the married table at twice their income, halved. 2022 on: 32 V.S.A. 5822; source PolicyEngine-US gov.states.vt.tax.income.rates. |  | 2001-2026 | 1.0 |  |
+| `capital_gain_exclusion_share` | Capital gain exclusion: the share of net gain (2002-2007), limited to the share of federal taxable income (from 2008); 2010 at most the cap; from 2011 the larger of the floor (at most the gain) and the share. |  | 2002-2026 | 0.4 |  |
+| `child_care_refundable_rate` | Child care credit: a share of the federal credit (nonrefundable), or from 2003 the refundable share at federal AGI up to the limit. From 2022 the full refundable share for everyone and no nonrefundable credit (32 V.S.A. 5828c, Schedule IN-112). |  | 2003-2021 | 0.5 |  |
+| `child_care_refundable_agi.married_joint` | Child care credit: a share of the federal credit (nonrefundable), or from 2003 the refundable share at federal AGI up to the limit. From 2022 the full refundable share for everyone and no nonrefundable credit (32 V.S.A. 5828c, Schedule IN-112). |  | 2003-2021 | 39999.0 |  |
+| `child_care_refundable_agi.other` | Child care credit: a share of the federal credit (nonrefundable), or from 2003 the refundable share at federal AGI up to the limit. From 2022 the full refundable share for everyone and no nonrefundable credit (32 V.S.A. 5828c, Schedule IN-112). |  | 2003-2021 | 29999.0 |  |
+| `capital_gain_exclusion_cap` | Capital gain exclusion: the share of net gain (2002-2007), limited to the share of federal taxable income (from 2008); 2010 at most the cap; from 2011 the larger of the floor (at most the gain) and the share. |  | 2010 | 2500.0 |  |
+| `capital_gain_exclusion_floor` | Capital gain exclusion: the share of net gain (2002-2007), limited to the share of federal taxable income (from 2008); 2010 at most the cap; from 2011 the larger of the floor (at most the gain) and the share. |  | 2011-2026 | 5000.0 |  |
+| `itemized_addback_multiple` | 2015-2017 addback for federal itemizers: state income tax, and itemized deductions other than charity and state tax above this multiple of the standard deduction. |  | 2015-2017 | 2.5 |  |
+| `minimum_tax_share` | From 2018 tax is at least this share of federal AGI above the threshold. |  | 2018-2026 | 0.03 |  |
+| `social_security_exemption_start.married_joint` | From 2018 taxable Social Security is exempt, phased out over the range of federal AGI above the start. |  | 2018-2026 | 70000.0 |  |
+| `social_security_exemption_start.other` | From 2018 taxable Social Security is exempt, phased out over the range of federal AGI above the start. |  | 2018-2026 | 55000.0 |  |
+| `standard_deduction.single` | From 2018 (married filing separately uses the single amount). |  | 2018-2026 | 7800.0 |  |
+| `standard_deduction.head_of_household` | From 2018 (married filing separately uses the single amount). |  | 2018-2026 | 11700.0 |  |
+| `standard_deduction.married_joint` | From 2018 (married filing separately uses the single amount). |  | 2018-2026 | 15600.0 |  |
+| `standard_deduction_aged_addition` | From 2018, additional standard deduction per taxpayer 65 or older. |  | 2018-2026 | 1250 |  |
+| `exemption_amount` | From 2018, exemption per federal exemption. |  | 2018-2026 | 5400 |  |
+| `charity_credit.rate` | From 2018, a share of charitable contributions up to the cap. |  | 2018-2026 | 0.05 |  |
+| `charity_credit.cap` | From 2018, a share of charitable contributions up to the cap. |  | 2018-2026 | 20000.0 |  |
+| `child_care_full_refundable_rate` | Child care credit: a share of the federal credit (nonrefundable), or from 2003 the refundable share at federal AGI up to the limit. From 2022 the full refundable share for everyone and no nonrefundable credit (32 V.S.A. 5828c, Schedule IN-112). |  | 2022-2026 | 0.72 |  |
+| `child_tax_credit.amount` | From 2022, child tax credit per child under the age limit (32 V.S.A. 5830f), less the reduction amount per increment (or part) of federal AGI above the start. |  | 2022-2026 | 1000.0 | PolicyEngine-US gov.states.vt.tax.income.credits.ctc. |
+| `child_tax_credit.reduction_start` | From 2022, child tax credit per child under the age limit (32 V.S.A. 5830f), less the reduction amount per increment (or part) of federal AGI above the start. |  | 2022-2026 | 125000.0 | PolicyEngine-US gov.states.vt.tax.income.credits.ctc. |
+| `child_tax_credit.reduction_amount` | From 2022, child tax credit per child under the age limit (32 V.S.A. 5830f), less the reduction amount per increment (or part) of federal AGI above the start. |  | 2022-2026 | 20.0 | PolicyEngine-US gov.states.vt.tax.income.credits.ctc. |
+| `child_tax_credit.reduction_increment` | From 2022, child tax credit per child under the age limit (32 V.S.A. 5830f), less the reduction amount per increment (or part) of federal AGI above the start. |  | 2022-2026 | 1000.0 | PolicyEngine-US gov.states.vt.tax.income.credits.ctc. |
+| `child_tax_credit.age_limit` | From 2022, child tax credit per child under the age limit (32 V.S.A. 5830f), less the reduction amount per increment (or part) of federal AGI above the start. |  | 2022-2026 | 7 | PolicyEngine-US gov.states.vt.tax.income.credits.ctc. |
+| `child_care_contribution_rate` | Child care contribution (Act 76 of 2023) on net self-employment earnings: half rate in 2024, full from 2025. |  | 2024-2026 | 0.0011 |  |
+| `eitc_childless_rate` | Earned income credit from 1988: a share of the federal credit; from 2025 `eitc_childless_rate` for filers with no child dependents. |  | 2025-2026 | 1.0 |  |

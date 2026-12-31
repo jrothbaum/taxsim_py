@@ -1,0 +1,1 @@
+capital_gains_deduction_floor: {description: "Capital gains up to this amount are deducted in full", unit: dollars}

@@ -2,8 +2,7 @@
 //! `taxsim_py.calculators.federal`): AGI, deductions, regular tax, AMT,
 //! credits and `fiitax`. Parameters come straight from the YAML files.
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use serde_yaml::Value;
 
 use crate::analytic_rate::{self, AnalyticParams};
@@ -374,26 +373,30 @@ pub struct FedParams {
     analytic: Option<AnalyticParams>,
 }
 
-pub fn read_eitc(root: &Path, year: i64) -> Result<[[Option<EitcRow>; 4]; 4], String> {
-    let path = root.join("national/eitc.csv");
-    let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+/// The EITC schedule of `year` by filing status and number of children (0-3).
+pub fn read_eitc(root: &ParamFiles, year: i64) -> Result<[[Option<EitcRow>; 4]; 4], String> {
+    const CHILDREN: [&str; 4] = ["no_children", "one_child", "two_children", "three_or_more_children"];
+    let doc = load(root, "national/eitc.yaml")?;
+    let p = YearParams::new(&doc, year);
     let mut rows = [[None; 4]; 4];
-    for line in text.lines().skip(1) {
-        let f: Vec<&str> = line.split(',').collect();
-        if f.len() < 7 || f[0].parse::<i64>().ok() != Some(year) {
-            continue;
+    let starts = p.value("phaseout_start", &[])?;
+    for (status, key) in params::STATUS_KEYS.iter().enumerate() {
+        // Statuses without a schedule (married separate) receive no credit.
+        let Some(start) = starts.get(*key) else { continue };
+        for (children, name) in CHILDREN.iter().enumerate() {
+            rows[status][children] = Some(EitcRow {
+                rate_in: p.num_at("phase_in_rate", &[name])?,
+                max_credit: p.num_at("max_credit", &[name])?,
+                phaseout_start: num(params::get(start, name)?)?,
+                rate_out: p.num_at("phaseout_rate", &[name])?,
+            });
         }
-        let status = params::STATUS_KEYS.iter().position(|k| *k == f[2]).ok_or("unknown filing status in eitc.csv")?;
-        let children: usize = f[1].parse().map_err(|_| "bad num_children in eitc.csv")?;
-        let parse = |s: &str| s.parse::<f64>().map_err(|_| format!("bad number in eitc.csv: {s}"));
-        rows[status][children] =
-            Some(EitcRow { rate_in: parse(f[3])?, max_credit: parse(f[4])?, phaseout_start: parse(f[5])?, rate_out: parse(f[6])? });
     }
     Ok(rows)
 }
 
 impl FedParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let inc_doc = load(root, "national/income_tax.yaml")?;
         let itm_doc = load(root, "national/itemized.yaml")?;
         let pe_doc = load(root, "national/personal_exemption.yaml")?;
@@ -1655,7 +1658,7 @@ pub struct Federal {
 }
 
 impl Federal {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let era = if year >= 1987 {
             Era::Modern(FedParams::load(root, year)?)
         } else if year >= 1977 {

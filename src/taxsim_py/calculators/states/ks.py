@@ -221,7 +221,7 @@ def compute_ks_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         max_qualifying_persons = ccc_p.num("max_qualifying_persons")
         max_expense_per_person = ccc_p.num("max_expense_per_person")
         ccc_rate = child_care_credit_rate(pl.col("agi"), ccc_p.value("rate"), round_up=effective_year >= 2024)
-        num_qualifying_persons = pl.col("dep13").clip(0, max_qualifying_persons)
+        num_qualifying_persons = pl.col("dep13").cast(pl.Float64).clip(0, max_qualifying_persons)
         qualifying_expense = pl.col("childcare").clip(0, num_qualifying_persons * max_expense_per_person)
         ccc_earned_income_cap = pl.when(is_joint).then(
             pl.min_horizontal(pl.col("pwages"), pl.col("swages"))

@@ -1,0 +1,50 @@
+description: Federal regular income tax, 1987 on.
+source: {1960: "NBER TAXSIM (law87)", 2022: "Internal Revenue Code, IRS Revenue Procedures and Form 1040 instructions; checked against PolicyEngine-US"}
+brackets:
+  description: Income tax rate schedule by filing status, as [start of bracket, rate] rows. Married filing separately uses the joint schedule with every threshold halved.
+  unit: "[dollars, rate] rows"
+  source: {2024: "Rev. Proc. 2023-34", 2025: "Rev. Proc. 2024-40"}
+standard_deduction:
+  description: Basic standard deduction. Married filing separately gets half the joint amount.
+  unit: dollars
+  source: {2025: "P.L. 119-21 (OBBBA)"}
+standard_deduction_real_property_tax_cap: {description: Most real property tax a non-itemizer may add to the standard deduction (twice this on a joint return), unit: dollars per taxpayer}
+aged_standard_deduction: {description: Additional standard deduction per taxpayer 65 or older. Married filing separately uses the joint amount., unit: dollars per person}
+dependent_standard_deduction:
+  description: Standard deduction of a filer claimed as someone else's dependent, the greater of a minimum and earned income plus an addition, up to the regular amount.
+  minimum: {description: Smallest standard deduction of a filer claimed as a dependent, unit: dollars}
+  earned_income_addition: {description: Amount added to earned income in a dependent filer's standard deduction, unit: dollars}
+  taxsim_minimum: {description: The minimum TAXSIM uses where it differs from the published one, unit: dollars}
+  taxsim_taxable_income_minimum: {description: The second minimum TAXSIM applies to a dependent filer in taxable income, unit: dollars}
+qbi_deduction_rate: {description: Qualified business income deduction as a share of business income, unit: rate}
+qbi_phase_in_start: {description: Taxable income at which professional-service income starts to lose the qualified business income deduction, unit: dollars}
+qbi_phase_in_end: {description: Taxable income at which professional-service income has lost the whole qualified business income deduction, unit: dollars}
+qbi_taxsim_phase_in_start: {description: TAXSIM's start of the qualified business income phase-in, unit: dollars}
+qbi_taxsim_phase_in_width: {description: Width of the phase-in in TAXSIM's qualified business income deduction, unit: dollars}
+exemption_surtax_rate: {description: 1988-1996 surtax that recaptured personal exemptions, as a rate on taxable income over the threshold (personal_exemption.exemption_surtax_threshold), unit: rate}
+exemption_surtax_cap_share: {description: Largest exemption surtax as a share of personal exemptions, unit: share}
+bubble_surtax_threshold: {description: Taxable income above which the 1988-1990 surtax recaptured the benefit of the 15% bracket, unit: dollars}
+bubble_surtax_cap: {description: Largest 1988-1990 surtax recapturing the 15% bracket, unit: dollars}
+bubble_surtax_rate: {description: Rate of the 1988-1990 surtax recapturing the 15% bracket, unit: rate}
+unemployment_exclusion:
+  description: Unemployment compensation excluded from income, 2009 per return and 2020 per spouse.
+  per_return: {description: Unemployment compensation excluded per return, unit: dollars}
+  per_spouse: {description: Unemployment compensation excluded per spouse, unit: dollars per person}
+  agi_limit: {description: AGI (before unemployment compensation) at which the exclusion is lost, unit: dollars}
+elderly_credit:
+  description: Credit for the elderly, a rate on a base amount less nontaxable Social Security and a share of AGI over a threshold.
+  rate: {description: Rate of the credit for the elderly, unit: rate}
+  agi_share: {description: Share of AGI over the threshold that reduces the base of the credit for the elderly, unit: share}
+  base: {description: Base amount of the credit for the elderly, with one or two people 65 or older, unit: dollars}
+  agi_threshold: {description: AGI above which the credit for the elderly falls, with one or two people 65 or older, unit: dollars}
+senior_deduction:
+  description: Senior deduction for each taxpayer 65 or older, not on separate returns. It does not lower AGI.
+  source: P.L. 119-21 sec. 70103
+  amount: {description: Senior deduction per taxpayer 65 or older, unit: dollars per person}
+  phaseout_rate: {description: Share of AGI over the threshold by which each person's senior deduction falls, unit: rate}
+  phaseout_threshold: {description: AGI above which the senior deduction falls, for joint and other returns, unit: dollars}
+excess_business_loss:
+  description: Limit on net business losses deducted against other income (Form 461).
+  source: {2021: "IRC 461(l), Form 461", 2026: "Rev. Proc. 2025-32 sec. 4.31"}
+  threshold: {description: Largest net business loss allowed (twice this on a joint return), unit: dollars}
+  taxsim_threshold: {description: TAXSIM's largest net business loss allowed, unit: dollars}

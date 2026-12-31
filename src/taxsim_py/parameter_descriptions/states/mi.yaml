@@ -1,0 +1,2 @@
+dependent_exemption: {description: "Additional exemption per dependent child, through 2011", unit: dollars}
+special_exemption_ui_share: {description: "Share of AGI that unemployment compensation must reach for a special exemption", unit: share}

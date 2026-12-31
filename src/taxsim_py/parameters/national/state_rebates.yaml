@@ -15,8 +15,10 @@
 az:
   # Arizona Family Tax Rebate.
   2023: {per_child: 250, maximum_children: 99, per_other_dependent: 100, requires_tax: true}
+  2024: null
 co:
   2022: {per_filer: 750}
+  2023: null
 ct:
   # Connecticut child tax rebate, reduced by 10% of AGI over the limit per $1,000.
   2022:
@@ -24,33 +26,46 @@ ct:
     maximum_children: 3
     agi_limit: {single: 100000, married_joint: 200000, head_of_household: 160000, married_separate: 100000}
     phaseout_per_1000: 0.1
+  2023: null
 de:
   2022: {per_filer: 300}
+  2023: null
 ga:
   2022: {per_filer: 250, head_of_household: 375, limit_to_tax_before_credits: true}
   2023: {per_filer: 250, head_of_household: 375, limit_to_tax_before_credits: true}
   2024: {per_filer: 250, head_of_household: 375, limit_to_tax_before_credits: true}
+  2025: null
 hi:
   # Hawaii: per person, larger below the AGI limit.
   2022: {per_person: 300, per_person_high_income: 100, agi_limit_per_filer: 100000}
+  2023: null
 id:
   2021: {components: [{per_person: 50, tax_share: 0.09}]}
   2022: {components: [{per_person: 75, tax_share: 0.12}, {per_person: 300, tax_share: 0.10}]}
+  2023: null
 il:
   # Illinois: per filer and per dependent (at most `dependent_maximum` in all).
   2022: {per_filer: 50, per_dependent: 100, dependent_maximum: 300, agi_limit_per_filer: 200000}
+  2023: null
 in:
   2022: {per_filer: 325}
+  2023: null
 me:
   2022: {per_return: 850, agi_limit_per_filer: 100000, head_of_household_agi_limit: 150000}
+  2023: null
 ma:
   2022: {tax_share: 0.14031}
+  2023: null
 ri:
   # Rhode Island child tax rebate.
   2022: {per_child: 250, maximum_children: 3, agi_limit_per_filer: 100000}
+  2023: null
 va:
   2022: {per_filer: 250, limit_to_tax: true}
+  2023: null
   2025: {per_filer: 200, limit_to_tax: true}
+  2026: null
 nm:
   # New Mexico 2022 rebate: head of household doubles the single amount.
   2022: {per_filer: 500, head_of_household: 1000, married_separate: 1000, agi_limit_per_filer: 75000}
+  2023: null

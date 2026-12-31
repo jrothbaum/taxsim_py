@@ -2,12 +2,11 @@
 //! resolver compares with state income tax (port of
 //! `engine.sales_tax.state_sales_tax_deduction`).
 
+use crate::params::ParamFiles;
 use std::collections::HashMap;
-use std::path::Path;
-
 use serde_yaml::Value;
 
-use crate::params::{get, load, num};
+use crate::params::{get, load, num, resolve_year};
 
 pub struct SalesTax {
     active: bool,
@@ -17,7 +16,7 @@ pub struct SalesTax {
 }
 
 impl SalesTax {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "national/sales_tax_deduction.yaml")?;
         let first_year = num(get(&doc, "first_year")?)? as i64;
         if year < first_year {
@@ -32,11 +31,9 @@ impl SalesTax {
         };
         let deflation_year = year.min(xndxa.keys().filter_map(Value::as_i64).max().ok_or("empty xndxa")?);
         let factor = lookup(coefficient_year)? / lookup(deflation_year)?;
-        let table = get(&doc, "coefficients")?
+        let table = resolve_year(get(&doc, "coefficients")?, year)?
             .as_mapping()
-            .and_then(|m| m.get(Value::from(coefficient_year)))
-            .and_then(Value::as_mapping)
-            .ok_or_else(|| format!("no sales tax coefficients for {coefficient_year}"))?;
+            .ok_or_else(|| format!("no sales tax coefficients for {year}"))?;
         let mut coefficients = HashMap::new();
         for (code, triple) in table {
             let code = code

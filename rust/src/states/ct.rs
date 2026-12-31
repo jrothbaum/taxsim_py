@@ -1,7 +1,6 @@
 //! Connecticut income tax (port of `calculators.states.ct`).
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use crate::common::Brackets;
 use crate::states::Detail;
 use crate::trace::Trace;
@@ -182,7 +181,7 @@ fn stepped(table: &StepTable, fs: Fs, agi: f64) -> f64 {
 }
 
 impl CtParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "states/ct/income_tax.yaml")?;
         law_year_is_exact(root, &doc, year)?;
         let amt_doc = load(root, "national/amt.yaml")?;

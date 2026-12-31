@@ -1,0 +1,1 @@
+salt_cap: {description: "Limit on the property tax deduction (halved on separate returns)", unit: dollars}

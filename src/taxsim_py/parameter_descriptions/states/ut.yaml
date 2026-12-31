@@ -1,0 +1,1 @@
+salt_cap: {description: "Federal limit on state and local taxes, used to find the state income tax inside the federal itemized deduction (halved on separate returns)", unit: dollars}

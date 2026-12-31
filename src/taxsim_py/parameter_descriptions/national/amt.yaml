@@ -1,0 +1,15 @@
+description: Federal alternative minimum tax (AMT). AMT income is regular income without itemized deductions other than mortgage interest.
+source: {1960: "NBER TAXSIM (law87)", 2022: "IRC section 55, Form 6251 instructions and Revenue Procedures; checked against PolicyEngine-US"}
+exemption: {description: AMT exemption by filing status, unit: dollars}
+exemption_phaseout_threshold: {description: AMT income above which the exemption falls, unit: dollars}
+exemption_phaseout_rate: {description: Share of AMT income over the threshold by which the exemption falls, unit: rate, source: {2026: P.L. 119-21}}
+taxsim_exemption_phaseout_rate: {description: TAXSIM's AMT exemption phaseout rate, unit: rate}
+rate_breakpoint: {description: AMT income after the exemption at which the higher AMT rate starts (halved for married filing separately), unit: dollars}
+rate_below_breakpoint: {description: AMT rate up to the breakpoint, unit: rate}
+rate_above_breakpoint: {description: AMT rate above the breakpoint, unit: rate}
+separate_return_addback_threshold: {description: AMT income above which a separate return adds back part of the excess, unit: dollars}
+separate_return_addback_rate: {description: Share of AMT income over the threshold that a separate return adds back, up to the separate exemption, unit: rate}
+young_filer_exemption_addition: {description: Amount added to earned income to cap the AMT exemption of a dependent or young filer, unit: dollars, source: {2023: "Rev. Proc. 2022-38, 2023-34 and 2024-40, section .12"}}
+young_filer_age: {description: Age below which a filer's AMT exemption is capped by earned income, unit: years of age}
+cg_rate_15_ceiling: {description: Income at which the 15% rate on capital gains ends within the AMT, unit: dollars}
+gains_top_rate_addition: {description: Rate added to the 15% capital gains rate above its ceiling within the AMT, unit: rate}

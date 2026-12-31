@@ -1,0 +1,6 @@
+description: Age limits that turn the child ages age1-age3 into the numbers of children who qualify. They have no effect on rows without child ages.
+source: NBER TAXSIM
+child_care_age: {description: Age below which a child counts for the child care credit, unit: years of age}
+eitc_age: {description: Age below which a child counts for the earned income credit, unit: years of age}
+child_tax_credit_age: {description: Age below which a child counts for the child tax credit, unit: years of age}
+young_child_age: {description: Age below which a child counts as a young child, unit: years of age}

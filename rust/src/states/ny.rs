@@ -1,7 +1,6 @@
 //! New York income tax (port of `calculators.states.ny`).
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use serde_yaml::Value;
 
 use crate::common::Brackets;
@@ -261,7 +260,7 @@ fn tier_class(v: &Value) -> Result<TierClass, String> {
     })
 }
 
-fn eitc_law(root: &Path, law: i64) -> Result<EitcLaw, String> {
+fn eitc_law(root: &ParamFiles, law: i64) -> Result<EitcLaw, String> {
     let misc = load(root, "national/eitc_misc.yaml")?;
     Ok(EitcLaw {
         rows: read_eitc(root, law)?,
@@ -271,7 +270,7 @@ fn eitc_law(root: &Path, law: i64) -> Result<EitcLaw, String> {
 }
 
 impl NyParams {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let doc = load(root, "states/ny/income_tax.yaml")?;
         law_year_is_exact(root, &doc, year)?;
         let capital_gains = load(root, "national/capital_gains.yaml")?;

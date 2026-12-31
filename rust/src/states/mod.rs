@@ -4,8 +4,7 @@
 //! any provision it does not port, so Python keeps those years) and computes
 //! `siitax` from the household and the federal results.
 
-use std::path::Path;
-
+use crate::params::ParamFiles;
 use serde_yaml::Value;
 
 use crate::federal::{Fed, Inp};
@@ -113,7 +112,7 @@ pub enum StateCalc {
 }
 
 impl StateCalc {
-    pub fn load(root: &Path, year: i64, code: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64, code: i64) -> Result<Self, String> {
         match code {
             // No state, Florida, Nevada, South Dakota, Texas and Wyoming.
             0 | 10 | 29 | 42 | 44 | 51 => Ok(Self::Zero),
@@ -225,7 +224,7 @@ impl StateCalc {
 /// Python extrapolates a state's law (deflating inputs) past the last year it
 /// codes, or past TAXSIM's last state year when the state names none. The
 /// compiled calculators do not, so those years stay in Python.
-pub fn law_year_is_exact(root: &Path, state_doc: &Value, year: i64) -> Result<(), String> {
+pub fn law_year_is_exact(root: &ParamFiles, state_doc: &Value, year: i64) -> Result<(), String> {
     let through = match state_doc.get("law_coded_through") {
         Some(v) => num(v)? as i64,
         None => {
@@ -274,7 +273,7 @@ impl Detail {
 }
 
 /// TAXSIM's fixed adjustment added to the dividend input.
-pub fn dividend_adjustment(root: &Path) -> Result<f64, String> {
+pub fn dividend_adjustment(root: &ParamFiles) -> Result<f64, String> {
     let doc = load(root, "national/state_adjustments.yaml")?;
     num(crate::params::get(&doc, "household_income_dividend_adjustment")?)
 }
@@ -418,7 +417,7 @@ pub struct Socsec {
 }
 
 impl Socsec {
-    pub fn load(root: &Path, year: i64) -> Result<Self, String> {
+    pub fn load(root: &ParamFiles, year: i64) -> Result<Self, String> {
         let socsec = load(root, "national/state_socsec.yaml")?;
         let payroll = load(root, "national/payroll_tax.yaml")?;
         Ok(Self {

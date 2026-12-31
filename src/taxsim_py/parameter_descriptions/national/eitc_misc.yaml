@@ -1,0 +1,7 @@
+description: Federal earned income credit rules other than the schedule.
+source: {1960: NBER TAXSIM, 2022: "IRC section 32 and Revenue Procedures; checked against PolicyEngine-US"}
+dylim: {description: Investment income above which there is no earned income credit, unit: dollars, source: {2024: "Rev. Proc. 2023-34", 2025: "Rev. Proc. 2024-40"}}
+childless_minimum_age: {description: Youngest age at which a filer without qualifying children gets the earned income credit, unit: years of age}
+childless_aged_age: {description: Age above which a filer without qualifying children does not get the earned income credit, unit: years of age}
+loss_addback_share: {description: Share of business losses added back to the income that phases out the credit in 1996-2001, unit: share, source: "Pub. 596 for 1996; IRC 32(c)(5)(B)(iv) as amended in 1997"}
+taxsim_loss_addback_share: {description: TAXSIM's share of business losses added back to the income that phases out the credit, unit: share}

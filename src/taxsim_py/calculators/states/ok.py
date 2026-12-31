@@ -5,7 +5,7 @@ from __future__ import annotations
 import polars as pl
 
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
-from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, federal_eitc
+from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, eitc_schedule, federal_eitc
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
 from taxsim_py.engine.state import (
@@ -24,7 +24,6 @@ from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
 OK_PARAMS = load_yaml(PARAMETERS_ROOT / "states" / "ok" / "income_tax.yaml")
-FEDERAL_EITC_PARAMS = pl.read_csv(PARAMETERS_ROOT / "national" / "eitc.csv")
 FEDERAL_EITC_MISC = load_yaml(PARAMETERS_ROOT / "national" / "eitc_misc.yaml")
 
 
@@ -248,7 +247,7 @@ def compute_ok_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             eitc_base = pl.when(eligible).then(
                 federal_eitc(
                     earned, credit_agi, disqy, pl.col("filing_status"), nkids,
-                    FEDERAL_EITC_PARAMS.filter(pl.col("year") == law), float(resolve_year(FEDERAL_EITC_MISC["dylim"], law)),
+                    eitc_schedule(law), float(resolve_year(FEDERAL_EITC_MISC["dylim"], law)),
                 )
             ).otherwise(0.0)
         earncr = pl.when(fed_agi > 0).then(p.num("eitc_rate") * eitc_base * agi / fed_agi).otherwise(0.0)
