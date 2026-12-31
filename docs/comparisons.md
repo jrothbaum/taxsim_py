@@ -18,8 +18,8 @@ states with a wage income tax.
 ## Against TAXSIM
 
 In short: in TAXSIM mode, every CPS household of every state for every year 1977-2026 (4,206,050 state-year
-calculations) was checked against TAXSIM, and 1,864 differ in state tax by more than $1 (99.96% agree).
-Federal tax differs by more than $1 for 1,838 households, 1,272 of them in 1977-1986.
+calculations) was checked against TAXSIM, and 1,825 differ in state tax by more than $1 (99.96% agree).
+Federal tax differs by more than $1 for 1,832 households, 1,272 of them in 1977-1986.
 The state-by-state counts are in `docs/data/cps_full_state_check/summary.csv`.
 
 *TAXSIM mode* reproduces the executable, bugs included. *Statutory mode* follows the law, so it is expected to differ
