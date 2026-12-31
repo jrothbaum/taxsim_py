@@ -2,7 +2,11 @@
 
 `calculate_taxes(functions=...)` runs your own functions inside the calculation, for changes that
 [a parameter](parameters/index.md) cannot express: a new deduction or credit, a different phase-out,
-a tax in a state that has none. It works with the Python engine only, so pass `engine="python"`.
+a tax in a state that has none.
+
+Functions run in the Python engine, which is slower than the default one. When every function is
+[given by state](#choosing-the-states), only households in those states use it, and the rest are
+calculated as usual.
 
 ```python
 import polars as pl
@@ -15,9 +19,7 @@ households = pl.DataFrame({
 
 
 def tuition_deduction(df, year, parameters, context):
-    """Maryland deducts tuition, up to $5,000."""
-    if context.state != "MD":
-        return None
+    """Tuition is deducted, up to $5,000."""
     deduction = pl.col("tuition").clip(0, 5000)
     return {
         "tuition_deduction": deduction,
@@ -27,9 +29,8 @@ def tuition_deduction(df, year, parameters, context):
 
 calculate_taxes(
     households,
-    functions={Point.STATE_TAXABLE_INCOME: tuition_deduction},
+    functions={Point.STATE_TAXABLE_INCOME: {"MD": tuition_deduction}},   # in Maryland only
     outputs=["tuition_deduction"],
-    engine="python",
 )
 ```
 
@@ -50,6 +51,27 @@ Each point is right after the number it is named for is calculated, and before a
 
 `functions` is `{point: function}`, or `{point: [function, function]}` to run several in order.
 The text of a point, such as `"state_agi"`, works too.
+
+## Choosing the states
+
+A function at a state point runs in every state. To run one only in some, give a dictionary of
+states instead, by postal abbreviation:
+
+```python
+functions = {
+    Point.STATE_TAX: {
+        "MD": maryland_credit,
+        ("VA", "DC"): [first, second],      # the same functions in both
+    },
+}
+```
+
+This is also faster than testing `context.state` in the function, because the other states stay in the
+default engine.
+
+The two mix in a list, run in order: `[everywhere, {"MD": maryland_credit}]`. An unknown state, or one
+without that point, is an error. The federal points come before any state, so they take no states;
+use the `state` column there.
 
 ## What a function gets and returns
 
@@ -81,6 +103,20 @@ def pay_credit(df, year, parameters, context):
 
 functions = {Point.FEDERAL_AGI: credit_amount, Point.FEDERAL_TAX: pay_credit}
 ```
+
+## Large files
+
+A `LazyFrame` gives back a `LazyFrame`, calculated 500,000 rows at a time when you collect it or write
+it out, so the file never has to fit in memory. `batch_rows` changes the size of a batch: fewer
+rows use less memory and take longer.
+
+```python
+plan = calculate_taxes(pl.scan_parquet("households.parquet"), year=2025, functions=functions)
+plan.sink_parquet("taxes.parquet")
+```
+
+A column a function adds is numeric in such a plan unless `year=` is given, because the plan must
+know the type before it sees the data.
 
 ## Things to know
 

@@ -56,6 +56,10 @@ CHANGES = [
     ("state tax", {Point.STATE_TAX: _add(25)}, _single(2024, "MD"), {}, dict(fiitax=0, siitax=25)),
     ("a tax in a state without one", {Point.STATE_TAX: _add(25)}, _single(2024, "TX"), {}, dict(fiitax=0, siitax=25)),
     ("no state", {Point.STATE_TAX: _add(25)}, _single(2024, ""), {}, dict(fiitax=0, siitax=0)),
+    ("by state: this one", {Point.STATE_TAX: {"MD": _add(25), "NY": _add(50)}}, _single(2024, "MD"), {}, dict(fiitax=0, siitax=25)),
+    ("by state: several together", {Point.STATE_TAX: {("VA", "MD"): [_add(25), _add(5)]}}, _single(2024, "MD"), {}, dict(siitax=30)),
+    ("by state: others", {Point.STATE_TAXABLE_INCOME: {("VA", "NY"): _add(-1000)}}, _single(2024, "MD"), {}, dict(siitax=0)),
+    ("by state, after one for all", {Point.STATE_TAX: [_add(25), {"MD": _add(5), "VA": _add(100)}]}, _single(2024, "MD"), {}, dict(siitax=30)),
     ("another state only", {Point.STATE_TAX: _add(25, only="NY")}, _single(2024, "MD"), {}, dict(siitax=0)),
     ("a list, in order", {Point.FEDERAL_TAX: [_add(50), lambda d, y, p, c: {"fiitax": pl.col("fiitax") * 2}]}, _single(2024, "").with_columns(pwages=0.0), {}, dict(fiitax=100)),
     ("an added variable, used at a later point", {Point.FEDERAL_AGI: _credit, Point.STATE_TAX: _pay_credit}, _single(2024, "MD"), {}, dict(fiitax=0, siitax=-1000)),
@@ -159,6 +163,57 @@ def test_added_variables_are_returned(options, states, year) -> None:
         assert_frame_equal(found.drop("mine", "only_md", "label", "nowhere"), _calculate(frame))
 
 
+def test_functions_choose_the_python_engine(monkeypatch) -> None:
+    monkeypatch.delenv("TAXSIM_PY_ENGINE", raising=False)
+    frame = _single(2024, "MD")
+    functions = {Point.STATE_TAX: _add(25)}
+    assert_frame_equal(calculate_taxes(frame, functions=functions), _calculate(frame, functions))
+
+
+@pytest.mark.parametrize("options", [{}, {"mtr": 85}, {"idtl": 2}, {"idtl": 2, "taxsim_names": True}, {"year": 2024}, {"calculation_mode": "taxsim"}], ids=str)
+def test_a_lazy_frame_is_calculated_in_batches(options, tmp_path, monkeypatch) -> None:
+    """In batches of any size, a plan gives what the whole frame does, whichever batch sets a column."""
+    monkeypatch.delenv("TAXSIM_PY_ENGINE", raising=False)
+    years = [2024] if "year" in options else [2020, 2024]
+    frame = pl.concat([random_households(s, y, 2) for y in years for s in (0, 5, 21, 44)]).with_columns(gift=pl.lit(500.0))
+    functions = {
+        Point.STATE_TAXABLE_INCOME: {"MD": _deduct_gift},
+        Point.STATE_TAX: {"CA": lambda d, y, p, c: {"note": "text"} if y in (2020, 2024) else None} if "year" in options else {},
+    }
+    outputs = ["deducted", "eitc", *(["note"] if "year" in options else [])]
+    whole = calculate_taxes(frame, functions=functions, outputs=outputs, **options)
+    plan = calculate_taxes(frame.lazy(), functions=functions, outputs=outputs, batch_rows=8 if "calculation_mode" in options else 3, **options)
+    assert isinstance(plan, pl.LazyFrame)
+    found = plan.collect()
+    assert found.schema == plan.collect_schema()
+    assert_frame_equal(found.select(whole.columns), whole, check_dtypes=False, abs_tol=1e-6)
+    plan.sink_parquet(tmp_path / "taxes.parquet")
+    assert_frame_equal(pl.read_parquet(tmp_path / "taxes.parquet"), found)
+    assert_frame_equal(plan.filter(pl.col("state") == 21).select("siitax", "deducted").head(2), found.lazy().filter(pl.col("state") == 21).select("siitax", "deducted").head(2))
+
+
+@pytest.mark.parametrize("options", [{}, {"mtr": 85}, {"idtl": 2, "taxsim_names": True}], ids=str)
+def test_functions_by_state_leave_the_rest_to_the_compiled_engine(options, monkeypatch) -> None:
+    """The columns, order and values are those of the Python engine for every household."""
+    monkeypatch.delenv("TAXSIM_PY_ENGINE", raising=False)
+    frame = pl.concat([random_households(s, y, 2) for y in (1984, 2021, 2025) for s in (0, 5, 21, 33, 44)])
+    frame = frame.sample(fraction=1, shuffle=True, seed=1).with_columns(gift=pl.lit(300.0))
+    functions = {Point.STATE_TAXABLE_INCOME: {"MD": _deduct_gift}, Point.STATE_TAX: {("TX", "NY"): _add(25)}}
+    asked = {"functions": functions, "outputs": ["deducted", "eitc", "md_agi"], **options}
+    assert_frame_equal(calculate_taxes(frame, **asked), calculate_taxes(frame, engine="python", **asked), abs_tol=0.011)
+    fips = {"MD": 24, "TX": 48}
+    single = pl.concat([_single(2024, name) for name in fips]).with_columns(state=pl.Series(list(fips.values())))
+    change = calculate_taxes(single, state_id_type="fips", functions={"state_tax": {"MD": _add(25)}})["siitax"] - calculate_taxes(single, state_id_type="fips")["siitax"]
+    assert change.to_list() == pytest.approx([25, 0], abs=0.01)
+
+
+def test_a_name_no_function_sets_in_a_lazy_plan(monkeypatch) -> None:
+    monkeypatch.delenv("TAXSIM_PY_ENGINE", raising=False)
+    with pytest.warns(UserWarning, match="nowhere"):
+        plan = calculate_taxes(_single(2024, "MD").lazy(), year=2024, functions={Point.STATE_TAX: _add(1)}, outputs=["nowhere"])
+    assert plan.collect()["nowhere"].to_list() == [0.0]
+
+
 def test_a_change_is_part_of_the_marginal_rate() -> None:
     frame = _single(2024, "TX")
     found = _calculate(frame, {Point.STATE_TAX: lambda d, y, p, c: {"siitax": 0.1 * pl.col("wages")}}, mtr=85)
@@ -174,8 +229,12 @@ def test_functions_that_change_nothing_leave_every_result_alone() -> None:
 ERRORS = [
     ("an unknown point", {"state_income": _add(1)}, {}, "Unknown point 'state_income'.*state_agi"),
     ("not a function", {"state_agi": 5}, {}, "must be a function"),
+    ("an unknown state", {"state_tax": {"Maryland": _add(1)}}, {}, "'Maryland' is not a state.*'MD'"),
+    ("a state without the point", {"state_agi": {"TX": _add(1)}}, {}, "TX has no state_agi, only state_tax"),
+    ("a federal point by state", {"federal_tax": {"MD": _add(1)}}, {}, "cannot be given by state"),
+    ("a state inside a state", {"state_tax": {"MD": {"VA": _add(1)}}}, {}, "must be a function"),
     ("not a mapping", [_add(1)], {}, "must be {point: function}"),
-    ("the Rust engine", {"state_agi": _add(1)}, {"engine": "rust"}, "engine='python'"),
+    ("the Rust engine", {"state_agi": _add(1)}, {"engine": "rust"}, "Python engine only"),
     ("not a dictionary", {"state_tax": lambda d, y, p, c: d}, {}, r"at state_tax \(2024, MD\) must return a dictionary"),
     ("a Series", {"federal_agi": lambda d, y, p, c: {"agi": pl.Series([1.0])}}, {}, r"at federal_agi \(2024\) returned Series for 'agi'"),
     ("an unknown column", {"state_agi": lambda d, y, p, c: {"md_agi": pl.col("nope")}}, {}, r"at state_agi \(2024, MD\).*nope"),

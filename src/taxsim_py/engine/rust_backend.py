@@ -18,8 +18,8 @@ It implements the statutory calculation mode only.
 `TAXSIM_PY_ENGINE` (or the `engine` argument of `calculate_taxes`) is `rust`
 (the default: for real runs, with speed, streaming and low memory) or `python`
 (the reference: for developing and testing changes to the law, where a change is
-a few readable lines). There is no automatic choice: the compiled calculator is
-used or it raises.
+a few readable lines). Households the caller's functions run for use `python`; otherwise
+the compiled calculator is used or it raises.
 """
 
 
@@ -77,6 +77,11 @@ def engine(choice: str | None = None) -> str:
         source = "engine" if choice is not None else "TAXSIM_PY_ENGINE"
         raise ValueError(f"{source} must be python or rust, not {value!r}")
     return value
+
+
+def is_available(behavior: BehaviorProfile, keep_intermediate: bool) -> bool:
+    """Whether the compiled calculator can do this calculation at all."""
+    return _plugin_path() is not None and behavior.mode is CalculationMode.STATUTORY and not keep_intermediate
 
 
 def require_available(behavior: BehaviorProfile, keep_intermediate: bool) -> None:

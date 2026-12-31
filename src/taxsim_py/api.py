@@ -2,18 +2,20 @@
 
 
 from __future__ import annotations
-from collections.abc import Mapping, Sequence, Set
+from collections.abc import Callable, Iterator, Mapping, Sequence, Set
 from concurrent.futures import ThreadPoolExecutor
 from enum import IntEnum
-from functools import lru_cache
+from functools import lru_cache, partial
 from typing import Any, Literal
 
 import polars as pl
+from polars.io.plugins import register_io_source
 
 from taxsim_py.behavior import BehaviorProfile, CalculationMode, resolve_behavior
 from taxsim_py.calculators.states import (
     FIPS_TO_TAXSIM,
     STATE_CALCULATOR_PATHS,
+    TAXSIM_TO_POSTAL,
     get_state_calculators,
 )
 from taxsim_py.engine.detail import (
@@ -26,7 +28,7 @@ from taxsim_py.engine.detail import (
 )
 from taxsim_py.engine import rust_backend
 from taxsim_py.engine.federal_state import StateCalculator, resolve_federal_and_state
-from taxsim_py.engine.functions import Point, UserFunction, UserFunctions, running
+from taxsim_py.engine.functions import Point, UserFunctions, running
 from taxsim_py.engine.inputs import SUPPORTED_MSTAT, with_input_defaults
 from taxsim_py.engine.parameters import ParameterOverrides
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, overridden
@@ -94,6 +96,10 @@ FIRST_YEAR_FOR_OUTPUTS = 1960
 YEAR_OUTPUTS = {
     "recovery_rebate_credit": ("cares", "national/credits.yaml", "recovery_rebate", "Recovery rebate credit (EIP)"),
 }
+
+
+# Rows of a `LazyFrame` the Python engine calculates at a time: fewer use less memory and take longer.
+LAZY_BATCH_ROWS = 500_000
 
 
 def output_labels() -> dict[str, str]:
@@ -386,7 +392,7 @@ def calculate_taxes(
     taxsim_names: bool = False,
     outputs: Sequence[str] = (),
     parameters: Mapping[int, Mapping[str, Any]] | None = None,
-    functions: Mapping[str | Point, UserFunction | list[UserFunction]] | None = None,
+    functions: Mapping[str | Point, Any] | None = None,
     calculation_mode: str | CalculationMode = CalculationMode.STATUTORY,
     engine: str | None = None,
 ) -> pl.DataFrame | pl.LazyFrame:
@@ -435,9 +441,10 @@ def calculate_taxes(
     applies to that tax year and no other. A name that is unknown or not in effect that year,
     or a value unlike the current one, raises an error.
 
-    ``functions`` runs your own functions inside the calculation (Python engine only):
+    ``functions`` runs your own functions inside the calculation, which then uses the Python engine:
     ``{point: function}`` or ``{point: [function, ...]}``, run in order right after the number
-    the ``Point`` is named for is calculated. Each is called as
+    the ``Point`` is named for is calculated. At the state points, ``{state: function}`` runs one
+    in that state only, as in ``{Point.STATE_TAX: {"MD": f, ("DC", "VA"): g}}``. Each is called as
     ``function(df, year, parameters, context)``: the calculation so far as a ``LazyFrame``, the
     tax year, that year's parameters by name (with your changes) and a ``Context``. It returns
     ``{column: Polars expression or constant}``, columns to change or add, or ``None`` for no
@@ -451,37 +458,199 @@ def calculate_taxes(
 
     ``engine`` is ``"rust"`` (the default, for real runs: speed, streaming and low memory) or
     ``"python"`` (the reference implementation, for developing and testing changes to the law);
-    the ``TAXSIM_PY_ENGINE`` environment variable sets the default. There is no automatic
-    choice. ``"rust"`` uses the compiled
+    the ``TAXSIM_PY_ENGINE`` environment variable sets the default. ``"rust"`` uses the compiled
     calculator (built from ``rust/``) and raises when it cannot do the calculation:
-    taxsim mode, ``keep_intermediate``, or a state or year it has no law for. With a
-    ``LazyFrame``, an ``idtl`` column always adds the detailed outputs, since the plan cannot
-    see its values. A ``LazyFrame`` input then gives a ``LazyFrame`` back, a plan nothing has run
-    for yet: collect it, or stream it into any Polars sink (``sink_parquet``, ``sink_csv``,
-    ``sink_ipc``, ``sink_ndjson``) so the data never has to fit in memory. Checks of the data
-    (filing status, years) then happen when the plan runs. A ``DataFrame`` input gives a
-    ``DataFrame``. ``"python"`` is the reference implementation: always eager (a ``LazyFrame``
-    is collected first), and the only engine for taxsim mode and ``keep_intermediate``.
-    ``max_year_workers`` and ``batch_rows`` apply to the Python engine only.
+    ``functions``, taxsim mode, ``keep_intermediate``, or a state or year it has no law for.
+    With a ``LazyFrame``, an ``idtl`` column always adds the detailed outputs, since the plan
+    cannot see its values. A ``LazyFrame`` input then gives a ``LazyFrame`` back, a plan nothing
+    has run for yet: collect it, or stream it into any Polars sink (``sink_parquet``,
+    ``sink_csv``, ``sink_ipc``, ``sink_ndjson``) so the data never has to fit in memory. Checks
+    of the data (filing status, years) then happen when the plan runs. A ``DataFrame`` input
+    gives a ``DataFrame``. ``"python"`` is always eager (a ``LazyFrame`` is collected first),
+    and is the only engine for taxsim mode and ``keep_intermediate``.
+
+    Without ``engine``, a calculation with ``functions`` uses the Python engine for the
+    households they can run for, and the compiled one for the other states when all of them are
+    given by state. A ``LazyFrame`` still gives a ``LazyFrame``, calculated ``batch_rows`` rows
+    at a time (``LAZY_BATCH_ROWS`` by default) as the plan runs. ``max_year_workers`` and
+    ``batch_rows`` apply to the Python engine only.
     """
     behavior = resolve_behavior(calculation_mode)
     overrides = ParameterOverrides(parameters, behavior)
     user_functions = UserFunctions(functions, overrides, behavior.mode.value)
-    if user_functions and rust_backend.engine(engine) == "rust":
-        raise ValueError("functions run in the Python engine only; pass engine='python'")
-    if rust_backend.engine(engine) == "rust":
+    if user_functions and engine is not None and rust_backend.engine(engine) == "rust":
+        raise ValueError("functions run in the Python engine only; leave out engine='rust'")
+    if not user_functions and rust_backend.engine(engine) == "rust":
         return _calculate_taxes_rust(
             df, year=year, year_column=year_column, state_column=state_column, state_id_type=state_id_type,
             mtr=mtr, idtl=idtl, keep_intermediate=keep_intermediate, behavior=behavior,
             taxsim_names=taxsim_names, outputs=outputs, overrides=overrides,
         )
-    frame = df.collect() if isinstance(df, pl.LazyFrame) else df
-    columns = frame.columns
-    _check_frame(frame, state_column, year, year_column)
     if max_year_workers is not None and max_year_workers < 1:
         raise ValueError("max_year_workers must be at least 1")
     if batch_rows is not None and batch_rows < 1:
         raise ValueError("batch_rows must be at least 1")
+    calculate = partial(
+        _calculate_taxes_python,
+        year=year, year_column=year_column, state_column=state_column, state_id_type=state_id_type,
+        max_year_workers=max_year_workers, batch_rows=batch_rows, keep_intermediate=keep_intermediate, mtr=mtr,
+        idtl=idtl, taxsim_names=taxsim_names, outputs=outputs, behavior=behavior, overrides=overrides,
+        user_functions=user_functions,
+    )
+    states = user_functions.states() if user_functions else None
+    if states is not None and rust_backend.engine(engine) == "rust" and rust_backend.is_available(behavior, keep_intermediate):
+        codes = {code for code, name in TAXSIM_TO_POSTAL.items() if name in states}
+        if state_id_type == "fips":
+            codes = {fips for fips, code in FIPS_TO_TAXSIM.items() if code in codes}
+        compiled = partial(
+            _calculate_taxes_rust,
+            year=year, year_column=year_column, state_column=state_column, state_id_type=state_id_type, mtr=mtr,
+            idtl=idtl, keep_intermediate=False, behavior=behavior, taxsim_names=taxsim_names, overrides=overrides,
+        )
+        calculate = partial(
+            _calculated_by_state, codes=codes, state_column=state_column, python=calculate, compiled=compiled, outputs=outputs,
+        )
+    if isinstance(df, pl.LazyFrame) and rust_backend.engine(engine) == "rust":
+        if keep_intermediate:
+            raise ValueError("keep_intermediate needs a DataFrame, or engine='python'")
+        return _calculated_in_batches(
+            df, calculate, year=year, year_column=year_column, state_column=state_column, state_id_type=state_id_type,
+            rates=mtr is not None, detail=idtl is not None and int(idtl) == 2, taxsim_names=taxsim_names,
+            outputs=outputs, batch_rows=batch_rows or LAZY_BATCH_ROWS,
+        )
+    result, unknown = calculate(df.collect() if isinstance(df, pl.LazyFrame) else df)
+    warn_unknown(unknown)
+    return result
+
+
+def _calculated_by_state(
+    frame: pl.DataFrame,
+    *,
+    codes: set[int],
+    state_column: str,
+    python: Callable[[pl.DataFrame], tuple[pl.DataFrame, list[str]]],
+    compiled: Callable[..., pl.DataFrame],
+    outputs: Sequence[str],
+) -> tuple[pl.DataFrame, list[str]]:
+    """The states in `codes`, whose functions run in the Python engine, and the rest in the compiled one."""
+    if state_column not in frame.columns:
+        return python(frame)
+    chosen = frame.select(pl.col(state_column).cast(pl.Int64).is_in(list(codes)).fill_null(False)).to_series()
+    if chosen.all():
+        return python(frame)
+    # Only the functions can set the names no calculation does.
+    unknown = requested_outputs(outputs, frame.columns).unknown
+    rest = compiled(frame.filter(~chosen), outputs=[name for name in outputs if name not in unknown])
+    if not chosen.any():
+        found, unset = rest.with_columns(pl.lit(0.0).alias(name) for name in unknown), list(unknown)
+    else:
+        own, unset = python(frame.filter(chosen))
+        found = pl.concat([own, rest], how="diagonal_relaxed")
+        order = pl.concat([chosen.arg_true(), (~chosen).arg_true()])
+        found = found[order.arg_sort()]
+        # A year's own outputs are 0 where the other part has no such year.
+        found = found.with_columns(
+            pl.col(c).fill_null(0.0) for c in found.columns if c not in frame.columns and (c not in unknown or c in unset)
+        )
+    asked = [name for name in dict.fromkeys(outputs) if name in found.columns and name not in frame.columns]
+    return found.select(*(c for c in found.columns if c not in asked), *asked), unset
+
+
+def _calculated_in_batches(
+    lf: pl.LazyFrame,
+    calculate: Callable[[pl.DataFrame], tuple[pl.DataFrame, list[str]]],
+    *,
+    year: int | None,
+    year_column: str,
+    state_column: str,
+    state_id_type: StateIdType,
+    rates: bool,
+    detail: bool,
+    taxsim_names: bool,
+    outputs: Sequence[str],
+    batch_rows: int,
+) -> pl.LazyFrame:
+    """A lazy plan that calculates `batch_rows` rows of `lf` at a time with the Python engine."""
+    given = lf.collect_schema()
+    for column, what in ((state_column, "state"), ("mstat", "filing status"), *(() if year is not None else ((year_column, "year"),))):
+        if column not in given:
+            raise ValueError(f"Missing {what} column: {column!r}")
+    # What the data hold is unknown until the plan runs, so columns that depend on it are always there.
+    years = [int(year)] if year is not None else list(range(FIRST_YEAR_FOR_OUTPUTS, LAST_SUPPORTED_YEAR + 1))
+    detail_columns = (*FEDERAL_DETAIL_COLUMNS, *STATE_DETAIL_COLUMNS) if detail or "idtl" in given else ()
+    if taxsim_names:
+        detail_columns = tuple(DETAIL_NAME_TO_TAXSIM[c] for c in detail_columns)
+    added = [
+        *OUTPUT_COLUMNS, *_year_outputs(years), *(MARGINAL_RATE_LABELS if rates or "mtr" in given else ()), *detail_columns,
+    ]
+    requested = requested_outputs(outputs, (*given, *OUTPUT_COLUMNS, *MARGINAL_RATE_LABELS, *_year_outputs(years)))
+    schema = {**given, **{name: pl.Float64 for name in (*added, *requested.columns) if name not in given}}
+    nowhere: list[str] = []
+    if requested.unknown:
+        # The types of the functions' own columns: from one household of each state.
+        codes = list(FIPS_TO_TAXSIM if state_id_type == "fips" else STATE_CALCULATOR_PATHS)
+        sample = pl.DataFrame({state_column: codes}).with_columns(
+            pl.lit(1).alias("mstat"), *(() if year is not None else (pl.lit(LAST_SUPPORTED_YEAR).alias(year_column),))
+        )
+        sample = sample.with_columns(pl.lit(None).alias(c) for c in given if c not in sample.columns)
+        tried, missing = calculate(sample.select(pl.col(c).cast(given[c]) for c in given))
+        schema.update({name: tried.schema[name] for name in requested.unknown if name not in missing})
+        if year is not None:
+            # Every state was tried in the only year: nothing sets these.
+            nowhere = missing
+            warn_unknown(nowhere)
+
+    def batches(columns, predicate, n_rows, _size) -> Iterator[pl.DataFrame]:
+        for batch in _batches(lf if n_rows is None else lf.head(n_rows), batch_rows):
+            result, unset = calculate(batch)
+            result = result.with_columns(pl.lit(None).alias(name) for name in unset if name not in nowhere)
+            result = result.with_columns(pl.lit(0.0).alias(c) for c in schema if c not in result.columns)
+            for name in requested.unknown:
+                if result.schema[name] == pl.String and schema[name] != pl.String:
+                    raise ValueError(
+                        f"a function sets {name!r} to text, which the plan of a LazyFrame could not foresee; "
+                        "pass year= or a DataFrame"
+                    )
+            result = result.select(pl.col(c).cast(dtype) for c, dtype in schema.items())
+            if predicate is not None:
+                result = result.filter(predicate)
+            yield result if columns is None else result.select(columns)
+
+    return register_io_source(batches, schema=schema)
+
+
+def _batches(lf: pl.LazyFrame, rows: int) -> Iterator[pl.DataFrame]:
+    """The rows of `lf` in order, at most `rows` at a time."""
+    if hasattr(lf, "collect_batches"):
+        batches = lf.collect_batches(chunk_size=rows, maintain_order=True)
+    else:
+        batches = [lf.collect()]
+    for batch in batches:
+        yield from (part for part in batch.iter_slices(rows) if part.height)
+
+
+def _calculate_taxes_python(
+    frame: pl.DataFrame,
+    *,
+    year: int | None,
+    year_column: str,
+    state_column: str,
+    state_id_type: StateIdType,
+    max_year_workers: int | None,
+    batch_rows: int | None,
+    keep_intermediate: bool,
+    mtr: int | MarginalInput | None,
+    idtl: int | None,
+    taxsim_names: bool,
+    outputs: Sequence[str],
+    behavior: BehaviorProfile,
+    overrides: ParameterOverrides,
+    user_functions: UserFunctions,
+) -> tuple[pl.DataFrame, list[str]]:
+    """The Python engine: the input plus its outputs, and the names in `outputs` nothing set."""
+    user_functions = user_functions.for_calculation()
+    columns = frame.columns
+    _check_frame(frame, state_column, year, year_column)
     detail_levels = {int(idtl)} if idtl is not None else set()
     if "idtl" in columns:
         detail_levels |= set(frame.get_column("idtl").fill_null(0).cast(pl.Int64).unique().to_list())
@@ -597,7 +766,6 @@ def calculate_taxes(
         result = result.with_columns(_requested_detail(requested, taxsim_names))
     result = result.with_columns(pl.col(column).alias(name) for name, column in year_outputs.items())
     result = result.with_columns(_requested_values(requested, result.columns, year_expr, user_functions.added))
-    warn_unknown([name for name in requested.unknown if name not in user_functions.added])
     # Inputs come back exactly as supplied; only new columns are added.
     if keep_intermediate:
         added = [c for c in result.columns if c not in columns and not c.startswith("__taxsim_py_")]
@@ -610,7 +778,7 @@ def calculate_taxes(
             if c in result.columns and c not in columns
         ]
     added += [c for c in requested.columns if c not in added]
-    return frame.hstack(result.select(added))
+    return frame.hstack(result.select(added)), [name for name in requested.unknown if name not in user_functions.added]
 
 
 def _requested_detail(requested: Requested, taxsim_names: bool) -> list[pl.Expr]:

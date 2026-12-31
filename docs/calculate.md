@@ -128,7 +128,7 @@ See [Changing the law](parameters/index.md) for the names and how to find them.
 
 `functions` runs your own functions inside the calculation, for changes no parameter can express.
 Each runs right after federal or state AGI, taxable income or tax is calculated, and can change
-that number or add new ones:
+that number or add new ones, in every state or only in those you name:
 
 ```python
 from taxsim_py import Point
@@ -136,10 +136,10 @@ from taxsim_py import Point
 def surtax(df, year, parameters, context):
     return {"fiitax": pl.col("fiitax") + 0.01 * (pl.col("agi") - 500_000).clip(0, None)}
 
-calculate_taxes(df, functions={Point.FEDERAL_TAX: surtax}, engine="python")
+calculate_taxes(df, functions={Point.FEDERAL_TAX: surtax})
 ```
 
-It needs `engine="python"`. See [Your own functions](functions.md).
+Those households then use the Python engine. See [Your own functions](functions.md).
 
 ### Calculation mode
 
@@ -175,7 +175,8 @@ calculate_taxes(lf, year=2022, mtr=85).sink_parquet("taxes.parquet")
 The year can come from a column (`year_column`, default `"year"`), so one pass can cover many
 years and states. Checks of the data itself (a null or unsupported `mstat`, years after 2026)
 raise when the plan runs, and a `DataFrame` input is checked up front. `engine="python"`
-collects a `LazyFrame` and returns a `DataFrame`.
+collects a `LazyFrame` and returns a `DataFrame`. With `functions`, the plan calculates `batch_rows`
+rows at a time (500,000 by default).
 
 ### Speed and memory
 

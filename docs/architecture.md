@@ -23,7 +23,9 @@ see changes. `parameter_catalog.yaml` lists the years in which calculations read
 parameter, and is what makes a change that could have no effect an error
 (`scripts/build_parameter_catalog.py`).
 
-A caller's functions (`calculate_taxes(functions=...)`, Python engine only) are held in
+A caller's functions (`calculate_taxes(functions=...)`) run in the Python engine. When all of them
+are given by state, `api` sends only those states' households there and the rest to the compiled
+calculator; a `LazyFrame` is calculated a batch of rows at a time. The functions are held in
 `engine.functions.UserFunctions`. `functions.running` makes them current while a batch is
 calculated and `functions.in_state` names the state. The federal calculators run them at the AGI
 and taxable income points, each state calculator at its own two, and `engine.federal_state` at the

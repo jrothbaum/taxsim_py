@@ -12,6 +12,7 @@ from typing import Any, Union
 
 import polars as pl
 
+from taxsim_py.calculators.states import STATE_CALCULATOR_PATHS, TAXSIM_TO_POSTAL
 from taxsim_py.engine.parameters import ParameterOverrides
 
 
@@ -45,6 +46,7 @@ class Context:
 
 Changes = Mapping[str, Any]
 UserFunction = Callable[[pl.LazyFrame, int, Mapping[str, Any], Context], Union[Changes, None]]
+_FEDERAL_POINTS = (Point.FEDERAL_AGI, Point.FEDERAL_TAXABLE_INCOME, Point.FEDERAL_TAX)
 
 
 class YearParameters(Mapping[str, Any]):
@@ -67,8 +69,41 @@ class YearParameters(Mapping[str, Any]):
         return sum(1 for _ in self)
 
 
+def _state_names(key: Any, point: Point) -> frozenset[str]:
+    """The states a key of a `{state: function}` mapping names, checked."""
+    if point in _FEDERAL_POINTS:
+        raise ValueError(
+            f"functions[{point.value}] cannot be given by state: federal numbers are calculated for all states together. "
+            'Use the "state" column in the function instead'
+        )
+    names = key if isinstance(key, tuple) else (key,)
+    known = {name: STATE_CALCULATOR_PATHS[code][0] for code, name in TAXSIM_TO_POSTAL.items() if code}
+    for name in names:
+        if name not in known:
+            raise ValueError(f"functions[{point.value}]: {name!r} is not a state; use its postal abbreviation, such as 'MD'")
+        if point is not Point.STATE_TAX and known[name] in ("no_income_tax", "wa"):
+            raise ValueError(f"functions[{point.value}]: {name} has no {point.value}, only state_tax")
+    return frozenset(names)
+
+
+def _in_order(given: Any, point: Point, states: frozenset[str] | None = None) -> Iterator[tuple[UserFunction, frozenset[str] | None]]:
+    """The functions given at a point, each with the states it runs in (None: all)."""
+    if isinstance(given, (list, tuple)):
+        for item in given:
+            yield from _in_order(item, point, states)
+    elif isinstance(given, Mapping) and states is None:
+        for key, chosen in given.items():
+            yield from _in_order(chosen, point, _state_names(key, point))
+    elif callable(given):
+        yield given, states
+    else:
+        raise ValueError(
+            f"functions[{point.value}] must be a function, a list of functions or {{state: function}}, not {given!r}"
+        )
+
+
 class UserFunctions:
-    """The caller's `{point: function or list of functions}`, checked.
+    """The caller's functions at each point, for all states or by state, checked.
 
     `added` collects the names of the columns the functions add, which the calculation
     passes along beside its own.
@@ -76,11 +111,11 @@ class UserFunctions:
 
     def __init__(
         self,
-        functions: Mapping[str | Point, UserFunction | list[UserFunction]] | None,
+        functions: Mapping[str | Point, Any] | None,
         overrides: ParameterOverrides,
         calculation_mode: str,
     ) -> None:
-        self.by_point: dict[Point, tuple[UserFunction, ...]] = {}
+        self.by_point: dict[Point, tuple[tuple[UserFunction, frozenset[str] | None], ...]] = {}
         self.overrides = overrides
         self.calculation_mode = calculation_mode
         self.added: set[str] = set()
@@ -91,14 +126,21 @@ class UserFunctions:
                 point = Point(key)
             except ValueError as exc:
                 raise ValueError(f"Unknown point {key!r} in functions; the points are {', '.join(p.value for p in Point)}") from exc
-            chosen = tuple(given) if isinstance(given, (list, tuple)) else (given,)
-            for function in chosen:
-                if not callable(function):
-                    raise ValueError(f"functions[{point.value}] must be a function or a list of functions, not {function!r}")
-            self.by_point[point] = (*self.by_point.get(point, ()), *chosen)
+            self.by_point[point] = (*self.by_point.get(point, ()), *_in_order(given, point))
 
     def __bool__(self) -> bool:
         return any(self.by_point.values())
+
+    def states(self) -> frozenset[str] | None:
+        """The only states any function runs in, or None when one runs for every household."""
+        chosen = [states for functions in self.by_point.values() for _, states in functions]
+        return None if None in chosen else frozenset().union(*chosen)
+
+    def for_calculation(self) -> UserFunctions:
+        """The same functions with nothing added yet, for one calculation of a frame."""
+        fresh = copy.copy(self)
+        fresh.added = set()
+        return fresh
 
 
 @dataclass(frozen=True)
@@ -134,10 +176,18 @@ def in_state(state_code: int, abbreviation: str) -> Iterator[None]:
         _STATE.reset(token)
 
 
-def has_functions(point: Point) -> bool:
-    """Whether the caller has functions at `point`."""
+def _functions_at(point: Point) -> list[UserFunction]:
+    """The caller's functions at `point` that run in the state being calculated."""
     run = _RUN.get()
-    return run is not None and point in run.functions.by_point
+    if run is None or point not in run.functions.by_point:
+        return []
+    _, state = _STATE.get() or (None, None)
+    return [function for function, states in run.functions.by_point[point] if states is None or state in states]
+
+
+def has_functions(point: Point) -> bool:
+    """Whether the caller has functions to run at `point`."""
+    return bool(_functions_at(point))
 
 
 def added_columns(df: pl.LazyFrame | pl.DataFrame) -> list[str]:
@@ -163,12 +213,13 @@ def run_functions(df: pl.LazyFrame, point: Point, column: str) -> pl.LazyFrame:
 
     Without functions there, `df` itself.
     """
-    if not has_functions(point):
+    functions = _functions_at(point)
+    if not functions:
         return df
     run = _RUN.get()
     code, abbreviation = _STATE.get() or (None, None)
     context = Context(point, column, run.year, abbreviation, code, run.functions.calculation_mode)
-    for function in run.functions.by_point[point]:
+    for function in functions:
         where = f"{getattr(function, '__name__', function)!s} at {point.value} ({run.year}{f', {abbreviation}' if abbreviation else ''})"
         changes = function(df, run.year, run.parameters, context)
         if changes is None:
