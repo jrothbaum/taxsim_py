@@ -160,12 +160,11 @@ executable outputs are described in [`oracle_archive/`](oracle_archive/README.md
 ## Agreement with TAXSIM on the state test cases
 
 `TAXSIM_VALIDATE_DETAIL=0 uv run python scripts/validate_states.py` compares the state tax and its marginal rate in TAXSIM
-mode on about 300,000 constructed cases in 45 jurisdictions. 108 cases fail, 39 of them by more than $1 or with no
+mode on about 300,000 constructed cases in 45 jurisdictions. 97 cases fail, 28 of them by more than $1 or with no
 number to compare. Name one or two states at a time to limit memory: four together can need more than 3.5 GB.
 
 | State | Cases | Years | Largest gap | What it is |
 |:--|:--|:--|:--|:--|
-| RI | single, with Social Security and no age given | 2016-26 | no result | the tax is null: the Social Security subtraction in `ri.py` has no value when `page` is 0 (single, separate and dependent filers); statutory mode is not affected |
 | OR | dependent filer with interest | 2025-26 | TAXSIM gives NaN | TAXSIM's own result is not a number; ours is $0 |
 | MD | aged single, low wages | 2020 | $102 | ours $0; not traced |
 | ID | dependent filers; aged low-income renter | 2021-22, 2025-26; 1977 | $26; $10 | not traced |

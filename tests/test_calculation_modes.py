@@ -495,3 +495,29 @@ def test_colorado_statutory_pension_subtraction_is_per_taxpayer_by_age() -> None
     result = calculate_taxes(cases, keep_intermediate=True).get_column("co_pension_exclusion").to_list()
 
     assert result == pytest.approx([40_000.0, 44_000.0, 20_000.0, 0.0, 24_000.0])
+
+
+# The incomes of a household, in 2022 dollars.
+INCOMES = {
+    "benefits and wages": dict(pwages=25_000, gssi=18_000),
+    "benefits, pension and property": dict(gssi=20_000, pensions=15_000, proptax=2_500, rentpaid=6_000),
+    "children and care": dict(pwages=30_000, swages=9_000, depx=2, age1=3, age2=9, childcare=4_000, ui=2_000),
+    "investments and business": dict(pwages=150_000, dividends=9_000, intrec=8_000, ltcg=40_000, stcg=-5_000, pbusinc=30_000, mortgage=15_000, proptax=9_000),
+    "nothing": {},
+}
+COUNTS_AND_AGES = {"depx", "age1", "age2"}
+
+
+@pytest.mark.parametrize("years", [range(first, min(first + 10, 2027)) for first in range(1977, 2027, 10)], ids=lambda r: f"{r[0]}-{r[-1]}")
+@pytest.mark.parametrize(("engine", "mode"), [("rust", "statutory"), ("python", "statutory"), ("python", "taxsim")])
+def test_every_return_has_a_tax(engine, mode, years) -> None:
+    """No output is blank or not a number in any state, for any filing status, with and without ages."""
+    frame = pl.from_dicts([
+        {"year": year, "state": state, "mstat": mstat, "page": age, "sage": age if mstat == 2 else 0}
+        | {name: value if name in COUNTS_AND_AGES else float(round(value * 1.04 ** (year - 2022))) for name, value in incomes.items()}
+        for year in years for state in range(52) for mstat in (1, 2, 6, 8) for age in (0, 70) for incomes in INCOMES.values()
+    ], infer_schema_length=None).with_columns(pl.all().fill_null(0))
+    found = calculate_taxes(frame, calculation_mode=mode, engine=engine)
+    blank = pl.any_horizontal(pl.col(c).is_null() | ~pl.col(c).is_finite() for c in ("fiitax", "siitax", "fica"))
+    missing = frame.with_columns(found.select("fiitax", "siitax", "fica")).filter(blank)
+    assert missing.group_by("state").agg(pl.col("year").unique().sort(), pl.len()).rows() == []

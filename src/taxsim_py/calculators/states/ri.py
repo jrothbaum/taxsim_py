@@ -87,7 +87,7 @@ def compute_ri_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             primary_old = pl.col("page") >= fra
             spouse_old = (pl.col("sage") >= fra) & is_joint
             share_primary, _ = allocate_pensions(ss, fra.floor())
-            other_taxsim = pl.when(fed_agi < limits["single"] * index).then(pl.when(primary_old).then(ss)).otherwise(0.0)
+            other_taxsim = pl.when(fed_agi < limits["single"] * index).then(pl.when(primary_old).then(ss).otherwise(0.0)).otherwise(0.0)
             joint_taxsim = pl.when(fed_agi < limits["married_joint"] * index).then(
                 pl.when(spouse_old).then(ss).when(primary_old).then(share_primary).otherwise(0.0)
             ).otherwise(0.0)
