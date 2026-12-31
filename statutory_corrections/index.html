@@ -309,6 +309,26 @@
   
   
   
+    
+    
+      <li class="md-tabs__item">
+        <a href="../parameters/" class="md-tabs__link">
+          
+  
+  
+  Changing the law
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
     <li class="md-tabs__item">
       <a href="../files/" class="md-tabs__link">
         
@@ -569,6 +589,149 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changing the law
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Changing the law
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parameters/federal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Federal parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your own functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../files/" class="md-nav__link">
         
@@ -669,10 +832,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" checked>
         
           
-          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
             
   
   
@@ -690,8 +853,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_9">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_10">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1586,6 +1749,13 @@ applies it per spouse, as the Schedule SE instructions require). Code:
 <td style="text-align: left;">Statutory, FED-INCOME-027: modified AGI (capital, rental and other Schedule E losses added back, an S corporation loss in the partial business-loss add-back) only in 1996-2001; AGI otherwise. <code>use_modified_agi_for_earned_income_credit_only_1996_2001</code></td>
 <td style="text-align: left;">Confirmed: Pub. 596 for 1995 (phase-out on AGI, Form 1040 line 31), for 1996 (modified AGI: AGI plus losses on Form 1040 line 13 and Schedule E lines 26 and 36, and one-half of business, farm and rental real estate, partnership and S corporation losses) and for 2002 ("Elimination of modified adjusted gross income"; irs.gov/pub/irs-prior/p596--2002.pdf)</td>
 </tr>
+<tr>
+<td style="text-align: left;">2013 on</td>
+<td style="text-align: left;">39970-39977, 43697-43709</td>
+<td style="text-align: left;">The state tax set against net investment income is limited to $10,000 ($5,000 for separate returns) in every year from 2018, although the itemized deduction's limit is $40,000 from 2025, and the general sales tax estimate counts. A 2025 California single with $300,000 of wages and $100,000 of interest pays $3,705.00</td>
+<td style="text-align: left;">Statutory, FED-INCOME-028: $3,503.29. Only income tax counts, up to the limit on the return's itemized deduction. <code>limit_investment_tax_allowance_to_deducted_income_tax</code></td>
+<td style="text-align: left;">Confirmed: IRC 164(b)(6) and the Form 8960 instructions, line 9b ("Sales taxes aren't deductible in computing NII")</td>
+</tr>
 </tbody>
 </table>
 <h3 id="federal-marginal-rate-that-states-read">Federal marginal rate that states read</h3>
@@ -1786,6 +1956,14 @@ skips would count the EITC slope twice.</p>
 <td style="text-align: left;">The EITC child track counts any dependent (<code>depx &gt; 0</code>), not age-qualified children; the childless investment-income test counts only interest and dividends</td>
 <td style="text-align: left;">Statutory, DC-002: the age-qualified count <code>dep18</code> (<code>use_age_qualified_children_for_dc_eitc</code>). DC-003: positive capital gains count too (D-40 EITC checklist) (<code>count_capital_gains_in_dc_childless_eitc_investment_income</code>)</td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 88% of 17 affected households</td>
+</tr>
+<tr>
+<td style="text-align: left;">DC</td>
+<td style="text-align: left;">1987-2017</td>
+<td style="text-align: left;">2026: 7016-7580</td>
+<td style="text-align: left;">The detailed output's state rate (<code>v41</code>) for a dependent filer owing no federal tax is the bracket rate of the low income credit, whose lookup overwrites the rate on taxable income</td>
+<td style="text-align: left;">Statutory, DC-006: the rate on DC taxable income. Taxes are the same. <code>report_district_of_columbia_rate_on_taxable_income</code></td>
+<td style="text-align: left;">TAXSIM source (logic error, no form check needed)</td>
 </tr>
 <tr>
 <td style="text-align: left;">HI</td>
@@ -3693,6 +3871,30 @@ through 2025 (2026 state law is extrapolated). Status: federal 1960-2023 is bein
 <td style="text-align: left;">A separate return gets filing code 4, which maps to the single threshold: <code>mdedsopa=1</code> and <code>dedsop=dedsopa(mdedsopa,law)/sep</code>, so the single threshold halved (the statute halves the married one)</td>
 <td style="text-align: left;">Statutory: half the married threshold. <code>halve_new_york_married_itemized_limit_for_separate_per_statute</code></td>
 <td style="text-align: left;">TAXSIM source (logic error, no form check needed); compiled TAXSIM agrees with taxsim mode on 14% of 22 affected households</td>
+</tr>
+<tr>
+<td style="text-align: left;">NY</td>
+<td style="text-align: left;">2022 on</td>
+<td style="text-align: left;">26529, 26570</td>
+<td style="text-align: left;">The itemized deduction adjustment looks its AGI threshold up with a filing code from another numbering, which swaps two statuses: a head of household gets $100,000 and a separate return $150,000</td>
+<td style="text-align: left;">Statutory, NY-008: $150,000 for a head of household and $100,000 for a separate return. <code>use_new_york_itemized_adjustment_threshold_by_status_from_2022</code></td>
+<td style="text-align: left;">TAXSIM source (logic error, no form check needed); the compiled program matches taxsim mode to the cent on 480 random New York households in 2022-2025</td>
+</tr>
+<tr>
+<td style="text-align: left;">NY</td>
+<td style="text-align: left;">2022 on</td>
+<td style="text-align: left;">47430-47431, 47530, 26531</td>
+<td style="text-align: left;">Filing codes 6 and 66 with dependents become heads of household but keep the separate return's divisor of 2, so the $10,000 state and local tax limit, the itemized limitation threshold and the household credit are halved</td>
+<td style="text-align: left;">Statutory, NY-009: only separate returns are halved. <code>halve_new_york_amounts_for_separate_returns_only</code></td>
+<td style="text-align: left;">TAXSIM source (logic error, no form check needed); the compiled program matches taxsim mode to the cent on 480 random New York households in 2022-2025</td>
+</tr>
+<tr>
+<td style="text-align: left;">All states</td>
+<td style="text-align: left;">2018 on</td>
+<td style="text-align: left;">46593-46612</td>
+<td style="text-align: left;">The first of the three federal-state passes gives the state calculation no state tax, though the federal calculation has deducted the general sales tax. The passes have not settled when they stop, so a state tax that depends on the deducted state tax is off by up to a few dollars</td>
+<td style="text-align: left;">Statutory, STATE-PASS-001: the state calculation sees the amount deducted federally. <code>pass_first_sales_tax_to_state_calculation</code></td>
+<td style="text-align: left;">TAXSIM source; the full CPS check has fewer differences in CA, MD and NY and more in no state</td>
 </tr>
 <tr>
 <td style="text-align: left;">NY</td>

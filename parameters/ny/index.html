@@ -1,0 +1,2561 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Dataframe-oriented Python implementation of NBER TAXSIM.">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>NY parameters - taxsim-py</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ny-parameters" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="taxsim-py" class="md-header__button md-logo" aria-label="taxsim-py" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            taxsim-py
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              NY parameters
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jrothbaum/taxsim_py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../calculate/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Calculating
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../inputs/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inputs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../outputs/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Outputs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../variables/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Calculated values
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Changing the law
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../files/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Files and command line
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../stata/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Stata
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../browser/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Browser
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../statutory_corrections/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="taxsim-py" class="md-nav__button md-logo" aria-label="taxsim-py" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    taxsim-py
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jrothbaum/taxsim_py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../calculate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Outputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculated values
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changing the law
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Changing the law
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../federal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Federal parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your own functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files and command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../stata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../browser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../statutory_corrections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TAXSIM errors and corrections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../statutory_audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit of the statutory side
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../state_2026_parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2026 state law, sources and verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../comparisons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comparison with TAXSIM and PolicyEngine, by state and year
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../policyengine_recent_state_comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PolicyEngine comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#statesny" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        states/ny
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="ny-parameters">NY parameters</h1>
+<p>See <a href="../">Changing the law</a> for how to use these names.</p>
+<h2 id="statesny"><code>states/ny</code></h2>
+<p>New York personal income tax.</p>
+<p>Source: 1977-2021 NBER TAXSIM (<code>nytax</code>); 2022 on, N.Y. Tax Law Article 22, IT-201 instructions and PolicyEngine-US <code>gov.states.ny.tax.income</code>. The energy credit, college tuition credit and minimum tax preferences have no TAXSIM input.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pension_exclusion_per_aged_taxpayer</code></td>
+<td>Pension exclusion per taxpayer aged 59½ or older (age 60 in whole years).</td>
+<td></td>
+<td>1977-2026</td>
+<td>20000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_reduction_threshold.single</code></td>
+<td>1988-1990 reduction: a share of itemized deductions times a factor that rises from 0 to 1 over <code>itemized_reduction_range</code> of AGI above the status threshold, then to 2 from the upper start to the upper end.</td>
+<td></td>
+<td>1988-1990</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_reduction_threshold.married_joint</code></td>
+<td>1988-1990 reduction: a share of itemized deductions times a factor that rises from 0 to 1 over <code>itemized_reduction_range</code> of AGI above the status threshold, then to 2 from the upper start to the upper end.</td>
+<td></td>
+<td>1988-1990</td>
+<td>200000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_reduction_threshold.married_separate</code></td>
+<td>1988-1990 reduction: a share of itemized deductions times a factor that rises from 0 to 1 over <code>itemized_reduction_range</code> of AGI above the status threshold, then to 2 from the upper start to the upper end.</td>
+<td></td>
+<td>1988-1990</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_reduction_threshold.head_of_household</code></td>
+<td>1988-1990 reduction: a share of itemized deductions times a factor that rises from 0 to 1 over <code>itemized_reduction_range</code> of AGI above the status threshold, then to 2 from the upper start to the upper end.</td>
+<td></td>
+<td>1988-1990</td>
+<td>150000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_reduction_range</code></td>
+<td>1988-1990 reduction: a share of itemized deductions times a factor that rises from 0 to 1 over <code>itemized_reduction_range</code> of AGI above the status threshold, then to 2 from the upper start to the upper end.</td>
+<td></td>
+<td>1977-2026</td>
+<td>50000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_reduction_upper_start</code></td>
+<td>1988-1990 reduction: a share of itemized deductions times a factor that rises from 0 to 1 over <code>itemized_reduction_range</code> of AGI above the status threshold, then to 2 from the upper start to the upper end.</td>
+<td></td>
+<td>1977-2026</td>
+<td>475000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_reduction_upper_end</code></td>
+<td>1988-1990 reduction: a share of itemized deductions times a factor that rises from 0 to 1 over <code>itemized_reduction_range</code> of AGI above the status threshold, then to 2 from the upper start to the upper end.</td>
+<td></td>
+<td>1977-2026</td>
+<td>525000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_reduction_top_factor</code></td>
+<td>1988-1990 reduction: a share of itemized deductions times a factor that rises from 0 to 1 over <code>itemized_reduction_range</code> of AGI above the status threshold, then to 2 from the upper start to the upper end.</td>
+<td></td>
+<td>1988-1990</td>
+<td>2.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_reduction_start</code></td>
+<td>1988-1990 reduction: a share of itemized deductions times a factor that rises from 0 to 1 over <code>itemized_reduction_range</code> of AGI above the status threshold, then to 2 from the upper start to the upper end.</td>
+<td></td>
+<td>1977-2026</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_adjustment_threshold.single</code></td>
+<td>Itemized deduction adjustment (every year): 25% of itemized deductions phased in over <code>itemized_reduction_range</code> of AGI above the status threshold, rising to 50% above the upper end.</td>
+<td></td>
+<td>1977-2026</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_adjustment_threshold.married_separate</code></td>
+<td>Itemized deduction adjustment (every year): 25% of itemized deductions phased in over <code>itemized_reduction_range</code> of AGI above the status threshold, rising to 50% above the upper end.</td>
+<td></td>
+<td>1977-2026</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_adjustment_threshold.head_of_household</code></td>
+<td>Itemized deduction adjustment (every year): 25% of itemized deductions phased in over <code>itemized_reduction_range</code> of AGI above the status threshold, rising to 50% above the upper end.</td>
+<td></td>
+<td>1977-2026</td>
+<td>150000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_adjustment_threshold.married_joint</code></td>
+<td>Itemized deduction adjustment (every year): 25% of itemized deductions phased in over <code>itemized_reduction_range</code> of AGI above the status threshold, rising to 50% above the upper end.</td>
+<td></td>
+<td>1977-2026</td>
+<td>200000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_adjustment_rate</code></td>
+<td>Itemized deduction adjustment (every year): 25% of itemized deductions phased in over <code>itemized_reduction_range</code> of AGI above the status threshold, rising to 50% above the upper end.</td>
+<td></td>
+<td>1977-2026</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_adjustment_top_rate</code></td>
+<td>Itemized deduction adjustment (every year): 25% of itemized deductions phased in over <code>itemized_reduction_range</code> of AGI above the status threshold, rising to 50% above the upper end.</td>
+<td></td>
+<td>1977-2026</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>family_adjustment_low_share</code></td>
+<td>1985-1986 family adjustment for married couples: income moved out of the rate schedule and taxed at <code>family_adjustment_rates</code>.</td>
+<td></td>
+<td>1985-1986</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>family_adjustment_rates</code></td>
+<td>1985-1986 family adjustment for married couples: income moved out of the rate schedule and taxed at <code>family_adjustment_rates</code>.</td>
+<td></td>
+<td>1977-2009</td>
+<td>[[0, 0.02], [1000, 0.03], [3000, 0.04], [4000, 99.99]]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>maximum_tax_property_income_share</code></td>
+<td>Personal service income counts pensions and this share of other property income.</td>
+<td></td>
+<td>1978-1986</td>
+<td>0.3</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit_rent_share</code></td>
+<td>Rent counts at this share; no credit when that share of rent exceeds the limit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit_rent_limit</code></td>
+<td>Rent counts at this share; no credit when that share of rent exceeds the limit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>350</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets</code></td>
+<td>[start of bracket, rate]: through 1986 one schedule for all filers; from 1987 <code>single</code> (also married separate), <code>head_of_household</code> and <code>married</code> (joint). 2022 on: N.Y. Tax Law 601; source PolicyEngine-US gov.states.ny.tax.income.main.</td>
+<td></td>
+<td>1977-1986</td>
+<td>[[0, 0.02], [1000, 0.03], [3000, 0.04], [5000, 0.05], [7000,...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bracket_inflation</code></td>
+<td>2013-2017 bracket thresholds are multiplied by this.</td>
+<td></td>
+<td>1987-2026</td>
+<td>1.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_share</code></td>
+<td>Through 1984: a share of AGI between a floor (the single or married amount below) and a cap (married amounts halved for married separate).</td>
+<td></td>
+<td>1977-1984</td>
+<td>0.17</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_cap</code></td>
+<td>Through 1984, the greatest standard deduction (halved on separate returns)</td>
+<td>dollars</td>
+<td>1977-1984</td>
+<td>2500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction.single</code></td>
+<td>From 1985 (and the floors above): <code>single</code> (also married separate), <code>married</code> and <code>head_of_household</code>.</td>
+<td></td>
+<td>1977-2026</td>
+<td>8000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction.married</code></td>
+<td>From 1985 (and the floors above): <code>single</code> (also married separate), <code>married</code> and <code>head_of_household</code>.</td>
+<td></td>
+<td>1977-2026</td>
+<td>16050</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction.head_of_household</code></td>
+<td>From 1985 (and the floors above): <code>single</code> (also married separate), <code>married</code> and <code>head_of_household</code>.</td>
+<td></td>
+<td>1977-2026</td>
+<td>11200</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_per_person</code></td>
+<td>Per federal exemption through 1987, per dependent from 1988.</td>
+<td></td>
+<td>1977-2026</td>
+<td>1000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_gains_addback</code></td>
+<td>Share of positive net capital gains added back (the federal exclusion).</td>
+<td></td>
+<td>1977-2026</td>
+<td>0.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>no_tax_threshold.per_taxpayer</code></td>
+<td>No tax at or below: through 1985 an amount per taxpayer (doubled on separate returns); 1986 single or other; 1987 by filing status; from 1988 one amount. Through 1986 also no tax at or below the exemptions.</td>
+<td></td>
+<td>1977-1985</td>
+<td>2500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_share</code></td>
+<td>Child and dependent care credit as a share of the federal credit: through 1995 one share; 1996 by AGI ([AGI, share] interpolated); 1997-1999 a full share up to a limit, tapering from <code>taper_share</code> by <code>taper_slope</code> per dollar above <code>taper_start</code> until <code>taper_end</code>, then the floor share; from 2000 <code>pieces</code> of [AGI from, share, slope per dollar above the start].</td>
+<td></td>
+<td>1977-1995</td>
+<td>0.2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_tax_share</code></td>
+<td>Rent counts at this share; no credit when that share of rent exceeds the limit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>1.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_match_rate</code></td>
+<td>Earned income credit: a share of the federal credit (from 1996 less the household credit used).</td>
+<td></td>
+<td>1994-2026</td>
+<td>0.3</td>
+<td></td>
+</tr>
+<tr>
+<td><code>maximum_tax_savings</code></td>
+<td>1978-1986 maximum tax on personal service income: tax saved on the personal-service share of taxable income ([start, rate]).</td>
+<td></td>
+<td>1978-1986</td>
+<td>[[0, 0.0], [16000, 0.005], [18500, 0.015], [21000, 0.025], [...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>household_credit</code></td>
+<td>Household credit (nonrefundable) by federal AGI, interpolated: 1978-1985 one table (halved on separate returns); from 1986 single, or married plus an amount per person after the first.</td>
+<td></td>
+<td>1978-1985</td>
+<td>[[5000, 65], [6000, 50], [7000, 40], [25000, 35], [1e+20, 0]...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit.income_limit</code></td>
+<td>Real property tax credit (refundable) from 1978, by household income, with separate tables for taxpayers 65 or older; no credit above the income limit. 1982-1984 the aged maximum is one amount up to <code>aged_maximum_step</code> and another above. From 1985 homeowners get <code>homeowner_share</code> of the excess and renters <code>renter_share</code>, each up to the maximum.</td>
+<td></td>
+<td>1978-2026</td>
+<td>18000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit.maximum</code></td>
+<td>Real property tax credit (refundable) from 1978, by household income, with separate tables for taxpayers 65 or older; no credit above the income limit. 1982-1984 the aged maximum is one amount up to <code>aged_maximum_step</code> and another above. From 1985 homeowners get <code>homeowner_share</code> of the excess and renters <code>renter_share</code>, each up to the maximum.</td>
+<td></td>
+<td>1978-2026</td>
+<td>[[1001, 75], [2001, 73], [3001, 71], [4001, 69], [5001, 67],...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit.threshold</code></td>
+<td>Real property tax credit (refundable) from 1978, by household income, with separate tables for taxpayers 65 or older; no credit above the income limit. 1982-1984 the aged maximum is one amount up to <code>aged_maximum_step</code> and another above. From 1985 homeowners get <code>homeowner_share</code> of the excess and renters <code>renter_share</code>, each up to the maximum.</td>
+<td></td>
+<td>1978-2026</td>
+<td>[[3000, 0.035], [5000, 0.04], [7000, 0.045], [9000, 0.05], [...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit.aged_maximum</code></td>
+<td>Real property tax credit (refundable) from 1978, by household income, with separate tables for taxpayers 65 or older; no credit above the income limit. 1982-1984 the aged maximum is one amount up to <code>aged_maximum_step</code> and another above. From 1985 homeowners get <code>homeowner_share</code> of the excess and renters <code>renter_share</code>, each up to the maximum.</td>
+<td></td>
+<td>1978-1981, 1985-2026</td>
+<td>[[1001, 375], [2001, 358], [3001, 341], [4001, 324], [5001, ...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit.aged_threshold</code></td>
+<td>Real property tax credit (refundable) from 1978, by household income, with separate tables for taxpayers 65 or older; no credit above the income limit. 1982-1984 the aged maximum is one amount up to <code>aged_maximum_step</code> and another above. From 1985 homeowners get <code>homeowner_share</code> of the excess and renters <code>renter_share</code>, each up to the maximum.</td>
+<td></td>
+<td>1978-1981</td>
+<td>[[3600, 0.04], [5400, 0.05], [7200, 0.06], [13500, 0.07], [1...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>real_property_deduction.rent_share</code></td>
+<td>1979 real property tax deduction for taxpayers 65 or older (instead of the credit): by household income, when property tax (homes taxed at most the cap) or a share of rent (at most the rent cap) exceeds a share of income. Tiers are [income from, income to, share of income, deduction].</td>
+<td></td>
+<td>1979</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>real_property_deduction.rent_cap</code></td>
+<td>1979 real property tax deduction for taxpayers 65 or older (instead of the credit): by household income, when property tax (homes taxed at most the cap) or a share of rent (at most the rent cap) exceeds a share of income. Tiers are [income from, income to, share of income, deduction].</td>
+<td></td>
+<td>1979</td>
+<td>3600</td>
+<td></td>
+</tr>
+<tr>
+<td><code>real_property_deduction.property_tax_cap</code></td>
+<td>1979 real property tax deduction for taxpayers 65 or older (instead of the credit): by household income, when property tax (homes taxed at most the cap) or a share of rent (at most the rent cap) exceeds a share of income. Tiers are [income from, income to, share of income, deduction].</td>
+<td></td>
+<td>1979</td>
+<td>2000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>real_property_deduction.tiers</code></td>
+<td>1979 real property tax deduction for taxpayers 65 or older (instead of the credit): by household income, when property tax (homes taxed at most the cap) or a share of rent (at most the rent cap) exceeds a share of income. Tiers are [income from, income to, share of income, deduction].</td>
+<td></td>
+<td>1979</td>
+<td>[[5400, 7200, 0.06, 450], [7200, 10000, 0.06, 300], [10000, ...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>household_credit_addition</code></td>
+<td>1982-1985 addition to the household credit.</td>
+<td></td>
+<td>1982-1985</td>
+<td>5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit.aged_maximum_step</code></td>
+<td>Real property tax credit (refundable) from 1978, by household income, with separate tables for taxpayers 65 or older; no credit above the income limit. 1982-1984 the aged maximum is one amount up to <code>aged_maximum_step</code> and another above. From 1985 homeowners get <code>homeowner_share</code> of the excess and renters <code>renter_share</code>, each up to the maximum.</td>
+<td></td>
+<td>1982-1984</td>
+<td>7200</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit.aged_maximum_low_income</code></td>
+<td>Real property tax credit (refundable) from 1978, by household income, with separate tables for taxpayers 65 or older; no credit above the income limit. 1982-1984 the aged maximum is one amount up to <code>aged_maximum_step</code> and another above. From 1985 homeowners get <code>homeowner_share</code> of the excess and renters <code>renter_share</code>, each up to the maximum.</td>
+<td></td>
+<td>1982-1984</td>
+<td>250</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit.aged_maximum_high_income</code></td>
+<td>Real property tax credit (refundable) from 1978, by household income, with separate tables for taxpayers 65 or older; no credit above the income limit. 1982-1984 the aged maximum is one amount up to <code>aged_maximum_step</code> and another above. From 1985 homeowners get <code>homeowner_share</code> of the excess and renters <code>renter_share</code>, each up to the maximum.</td>
+<td></td>
+<td>1982-1984</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>family_adjustment.low_income_limit</code></td>
+<td>1985-1986 family adjustment for married couples: income moved out of the rate schedule and taxed at <code>family_adjustment_rates</code>.</td>
+<td></td>
+<td>1985-1986</td>
+<td>8000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>family_adjustment.high_income_limit</code></td>
+<td>1985-1986 family adjustment for married couples: income moved out of the rate schedule and taxed at <code>family_adjustment_rates</code>.</td>
+<td></td>
+<td>1985-1986</td>
+<td>38000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>family_adjustment.low_table</code></td>
+<td>1985-1986 family adjustment for married couples: income moved out of the rate schedule and taxed at <code>family_adjustment_rates</code>.</td>
+<td></td>
+<td>1985-1986</td>
+<td>[[31000, 0], [32000, 500], [33000, 1000], [34000, 1500], [35...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>family_adjustment.high_table</code></td>
+<td>1985-1986 family adjustment for married couples: income moved out of the rate schedule and taxed at <code>family_adjustment_rates</code>.</td>
+<td></td>
+<td>1985-1986</td>
+<td>[[31000, 4000], [32000, 3500], [33000, 3000], [34000, 2500],...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit.homeowner_share</code></td>
+<td>Real property tax credit (refundable) from 1978, by household income, with separate tables for taxpayers 65 or older; no credit above the income limit. 1982-1984 the aged maximum is one amount up to <code>aged_maximum_step</code> and another above. From 1985 homeowners get <code>homeowner_share</code> of the excess and renters <code>renter_share</code>, each up to the maximum.</td>
+<td></td>
+<td>1985-2026</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit.renter_share</code></td>
+<td>Real property tax credit (refundable) from 1978, by household income, with separate tables for taxpayers 65 or older; no credit above the income limit. 1982-1984 the aged maximum is one amount up to <code>aged_maximum_step</code> and another above. From 1985 homeowners get <code>homeowner_share</code> of the excess and renters <code>renter_share</code>, each up to the maximum.</td>
+<td></td>
+<td>1985-2026</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>no_tax_threshold.single</code></td>
+<td>No tax at or below: through 1985 an amount per taxpayer (doubled on separate returns); 1986 single or other; 1987 by filing status; from 1988 one amount. Through 1986 also no tax at or below the exemptions.</td>
+<td></td>
+<td>1986-1987</td>
+<td>3600</td>
+<td></td>
+</tr>
+<tr>
+<td><code>no_tax_threshold.other</code></td>
+<td>No tax at or below: through 1985 an amount per taxpayer (doubled on separate returns); 1986 single or other; 1987 by filing status; from 1988 one amount. Through 1986 also no tax at or below the exemptions.</td>
+<td></td>
+<td>1986</td>
+<td>8000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>household_credit.single</code></td>
+<td>Household credit (nonrefundable) by federal AGI, interpolated: 1978-1985 one table (halved on separate returns); from 1986 single, or married plus an amount per person after the first.</td>
+<td></td>
+<td>1986-2026</td>
+<td>[[5000, 75], [6000, 60], [7000, 50], [20000, 45], [25000, 40...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>household_credit.married</code></td>
+<td>Household credit (nonrefundable) by federal AGI, interpolated: 1978-1985 one table (halved on separate returns); from 1986 single, or married plus an amount per person after the first.</td>
+<td></td>
+<td>1986-2026</td>
+<td>[[5000, 90], [6000, 75], [7000, 65], [20000, 60], [22000, 60...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>household_credit.per_additional_person</code></td>
+<td>Household credit (nonrefundable) by federal AGI, interpolated: 1978-1985 one table (halved on separate returns); from 1986 single, or married plus an amount per person after the first.</td>
+<td></td>
+<td>1986-2026</td>
+<td>[[20000, 15], [25000, 10], [32000, 5], [1e+20, 0]]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.single</code></td>
+<td>[start of bracket, rate]: through 1986 one schedule for all filers; from 1987 <code>single</code> (also married separate), <code>head_of_household</code> and <code>married</code> (joint). 2022 on: N.Y. Tax Law 601; source PolicyEngine-US gov.states.ny.tax.income.main.</td>
+<td></td>
+<td>1987-2026</td>
+<td>[[0, 0.039], [8500, 0.044], [11700, 0.0515], [13900, 0.054],...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.head_of_household</code></td>
+<td>[start of bracket, rate]: through 1986 one schedule for all filers; from 1987 <code>single</code> (also married separate), <code>head_of_household</code> and <code>married</code> (joint). 2022 on: N.Y. Tax Law 601; source PolicyEngine-US gov.states.ny.tax.income.main.</td>
+<td></td>
+<td>1987-2026</td>
+<td>[[0, 0.039], [12800, 0.044], [17650, 0.0515], [20900, 0.054]...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.married</code></td>
+<td>[start of bracket, rate]: through 1986 one schedule for all filers; from 1987 <code>single</code> (also married separate), <code>head_of_household</code> and <code>married</code> (joint). 2022 on: N.Y. Tax Law 601; source PolicyEngine-US gov.states.ny.tax.income.main.</td>
+<td></td>
+<td>1987-2026</td>
+<td>[[0, 0.039], [17150, 0.044], [23600, 0.0515], [27900, 0.054]...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_dependent</code></td>
+<td>From 1987, for someone claimed as a dependent.</td>
+<td></td>
+<td>1987-2026</td>
+<td>3100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unearned_income_tax.rate</code></td>
+<td>1987-1988: the maximum tax is replaced by a tax at <code>rate</code> on unearned income (dividends, interest and gains), phased in over <code>phase_in_range</code> of AGI above <code>phase_in_start</code> (halved on separate returns). TAXSIM never charges it.</td>
+<td></td>
+<td>1987-1988</td>
+<td>0.02</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unearned_income_tax.phase_in_start</code></td>
+<td>1987-1988: the maximum tax is replaced by a tax at <code>rate</code> on unearned income (dividends, interest and gains), phased in over <code>phase_in_range</code> of AGI above <code>phase_in_start</code> (halved on separate returns). TAXSIM never charges it.</td>
+<td></td>
+<td>1987-1988</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unearned_income_tax.phase_in_range</code></td>
+<td>1987-1988: the maximum tax is replaced by a tax at <code>rate</code> on unearned income (dividends, interest and gains), phased in over <code>phase_in_range</code> of AGI above <code>phase_in_start</code> (halved on separate returns). TAXSIM never charges it.</td>
+<td></td>
+<td>1987-1988</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>no_tax_threshold.married_separate</code></td>
+<td>No tax at or below: through 1985 an amount per taxpayer (doubled on separate returns); 1986 single or other; 1987 by filing status; from 1988 one amount. Through 1986 also no tax at or below the exemptions.</td>
+<td></td>
+<td>1987</td>
+<td>2650</td>
+<td></td>
+</tr>
+<tr>
+<td><code>no_tax_threshold.married_joint</code></td>
+<td>No tax at or below: through 1985 an amount per taxpayer (doubled on separate returns); 1986 single or other; 1987 by filing status; from 1988 one amount. Through 1986 also no tax at or below the exemptions.</td>
+<td></td>
+<td>1987</td>
+<td>4000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>no_tax_threshold.head_of_household</code></td>
+<td>No tax at or below: through 1985 an amount per taxpayer (doubled on separate returns); 1986 single or other; 1987 by filing status; from 1988 one amount. Through 1986 also no tax at or below the exemptions.</td>
+<td></td>
+<td>1987</td>
+<td>4000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>no_tax_dependent</code></td>
+<td>Threshold for dependent filers from 1987.</td>
+<td></td>
+<td>1987-2026</td>
+<td>3000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_reduction_share</code></td>
+<td>1988-1990 reduction: a share of itemized deductions times a factor that rises from 0 to 1 over <code>itemized_reduction_range</code> of AGI above the status threshold, then to 2 from the upper start to the upper end.</td>
+<td></td>
+<td>1988-1990</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>no_tax_threshold</code></td>
+<td>No tax at or below: through 1985 an amount per taxpayer (doubled on separate returns); 1986 single or other; 1987 by filing status; from 1988 one amount. Through 1986 also no tax at or below the exemptions.</td>
+<td></td>
+<td>1988-2026</td>
+<td>4000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_start</code></td>
+<td>1989-2011: above <code>recapture_start</code> of AGI, tax moves toward the flat marginal rate over <code>recapture_range</code> (2003-2005 and 2009-2011 by the worksheets below).</td>
+<td></td>
+<td>1989-2011</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_range</code></td>
+<td>1989-2011: above <code>recapture_start</code> of AGI, tax moves toward the flat marginal rate over <code>recapture_range</code> (2003-2005 and 2009-2011 by the worksheets below).</td>
+<td></td>
+<td>1989-2011</td>
+<td>50000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_share.by_agi</code></td>
+<td>Child and dependent care credit as a share of the federal credit: through 1995 one share; 1996 by AGI ([AGI, share] interpolated); 1997-1999 a full share up to a limit, tapering from <code>taper_share</code> by <code>taper_slope</code> per dollar above <code>taper_start</code> until <code>taper_end</code>, then the floor share; from 2000 <code>pieces</code> of [AGI from, share, slope per dollar above the start].</td>
+<td></td>
+<td>1996</td>
+<td>[[10000, 0.3], [10400, 0.295], [10800, 0.285], [11200, 0.275...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_share.full_limit</code></td>
+<td>Child and dependent care credit as a share of the federal credit: through 1995 one share; 1996 by AGI ([AGI, share] interpolated); 1997-1999 a full share up to a limit, tapering from <code>taper_share</code> by <code>taper_slope</code> per dollar above <code>taper_start</code> until <code>taper_end</code>, then the floor share; from 2000 <code>pieces</code> of [AGI from, share, slope per dollar above the start].</td>
+<td></td>
+<td>1997-1999</td>
+<td>35000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_share.full_share</code></td>
+<td>Child and dependent care credit as a share of the federal credit: through 1995 one share; 1996 by AGI ([AGI, share] interpolated); 1997-1999 a full share up to a limit, tapering from <code>taper_share</code> by <code>taper_slope</code> per dollar above <code>taper_start</code> until <code>taper_end</code>, then the floor share; from 2000 <code>pieces</code> of [AGI from, share, slope per dollar above the start].</td>
+<td></td>
+<td>1997-1999</td>
+<td>1.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_share.taper_end</code></td>
+<td>Child and dependent care credit as a share of the federal credit: through 1995 one share; 1996 by AGI ([AGI, share] interpolated); 1997-1999 a full share up to a limit, tapering from <code>taper_share</code> by <code>taper_slope</code> per dollar above <code>taper_start</code> until <code>taper_end</code>, then the floor share; from 2000 <code>pieces</code> of [AGI from, share, slope per dollar above the start].</td>
+<td></td>
+<td>1997-1999</td>
+<td>50000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_share.taper_share</code></td>
+<td>Child and dependent care credit as a share of the federal credit: through 1995 one share; 1996 by AGI ([AGI, share] interpolated); 1997-1999 a full share up to a limit, tapering from <code>taper_share</code> by <code>taper_slope</code> per dollar above <code>taper_start</code> until <code>taper_end</code>, then the floor share; from 2000 <code>pieces</code> of [AGI from, share, slope per dollar above the start].</td>
+<td></td>
+<td>1997-1999</td>
+<td>0.997</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_share.taper_start</code></td>
+<td>Child and dependent care credit as a share of the federal credit: through 1995 one share; 1996 by AGI ([AGI, share] interpolated); 1997-1999 a full share up to a limit, tapering from <code>taper_share</code> by <code>taper_slope</code> per dollar above <code>taper_start</code> until <code>taper_end</code>, then the floor share; from 2000 <code>pieces</code> of [AGI from, share, slope per dollar above the start].</td>
+<td></td>
+<td>1997-1999</td>
+<td>35100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_share.taper_slope</code></td>
+<td>Child and dependent care credit as a share of the federal credit: through 1995 one share; 1996 by AGI ([AGI, share] interpolated); 1997-1999 a full share up to a limit, tapering from <code>taper_share</code> by <code>taper_slope</code> per dollar above <code>taper_start</code> until <code>taper_end</code>, then the floor share; from 2000 <code>pieces</code> of [AGI from, share, slope per dollar above the start].</td>
+<td></td>
+<td>1997-1999</td>
+<td>5e-05</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_share.floor_share</code></td>
+<td>Child and dependent care credit as a share of the federal credit: through 1995 one share; 1996 by AGI ([AGI, share] interpolated); 1997-1999 a full share up to a limit, tapering from <code>taper_share</code> by <code>taper_slope</code> per dollar above <code>taper_start</code> until <code>taper_end</code>, then the floor share; from 2000 <code>pieces</code> of [AGI from, share, slope per dollar above the start].</td>
+<td></td>
+<td>1997-1999</td>
+<td>0.2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_share.pieces</code></td>
+<td>Child and dependent care credit as a share of the federal credit: through 1995 one share; 1996 by AGI ([AGI, share] interpolated); 1997-1999 a full share up to a limit, tapering from <code>taper_share</code> by <code>taper_slope</code> per dollar above <code>taper_start</code> until <code>taper_end</code>, then the floor share; from 2000 <code>pieces</code> of [AGI from, share, slope per dollar above the start].</td>
+<td></td>
+<td>2000-2026</td>
+<td>[[0, 1.1, 0.0], [25000, 1.1, 6.6e-06], [40000, 1.0, 0.0], [5...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_top_bracket.flat_rate</code></td>
+<td>2003-2005 worksheets: <code>bracket_top</code> is the taxable income where the 6.85% bracket ends and <code>bracket_benefit</code> the recaptured lower-bracket benefit.</td>
+<td></td>
+<td>2003-2005</td>
+<td>0.0685</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_top_bracket.top_rate</code></td>
+<td>2003-2005 worksheets: <code>bracket_top</code> is the taxable income where the 6.85% bracket ends and <code>bracket_benefit</code> the recaptured lower-bracket benefit.</td>
+<td></td>
+<td>2003-2005</td>
+<td>0.075</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_top_bracket.top_flat_rate</code></td>
+<td>2003-2005 worksheets: <code>bracket_top</code> is the taxable income where the 6.85% bracket ends and <code>bracket_benefit</code> the recaptured lower-bracket benefit.</td>
+<td></td>
+<td>2003-2005</td>
+<td>0.077</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_top_bracket.top_agi</code></td>
+<td>2003-2005 worksheets: <code>bracket_top</code> is the taxable income where the 6.85% bracket ends and <code>bracket_benefit</code> the recaptured lower-bracket benefit.</td>
+<td></td>
+<td>2003-2005</td>
+<td>500000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_top_bracket.bracket_top.single</code></td>
+<td>2003-2005 worksheets: <code>bracket_top</code> is the taxable income where the 6.85% bracket ends and <code>bracket_benefit</code> the recaptured lower-bracket benefit.</td>
+<td></td>
+<td>2003-2005</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_top_bracket.bracket_top.head_of_household</code></td>
+<td>2003-2005 worksheets: <code>bracket_top</code> is the taxable income where the 6.85% bracket ends and <code>bracket_benefit</code> the recaptured lower-bracket benefit.</td>
+<td></td>
+<td>2003-2005</td>
+<td>125000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_top_bracket.bracket_top.married</code></td>
+<td>2003-2005 worksheets: <code>bracket_top</code> is the taxable income where the 6.85% bracket ends and <code>bracket_benefit</code> the recaptured lower-bracket benefit.</td>
+<td></td>
+<td>2003-2005</td>
+<td>150000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_top_bracket.bracket_benefit.single</code></td>
+<td>2003-2005 worksheets: <code>bracket_top</code> is the taxable income where the 6.85% bracket ends and <code>bracket_benefit</code> the recaptured lower-bracket benefit.</td>
+<td></td>
+<td>2003-2005</td>
+<td>397</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_top_bracket.bracket_benefit.head_of_household</code></td>
+<td>2003-2005 worksheets: <code>bracket_top</code> is the taxable income where the 6.85% bracket ends and <code>bracket_benefit</code> the recaptured lower-bracket benefit.</td>
+<td></td>
+<td>2003-2005</td>
+<td>563</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_top_bracket.bracket_benefit.married</code></td>
+<td>2003-2005 worksheets: <code>bracket_top</code> is the taxable income where the 6.85% bracket ends and <code>bracket_benefit</code> the recaptured lower-bracket benefit.</td>
+<td></td>
+<td>2003-2005</td>
+<td>794</td>
+<td></td>
+</tr>
+<tr>
+<td><code>empire_child_credit.income_limit.married</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2006-2024</td>
+<td>110000</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.income_limit.single</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2006-2024</td>
+<td>75000</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.minimum_per_child</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2006-2024</td>
+<td>100</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.federal_share</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2006-2024</td>
+<td>0.33</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit_excludes_under_4</code></td>
+<td>Children under 4 qualify for the Empire State child credit only from 2023 (Tax Law 606(c-1)).</td>
+<td></td>
+<td>2018-2024</td>
+<td>false</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.flat_rate</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>0.0685</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.middle_rate</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>0.0785</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.top_rate</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>0.0897</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.middle_agi</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>500000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.top_agi</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>550000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.second_start</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>300000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.bracket_top.single</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>200000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.bracket_top.head_of_household</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>250000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.bracket_top.married</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>300000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.benefit.single</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>397</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.benefit.head_of_household</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>563</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.benefit.married</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>794</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.upper_benefit.single</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>2397</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.upper_benefit.head_of_household</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>3063</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_millionaire.upper_benefit.married</code></td>
+<td>2009-2011 worksheets.</td>
+<td></td>
+<td>2009-2011</td>
+<td>3794</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_inflation</code></td>
+<td>2012-2020 tax computation worksheet bounds are multiplied by this.</td>
+<td></td>
+<td>2012-2020</td>
+<td>1.0765</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_rates</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>[0.0609, 0.0641, 0.0685, 0.0882]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_additions</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>[526, 1043, 2465, 519, 1467, 738, 1923]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_bounds.base_agi</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_bounds.phase</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>50000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_bounds.married_tier1_taxinc</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>150000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_bounds.married_tier2_taxinc</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>300000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_bounds.married_top_agi</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>2000000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_bounds.married_tier3_phase_start_unscaled</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>150000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_bounds.single_tier_taxinc</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>200000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_bounds.single_top_agi</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>1000000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_bounds.hoh_tier_taxinc</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>250000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_bounds.hoh_top_agi</code></td>
+<td>2012-2020 IT-201 tax computation worksheets: flat rates by tier [0, 1, 2, 3], amounts added back (joint 1-3, single 4-5, head of household 6-7) and dollar bounds times <code>recapture_inflation</code> unless marked unscaled.</td>
+<td></td>
+<td>2012-2020</td>
+<td>1500000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>family_tax_relief.amount</code></td>
+<td>2015-2016 family tax relief credit.</td>
+<td></td>
+<td>2015-2016</td>
+<td>350</td>
+<td></td>
+</tr>
+<tr>
+<td><code>family_tax_relief.income_min</code></td>
+<td>2015-2016 family tax relief credit.</td>
+<td></td>
+<td>2015-2016</td>
+<td>40000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>family_tax_relief.income_max</code></td>
+<td>2015-2016 family tax relief credit.</td>
+<td></td>
+<td>2015-2016</td>
+<td>300000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>salt_cap</code></td>
+<td>2018-2024 the federal SALT cap; from 2025 the state and local taxes the federal return actually deducted are backed out instead.</td>
+<td></td>
+<td>2018-2024</td>
+<td>10000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_limit_threshold.single</code></td>
+<td>From 2018: limitation above these federal AGI thresholds (married separate gets half the married amount).</td>
+<td></td>
+<td>2018-2026</td>
+<td>348400</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_limit_threshold.head_of_household</code></td>
+<td>From 2018: limitation above these federal AGI thresholds (married separate gets half the married amount).</td>
+<td></td>
+<td>2018-2026</td>
+<td>383300</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_limit_threshold.married</code></td>
+<td>From 2018: limitation above these federal AGI thresholds (married separate gets half the married amount).</td>
+<td></td>
+<td>2018-2026</td>
+<td>418100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_limit_rate</code></td>
+<td>From 2018: limitation above these federal AGI thresholds (married separate gets half the married amount).</td>
+<td></td>
+<td>2018-2026</td>
+<td>0.03</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_limit_max_share</code></td>
+<td>From 2018: limitation above these federal AGI thresholds (married separate gets half the married amount).</td>
+<td></td>
+<td>2018-2026</td>
+<td>0.8</td>
+<td></td>
+</tr>
+<tr>
+<td><code>empire_child_credit.per_child</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2018-2024</td>
+<td>1000</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.phaseout_rate</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2018-2024</td>
+<td>0.05</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.earned_income_floor</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2018-2024</td>
+<td>3000</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.refundable_rate</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2018-2024</td>
+<td>0.15</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.payroll_rate</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2018-2024</td>
+<td>0.0765</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.many_children</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2018-2024</td>
+<td>3</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>payroll_wage_base</code></td>
+<td>Social Security wage base for the rebuilt federal additional child credit.</td>
+<td></td>
+<td>2018-2024</td>
+<td>161700</td>
+<td></td>
+</tr>
+<tr>
+<td><code>charity_nonitemizer_addback</code></td>
+<td>Federal charitable deduction for nonitemizers added back: 2020 per return (halved on separate returns), 2021 per taxpayer.</td>
+<td></td>
+<td>2020-2021</td>
+<td>300</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_tiers.base_agi</code></td>
+<td>2021 worksheets (IT-201-I pages 52-57). Each tier is [taxable income upper bound, flat rate, amount added, AGI phase-in start]; the flat rate applies in full once AGI reaches the phase-in start plus <code>phase</code>. Above <code>top_agi</code> the top worksheet uses <code>top_rate</code> with the amount added chosen by taxable income from <code>top_additions</code>. Phase-in ratios are rounded to four decimals. <code>single</code> includes married filing separately.</td>
+<td></td>
+<td>2021</td>
+<td>107650</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_tiers.phase</code></td>
+<td>2021 worksheets (IT-201-I pages 52-57). Each tier is [taxable income upper bound, flat rate, amount added, AGI phase-in start]; the flat rate applies in full once AGI reaches the phase-in start plus <code>phase</code>. Above <code>top_agi</code> the top worksheet uses <code>top_rate</code> with the amount added chosen by taxable income from <code>top_additions</code>. Phase-in ratios are rounded to four decimals. <code>single</code> includes married filing separately.</td>
+<td></td>
+<td>2021</td>
+<td>50000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_tiers.ratio_decimals</code></td>
+<td>2021 worksheets (IT-201-I pages 52-57). Each tier is [taxable income upper bound, flat rate, amount added, AGI phase-in start]; the flat rate applies in full once AGI reaches the phase-in start plus <code>phase</code>. Above <code>top_agi</code> the top worksheet uses <code>top_rate</code> with the amount added chosen by taxable income from <code>top_additions</code>. Phase-in ratios are rounded to four decimals. <code>single</code> includes married filing separately.</td>
+<td></td>
+<td>2021</td>
+<td>4</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_tiers.top_agi</code></td>
+<td>2021 worksheets (IT-201-I pages 52-57). Each tier is [taxable income upper bound, flat rate, amount added, AGI phase-in start]; the flat rate applies in full once AGI reaches the phase-in start plus <code>phase</code>. Above <code>top_agi</code> the top worksheet uses <code>top_rate</code> with the amount added chosen by taxable income from <code>top_additions</code>. Phase-in ratios are rounded to four decimals. <code>single</code> includes married filing separately.</td>
+<td></td>
+<td>2021</td>
+<td>25000000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_tiers.top_rate</code></td>
+<td>2021 worksheets (IT-201-I pages 52-57). Each tier is [taxable income upper bound, flat rate, amount added, AGI phase-in start]; the flat rate applies in full once AGI reaches the phase-in start plus <code>phase</code>. Above <code>top_agi</code> the top worksheet uses <code>top_rate</code> with the amount added chosen by taxable income from <code>top_additions</code>. Phase-in ratios are rounded to four decimals. <code>single</code> includes married filing separately.</td>
+<td></td>
+<td>2021</td>
+<td>0.109</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_tiers.married.tiers</code></td>
+<td>2021 worksheets (IT-201-I pages 52-57). Each tier is [taxable income upper bound, flat rate, amount added, AGI phase-in start]; the flat rate applies in full once AGI reaches the phase-in start plus <code>phase</code>. Above <code>top_agi</code> the top worksheet uses <code>top_rate</code> with the amount added chosen by taxable income from <code>top_additions</code>. Phase-in ratios are rounded to four decimals. <code>single</code> includes married filing separately.</td>
+<td></td>
+<td>2021</td>
+<td>[[161550, 0.0597, 0, 107650], [323200, 0.0633, 474, 161550],...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_tiers.married.top_additions</code></td>
+<td>2021 worksheets (IT-201-I pages 52-57). Each tier is [taxable income upper bound, flat rate, amount added, AGI phase-in start]; the flat rate applies in full once AGI reaches the phase-in start plus <code>phase</code>. Above <code>top_agi</code> the top worksheet uses <code>top_rate</code> with the amount added chosen by taxable income from <code>top_additions</code>. Phase-in ratios are rounded to four decimals. <code>single</code> includes married filing separately.</td>
+<td></td>
+<td>2021</td>
+<td>[[161550, 474], [323200, 1056], [2155350, 2736], [5000000, 6...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_tiers.single.tiers</code></td>
+<td>2021 worksheets (IT-201-I pages 52-57). Each tier is [taxable income upper bound, flat rate, amount added, AGI phase-in start]; the flat rate applies in full once AGI reaches the phase-in start plus <code>phase</code>. Above <code>top_agi</code> the top worksheet uses <code>top_rate</code> with the amount added chosen by taxable income from <code>top_additions</code>. Phase-in ratios are rounded to four decimals. <code>single</code> includes married filing separately.</td>
+<td></td>
+<td>2021</td>
+<td>[[215400, 0.0633, 0, 107650], [1077550, 0.0685, 526, 215400]...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_tiers.single.top_additions</code></td>
+<td>2021 worksheets (IT-201-I pages 52-57). Each tier is [taxable income upper bound, flat rate, amount added, AGI phase-in start]; the flat rate applies in full once AGI reaches the phase-in start plus <code>phase</code>. Above <code>top_agi</code> the top worksheet uses <code>top_rate</code> with the amount added chosen by taxable income from <code>top_additions</code>. Phase-in ratios are rounded to four decimals. <code>single</code> includes married filing separately.</td>
+<td></td>
+<td>2021</td>
+<td>[[215400, 526], [1077550, 1646], [5000000, 31817], [1e+20, 6...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_tiers.head_of_household.tiers</code></td>
+<td>2021 worksheets (IT-201-I pages 52-57). Each tier is [taxable income upper bound, flat rate, amount added, AGI phase-in start]; the flat rate applies in full once AGI reaches the phase-in start plus <code>phase</code>. Above <code>top_agi</code> the top worksheet uses <code>top_rate</code> with the amount added chosen by taxable income from <code>top_additions</code>. Phase-in ratios are rounded to four decimals. <code>single</code> includes married filing separately.</td>
+<td></td>
+<td>2021</td>
+<td>[[269300, 0.0633, 0, 107650], [1616450, 0.0685, 742, 269300]...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture_tiers.head_of_household.top_additions</code></td>
+<td>2021 worksheets (IT-201-I pages 52-57). Each tier is [taxable income upper bound, flat rate, amount added, AGI phase-in start]; the flat rate applies in full once AGI reaches the phase-in start plus <code>phase</code>. Above <code>top_agi</code> the top worksheet uses <code>top_rate</code> with the amount added chosen by taxable income from <code>top_additions</code>. Phase-in ratios are rounded to four decimals. <code>single</code> includes married filing separately.</td>
+<td></td>
+<td>2021</td>
+<td>[[269300, 742], [1616450, 2143], [5000000, 47403], [1e+20, 7...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_childless_prior_schedule.agi_factor</code></td>
+<td>2021: single filers without children use the 2020 federal credit on AGI times <code>agi_factor</code>, times <code>credit_factor</code>.</td>
+<td></td>
+<td>2021</td>
+<td>0.99</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_childless_prior_schedule.credit_factor</code></td>
+<td>2021: single filers without children use the 2020 federal credit on AGI times <code>agi_factor</code>, times <code>credit_factor</code>.</td>
+<td></td>
+<td>2021</td>
+<td>1.01</td>
+<td></td>
+</tr>
+<tr>
+<td><code>supplemental_tax.min_agi</code></td>
+<td>From 2022, supplemental tax (N.Y. Tax Law 601(d-1)): a base for the bracket plus a share of the incremental benefit phased in over <code>phase_in_length</code> of AGI above the larger of the bracket start and <code>min_agi</code> ([taxable income at least, amount] tables); above <code>top_agi</code>, <code>top_rate</code> on all taxable income.</td>
+<td></td>
+<td>2022-2026</td>
+<td>107650</td>
+<td>PolicyEngine-US gov.states.ny.tax.income.supplemental.</td>
+</tr>
+<tr>
+<td><code>supplemental_tax.phase_in_length</code></td>
+<td>From 2022, supplemental tax (N.Y. Tax Law 601(d-1)): a base for the bracket plus a share of the incremental benefit phased in over <code>phase_in_length</code> of AGI above the larger of the bracket start and <code>min_agi</code> ([taxable income at least, amount] tables); above <code>top_agi</code>, <code>top_rate</code> on all taxable income.</td>
+<td></td>
+<td>2022-2026</td>
+<td>50000</td>
+<td>PolicyEngine-US gov.states.ny.tax.income.supplemental.</td>
+</tr>
+<tr>
+<td><code>supplemental_tax.top_agi</code></td>
+<td>From 2022, supplemental tax (N.Y. Tax Law 601(d-1)): a base for the bracket plus a share of the incremental benefit phased in over <code>phase_in_length</code> of AGI above the larger of the bracket start and <code>min_agi</code> ([taxable income at least, amount] tables); above <code>top_agi</code>, <code>top_rate</code> on all taxable income.</td>
+<td></td>
+<td>2022-2026</td>
+<td>25000000</td>
+<td>PolicyEngine-US gov.states.ny.tax.income.supplemental.</td>
+</tr>
+<tr>
+<td><code>supplemental_tax.top_rate</code></td>
+<td>From 2022, supplemental tax (N.Y. Tax Law 601(d-1)): a base for the bracket plus a share of the incremental benefit phased in over <code>phase_in_length</code> of AGI above the larger of the bracket start and <code>min_agi</code> ([taxable income at least, amount] tables); above <code>top_agi</code>, <code>top_rate</code> on all taxable income.</td>
+<td></td>
+<td>2022-2026</td>
+<td>0.109</td>
+<td>PolicyEngine-US gov.states.ny.tax.income.supplemental.</td>
+</tr>
+<tr>
+<td><code>supplemental_tax.single.base</code></td>
+<td>From 2022, supplemental tax (N.Y. Tax Law 601(d-1)): a base for the bracket plus a share of the incremental benefit phased in over <code>phase_in_length</code> of AGI above the larger of the bracket start and <code>min_agi</code> ([taxable income at least, amount] tables); above <code>top_agi</code>, <code>top_rate</code> on all taxable income.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[[0, 0], [215400, 567], [1077550, 2614], [5000000, 32786]]</td>
+<td>PolicyEngine-US gov.states.ny.tax.income.supplemental.</td>
+</tr>
+<tr>
+<td><code>supplemental_tax.single.incremental</code></td>
+<td>From 2022, supplemental tax (N.Y. Tax Law 601(d-1)): a base for the bracket plus a share of the incremental benefit phased in over <code>phase_in_length</code> of AGI above the larger of the bracket start and <code>min_agi</code> ([taxable income at least, amount] tables); above <code>top_agi</code>, <code>top_rate</code> on all taxable income.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[[0, 567], [215400, 2047], [1077550, 30172], [5000000, 32500...</td>
+<td>PolicyEngine-US gov.states.ny.tax.income.supplemental.</td>
+</tr>
+<tr>
+<td><code>supplemental_tax.head_of_household.base</code></td>
+<td>From 2022, supplemental tax (N.Y. Tax Law 601(d-1)): a base for the bracket plus a share of the incremental benefit phased in over <code>phase_in_length</code> of AGI above the larger of the bracket start and <code>min_agi</code> ([taxable income at least, amount] tables); above <code>top_agi</code>, <code>top_rate</code> on all taxable income.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[[0, 0], [269300, 787], [1616450, 3346], [5000000, 48606]]</td>
+<td>PolicyEngine-US gov.states.ny.tax.income.supplemental.</td>
+</tr>
+<tr>
+<td><code>supplemental_tax.head_of_household.incremental</code></td>
+<td>From 2022, supplemental tax (N.Y. Tax Law 601(d-1)): a base for the bracket plus a share of the incremental benefit phased in over <code>phase_in_length</code> of AGI above the larger of the bracket start and <code>min_agi</code> ([taxable income at least, amount] tables); above <code>top_agi</code>, <code>top_rate</code> on all taxable income.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[[0, 787], [269300, 2559], [1616450, 45260], [5000000, 32500...</td>
+<td>PolicyEngine-US gov.states.ny.tax.income.supplemental.</td>
+</tr>
+<tr>
+<td><code>supplemental_tax.married.base</code></td>
+<td>From 2022, supplemental tax (N.Y. Tax Law 601(d-1)): a base for the bracket plus a share of the incremental benefit phased in over <code>phase_in_length</code> of AGI above the larger of the bracket start and <code>min_agi</code> ([taxable income at least, amount] tables); above <code>top_agi</code>, <code>top_rate</code> on all taxable income.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[[0, 0], [161550, 333], [323200, 1140], [2155350, 4211], [50...</td>
+<td>PolicyEngine-US gov.states.ny.tax.income.supplemental.</td>
+</tr>
+<tr>
+<td><code>supplemental_tax.married.incremental</code></td>
+<td>From 2022, supplemental tax (N.Y. Tax Law 601(d-1)): a base for the bracket plus a share of the incremental benefit phased in over <code>phase_in_length</code> of AGI above the larger of the bracket start and <code>min_agi</code> ([taxable income at least, amount] tables); above <code>top_agi</code>, <code>top_rate</code> on all taxable income.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[[0, 333], [161550, 807], [323200, 3071], [2155350, 60350], ...</td>
+<td>PolicyEngine-US gov.states.ny.tax.income.supplemental.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.under_4_amount</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2025-2026</td>
+<td>1000</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.amount</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2025-2026</td>
+<td>500</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.phaseout_per_1000</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2025-2026</td>
+<td>16.5</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.threshold.single</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2025-2026</td>
+<td>75000</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.threshold.head_of_household</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2025-2026</td>
+<td>75000</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.threshold.married_joint</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2025-2026</td>
+<td>110000</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+<tr>
+<td><code>empire_child_credit.threshold.married_separate</code></td>
+<td>Empire State child credit (refundable). 2006-2017: the larger of an amount per child and a share of the federal credit, up to an income limit (married amounts halved for married separate). 2018-2024: the share of a credit rebuilt from the pre-2018 federal child credit. From 2025 (Form IT-213), decoupled: <code>under_4_amount</code> per child under 4 and <code>amount</code> per child 4-16, less <code>phaseout_per_1000</code> for each full $1,000 of federal AGI over the threshold.</td>
+<td></td>
+<td>2025-2026</td>
+<td>55000</td>
+<td>for 2025: PolicyEngine-US gov.states.ny.tax.income.credits.ctc.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.highlight", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

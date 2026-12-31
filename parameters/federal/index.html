@@ -1,0 +1,5532 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Dataframe-oriented Python implementation of NBER TAXSIM.">
+      
+      
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../../functions/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Federal parameters - taxsim-py</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#federal-parameters" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="taxsim-py" class="md-header__button md-logo" aria-label="taxsim-py" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            taxsim-py
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Federal parameters
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jrothbaum/taxsim_py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../calculate/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Calculating
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../inputs/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inputs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../outputs/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Outputs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../variables/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Calculated values
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Changing the law
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../files/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Files and command line
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../stata/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Stata
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../browser/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Browser
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../statutory_corrections/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="taxsim-py" class="md-nav__button md-logo" aria-label="taxsim-py" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    taxsim-py
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jrothbaum/taxsim_py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../calculate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Outputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculated values
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changing the law
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Changing the law
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Federal parameters
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Federal parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#nationalamt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/amt
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalanalytic_rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/analytic_rate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalcapital_gains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/capital_gains
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalcredits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/credits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationaldependent_ages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/dependent_ages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationaleitc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/eitc
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationaleitc_misc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/eitc_misc
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalincome_tax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/income_tax
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalitemized" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/itemized
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationallaw60" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/law60
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalniit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/niit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalpayroll_tax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/payroll_tax
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalpersonal_exemption" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/personal_exemption
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalpre1987" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/pre1987
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalsales_tax_deduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/sales_tax_deduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalsocial_security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/social_security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalstate_adjustments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/state_adjustments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalstate_cpi_extrapolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/state_cpi_extrapolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalstate_socsec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/state_socsec
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your own functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files and command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../stata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../browser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../statutory_corrections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TAXSIM errors and corrections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../statutory_audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit of the statutory side
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../state_2026_parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2026 state law, sources and verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../comparisons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comparison with TAXSIM and PolicyEngine, by state and year
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../policyengine_recent_state_comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PolicyEngine comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#nationalamt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/amt
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalanalytic_rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/analytic_rate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalcapital_gains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/capital_gains
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalcredits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/credits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationaldependent_ages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/dependent_ages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationaleitc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/eitc
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationaleitc_misc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/eitc_misc
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalincome_tax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/income_tax
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalitemized" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/itemized
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationallaw60" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/law60
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalniit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/niit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalpayroll_tax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/payroll_tax
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalpersonal_exemption" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/personal_exemption
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalpre1987" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/pre1987
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalsales_tax_deduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/sales_tax_deduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalsocial_security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/social_security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalstate_adjustments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/state_adjustments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalstate_cpi_extrapolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/state_cpi_extrapolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nationalstate_socsec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        national/state_socsec
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="federal-parameters">Federal parameters</h1>
+<p>See <a href="../">Changing the law</a> for how to use these names.</p>
+<h2 id="nationalamt"><code>national/amt</code></h2>
+<p>Federal alternative minimum tax (AMT). AMT income is regular income without itemized deductions other than mortgage interest.</p>
+<p>Source: IRC section 55, Form 6251 instructions and Revenue Procedures; checked against PolicyEngine-US</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exemption.single</code></td>
+<td>AMT exemption by filing status</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>90100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption.head_of_household</code></td>
+<td>AMT exemption by filing status</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>90100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption.married_separate</code></td>
+<td>AMT exemption by filing status</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>70100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption.married_joint</code></td>
+<td>AMT exemption by filing status</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>140200</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_phaseout_threshold.single</code></td>
+<td>AMT income above which the exemption falls</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>500000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_phaseout_threshold.head_of_household</code></td>
+<td>AMT income above which the exemption falls</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>500000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_phaseout_threshold.married_separate</code></td>
+<td>AMT income above which the exemption falls</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>500000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_phaseout_threshold.married_joint</code></td>
+<td>AMT income above which the exemption falls</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>1000000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_phaseout_rate</code></td>
+<td>Share of AMT income over the threshold by which the exemption falls</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.5</td>
+<td>P.L. 119-21</td>
+</tr>
+<tr>
+<td><code>rate_breakpoint</code></td>
+<td>AMT income after the exemption at which the higher AMT rate starts (halved for married filing separately)</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>244500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>rate_below_breakpoint</code></td>
+<td>AMT rate up to the breakpoint</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.26</td>
+<td></td>
+</tr>
+<tr>
+<td><code>rate_above_breakpoint</code></td>
+<td>AMT rate above the breakpoint</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.28</td>
+<td></td>
+</tr>
+<tr>
+<td><code>separate_return_addback_threshold</code></td>
+<td>AMT income above which a separate return adds back part of the excess</td>
+<td>dollars</td>
+<td>1990-2026</td>
+<td>745200</td>
+<td></td>
+</tr>
+<tr>
+<td><code>separate_return_addback_rate</code></td>
+<td>Share of AMT income over the threshold that a separate return adds back</td>
+<td>rate</td>
+<td>1990-2026</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>young_filer_exemption_addition</code></td>
+<td>Amount added to earned income to cap the AMT exemption of a dependent or young filer</td>
+<td>dollars</td>
+<td>1990-2026</td>
+<td>9550</td>
+<td>Rev. Proc. 2022-38, 2023-34 and 2024-40, section .12</td>
+</tr>
+<tr>
+<td><code>young_filer_age</code></td>
+<td>Age below which a filer's AMT exemption is capped by earned income</td>
+<td>years of age</td>
+<td>1990-2026</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cg_rate_15_ceiling.single</code></td>
+<td>Income at which the 15% rate on capital gains ends within the AMT</td>
+<td>dollars</td>
+<td>1997-2026</td>
+<td>545500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cg_rate_15_ceiling.head_of_household</code></td>
+<td>Income at which the 15% rate on capital gains ends within the AMT</td>
+<td>dollars</td>
+<td>1997-2026</td>
+<td>579600</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cg_rate_15_ceiling.married_separate</code></td>
+<td>Income at which the 15% rate on capital gains ends within the AMT</td>
+<td>dollars</td>
+<td>1997-2026</td>
+<td>306850</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cg_rate_15_ceiling.married_joint</code></td>
+<td>Income at which the 15% rate on capital gains ends within the AMT</td>
+<td>dollars</td>
+<td>1997-2026</td>
+<td>613700</td>
+<td></td>
+</tr>
+<tr>
+<td><code>gains_top_rate_addition</code></td>
+<td>Rate added to the 15% capital gains rate above its ceiling within the AMT</td>
+<td>rate</td>
+<td>1997-2026</td>
+<td>0.05</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalanalytic_rate"><code>national/analytic_rate</code></h2>
+<p>Constants of TAXSIM's analytic federal marginal tax rate, which some states read for 1977-2000.</p>
+<p>Source: NBER TAXSIM (law79, law87)</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>social_security_first_tier_share</code></td>
+<td>Share of the bracket rate added while benefits phase in at the first tier</td>
+<td>share</td>
+<td>1977-2000</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>social_security_second_tier_share</code></td>
+<td>Share of the bracket rate added while benefits phase in at the second tier</td>
+<td>share</td>
+<td>1987-2000</td>
+<td>0.85</td>
+<td></td>
+</tr>
+<tr>
+<td><code>partial_unemployment_share</code></td>
+<td>Share of the bracket rate added while unemployment compensation is partly taxable</td>
+<td>share</td>
+<td>1977-1986</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>surtax_rate</code></td>
+<td>Rate added while the 1988-1996 surtaxes phase in</td>
+<td>rate</td>
+<td>1988-1996</td>
+<td>0.05</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_surtax_cap_share</code></td>
+<td>Share of exemptions at which the exemption surtax stops</td>
+<td>share</td>
+<td>1988-1996</td>
+<td>0.28</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_phaseout_rate</code></td>
+<td>Slope of the personal exemption phaseout per step</td>
+<td>rate</td>
+<td>1988-2000</td>
+<td>0.02</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_phaseout_step</code></td>
+<td>AGI step of the personal exemption phaseout</td>
+<td>dollars</td>
+<td>1988-2000</td>
+<td>2500.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_phaseout_range</code></td>
+<td>AGI range over which the personal exemption phaseout adds to the rate</td>
+<td>dollars</td>
+<td>1991-2000</td>
+<td>122500.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>gains_maximum_rate</code></td>
+<td>Maximum rate on long-term gains reported as the bracket rate</td>
+<td>rate</td>
+<td>1987-2000</td>
+<td>0.28</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_limitation_rate</code></td>
+<td>Slope of the itemized deduction limitation</td>
+<td>rate</td>
+<td>1987-2000</td>
+<td>0.03</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_rate_agi_start</code></td>
+<td>AGI at which the child care credit rate starts to fall</td>
+<td>dollars</td>
+<td>1987-2000</td>
+<td>10000.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_rate_agi_end</code></td>
+<td>AGI at which the child care credit rate stops falling</td>
+<td>dollars</td>
+<td>1987-2000</td>
+<td>30000.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_rate_step</code></td>
+<td>AGI that lowers the child care credit rate by one point</td>
+<td>dollars</td>
+<td>1987-2000</td>
+<td>2000.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>elderly_credit_share</code></td>
+<td>Rate of the credit for the elderly</td>
+<td>rate</td>
+<td>1987-2000</td>
+<td>0.15</td>
+<td></td>
+</tr>
+<tr>
+<td><code>elderly_credit_points</code></td>
+<td>Percentage points used in the slope of the credit for the elderly</td>
+<td>percentage points</td>
+<td>1987-2000</td>
+<td>50.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_tax_credit_points</code></td>
+<td>Slope of the child tax credit phaseout</td>
+<td>rate</td>
+<td>1998-2000</td>
+<td>0.05</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_exemption_phaseout_coefficient</code></td>
+<td>Multiple of the AMT rate while the AMT exemption phases out</td>
+<td>factor</td>
+<td>1987-2000</td>
+<td>1.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_breakpoint</code></td>
+<td>AMT income at which the higher AMT rate starts</td>
+<td>dollars</td>
+<td>1993-2000</td>
+<td>175000.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_gains_margin</code></td>
+<td>Excess of gains over AMT income at which the rate on gains is used</td>
+<td>dollars</td>
+<td>1997-2000</td>
+<td>100.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_gains_rate</code></td>
+<td>Rate on gains above the 15% bracket within the AMT</td>
+<td>rate</td>
+<td>1997-2000</td>
+<td>0.2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_gains_low_rate</code></td>
+<td>Rate on gains within the 15% bracket within the AMT</td>
+<td>rate</td>
+<td>1997-2000</td>
+<td>0.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>law79_child_care_rate_floor</code></td>
+<td>Lowest child care credit rate in the 1977-1986 rate</td>
+<td>rate</td>
+<td>1977-1986</td>
+<td>0.2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>law79_child_care_rate_top</code></td>
+<td>Highest child care credit rate in the 1977-1986 rate</td>
+<td>rate</td>
+<td>1977-1986</td>
+<td>0.3</td>
+<td></td>
+</tr>
+<tr>
+<td><code>law79_child_care_slope_divisor</code></td>
+<td>Divisor in the slope of the 1977-1986 child care credit</td>
+<td>factor</td>
+<td>1977-1986</td>
+<td>2000.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>law79_child_care_low_rate_points</code></td>
+<td>Points taken off the rate at the lowest 1977-1986 child care credit rate</td>
+<td>percentage points</td>
+<td>1977-1986</td>
+<td>20.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>law79_child_care_high_rate_points</code></td>
+<td>Points taken off the rate at the highest 1977-1986 child care credit rate</td>
+<td>percentage points</td>
+<td>1977-1986</td>
+<td>30.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_rate</code></td>
+<td>AMT rate</td>
+<td>rate</td>
+<td>1987-2000</td>
+<td>0.26</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_high_rate</code></td>
+<td>AMT rate above the breakpoint</td>
+<td>rate</td>
+<td>1993-2000</td>
+<td>0.28</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalcapital_gains"><code>national/capital_gains</code></h2>
+<p>Federal tax on long-term capital gains and qualified dividends. All dividends are treated as qualified.</p>
+<p>Source: Rev. Proc. 2024-40</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>net_capital_loss_limit</code></td>
+<td>Largest net capital loss deducted against other income (halved for married filing separately)</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>3000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>maximum_rate</code></td>
+<td>Maximum rate on long-term gains before the 1997 preferential rates</td>
+<td>rate</td>
+<td>1987-1996</td>
+<td>0.28</td>
+<td></td>
+</tr>
+<tr>
+<td><code>rate_28_ceiling.single</code></td>
+<td>Top of the 28% bracket in 1987; the maximum gains rate applies above it</td>
+<td>dollars</td>
+<td>1987</td>
+<td>27000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>rate_28_ceiling.married_joint</code></td>
+<td>Top of the 28% bracket in 1987; the maximum gains rate applies above it</td>
+<td>dollars</td>
+<td>1987</td>
+<td>45000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>rate_28_ceiling.married_separate</code></td>
+<td>Top of the 28% bracket in 1987; the maximum gains rate applies above it</td>
+<td>dollars</td>
+<td>1987</td>
+<td>22500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>rate_28_ceiling.head_of_household</code></td>
+<td>Top of the 28% bracket in 1987; the maximum gains rate applies above it</td>
+<td>dollars</td>
+<td>1987</td>
+<td>38000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>rate_0_ceiling.single</code></td>
+<td>Taxable income at which the lowest rate on gains and dividends ends and the middle rate starts</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>49450</td>
+<td>2024-2025: Rev. Proc. 2023-34 and 2024-40.</td>
+</tr>
+<tr>
+<td><code>rate_0_ceiling.head_of_household</code></td>
+<td>Taxable income at which the lowest rate on gains and dividends ends and the middle rate starts</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>66200</td>
+<td>2024-2025: Rev. Proc. 2023-34 and 2024-40.</td>
+</tr>
+<tr>
+<td><code>rate_0_ceiling.married_separate</code></td>
+<td>Taxable income at which the lowest rate on gains and dividends ends and the middle rate starts</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>49450</td>
+<td>2024-2025: Rev. Proc. 2023-34 and 2024-40.</td>
+</tr>
+<tr>
+<td><code>rate_0_ceiling.married_joint</code></td>
+<td>Taxable income at which the lowest rate on gains and dividends ends and the middle rate starts</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>98900</td>
+<td>2024-2025: Rev. Proc. 2023-34 and 2024-40.</td>
+</tr>
+<tr>
+<td><code>rate_15_ceiling.single</code></td>
+<td>Taxable income at which the middle rate on gains and dividends ends and the top rate starts (a very large number where there is no top rate)</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>545500</td>
+<td>2024-2025: Rev. Proc. 2023-34 and 2024-40.</td>
+</tr>
+<tr>
+<td><code>rate_15_ceiling.head_of_household</code></td>
+<td>Taxable income at which the middle rate on gains and dividends ends and the top rate starts (a very large number where there is no top rate)</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>579600</td>
+<td>2024-2025: Rev. Proc. 2023-34 and 2024-40.</td>
+</tr>
+<tr>
+<td><code>rate_15_ceiling.married_separate</code></td>
+<td>Taxable income at which the middle rate on gains and dividends ends and the top rate starts (a very large number where there is no top rate)</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>306850</td>
+<td>2024-2025: Rev. Proc. 2023-34 and 2024-40.</td>
+</tr>
+<tr>
+<td><code>rate_15_ceiling.married_joint</code></td>
+<td>Taxable income at which the middle rate on gains and dividends ends and the top rate starts (a very large number where there is no top rate)</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>613700</td>
+<td>2024-2025: Rev. Proc. 2023-34 and 2024-40.</td>
+</tr>
+<tr>
+<td><code>rate_0</code></td>
+<td>Lowest rate on gains and dividends (10% before 2003)</td>
+<td>rate</td>
+<td>1997-2026</td>
+<td>0.0</td>
+<td>2024-2025: Rev. Proc. 2023-34 and 2024-40.</td>
+</tr>
+<tr>
+<td><code>rate_15</code></td>
+<td>Middle rate on gains and dividends (20% before 2003)</td>
+<td>rate</td>
+<td>1997-2026</td>
+<td>0.15</td>
+<td>2024-2025: Rev. Proc. 2023-34 and 2024-40.</td>
+</tr>
+<tr>
+<td><code>rate_20</code></td>
+<td>Top rate on gains and dividends</td>
+<td>rate</td>
+<td>1997-2000, 2004-2026</td>
+<td>0.2</td>
+<td>2024-2025: Rev. Proc. 2023-34 and 2024-40.</td>
+</tr>
+<tr>
+<td><code>transition_rates.dividends_low</code></td>
+<td>2003 lower rate on qualified dividends</td>
+<td>rate</td>
+<td>2003</td>
+<td>0.05</td>
+<td></td>
+</tr>
+<tr>
+<td><code>transition_rates.gains_low</code></td>
+<td>2003 lower rate on long-term gains</td>
+<td>rate</td>
+<td>2003</td>
+<td>0.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>transition_rates.dividends_high</code></td>
+<td>2003 higher rate on qualified dividends</td>
+<td>rate</td>
+<td>2003</td>
+<td>0.15</td>
+<td></td>
+</tr>
+<tr>
+<td><code>transition_rates.gains_high</code></td>
+<td>2003 higher rate on long-term gains</td>
+<td>rate</td>
+<td>2003</td>
+<td>0.2</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalcredits"><code>national/credits</code></h2>
+<p>Federal credits other than the earned income credit.</p>
+<p>Source: Internal Revenue Code, Form 1040 instructions and Revenue Procedures; checked against PolicyEngine-US</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>child_care_credit.max_qualifying_persons</code></td>
+<td>Most children or dependents whose care expenses count</td>
+<td>people</td>
+<td>1987-2026</td>
+<td>2</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.phaseout_rate_per_1000</code></td>
+<td>Fall in the credits per $1,000 of AGI over the threshold</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>50</td>
+<td>IRC section 24</td>
+</tr>
+<tr>
+<td><code>child_care_credit.max_expense_per_person</code></td>
+<td>Largest care expense per child or dependent</td>
+<td>dollars per person</td>
+<td>1987-2026</td>
+<td>3000</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_care_credit.rate.top_rate</code></td>
+<td>Child care credit rate at low AGI</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.35</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_care_credit.rate.floor_rate</code></td>
+<td>Lowest child care credit rate</td>
+<td>rate</td>
+<td>1987-2020, 2022-2026</td>
+<td>0.2</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_care_credit.rate.phase_start</code></td>
+<td>AGI above which the child care credit rate falls</td>
+<td>dollars</td>
+<td>1987-2020, 2022-2026</td>
+<td>15000</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_care_credit.rate.step_amount</code></td>
+<td>AGI over the start that lowers the child care credit rate by one point</td>
+<td>dollars</td>
+<td>1987-2020, 2022-2026</td>
+<td>2000</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_care_credit.refundable</code></td>
+<td>Whether the child care credit is refundable</td>
+<td>true or false</td>
+<td>1987-2026</td>
+<td>false</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.phaseout_threshold.single</code></td>
+<td>AGI above which the child tax credit and other dependent credit fall</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>200000</td>
+<td>IRC section 24</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.phaseout_threshold.married_joint</code></td>
+<td>AGI above which the child tax credit and other dependent credit fall</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>400000</td>
+<td>IRC section 24</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.phaseout_threshold.married_separate</code></td>
+<td>AGI above which the child tax credit and other dependent credit fall</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>200000</td>
+<td>IRC section 24</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.phaseout_threshold.head_of_household</code></td>
+<td>AGI above which the child tax credit and other dependent credit fall</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>200000</td>
+<td>IRC section 24</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.amount_per_child</code></td>
+<td>Child tax credit per child</td>
+<td>dollars per child</td>
+<td>1998-2020, 2022-2026</td>
+<td>2200</td>
+<td>P.L. 119-21 sec. 70104</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.refundable_minimum_children</code></td>
+<td>Children needed for the credit to be refundable in 1998-2000</td>
+<td>children</td>
+<td>1998-2000</td>
+<td>3</td>
+<td>IRC 24(d) as enacted by P.L. 105-34</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.actc_earned_income_floor</code></td>
+<td>Earned income above which part of the child tax credit is refundable</td>
+<td>dollars</td>
+<td>2001-2020, 2022-2026</td>
+<td>2500</td>
+<td>IRC section 24</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.actc_rate</code></td>
+<td>Share of earned income over the floor that is refundable</td>
+<td>rate</td>
+<td>2001-2020, 2022-2026</td>
+<td>0.15</td>
+<td>IRC section 24</td>
+</tr>
+<tr>
+<td><code>telephone_excise_credit.per_exemption</code></td>
+<td>Refund per exemption</td>
+<td>dollars</td>
+<td>2006</td>
+<td>10</td>
+<td></td>
+</tr>
+<tr>
+<td><code>telephone_excise_credit.max_exemptions</code></td>
+<td>Most exemptions that count</td>
+<td>exemptions</td>
+<td>2006</td>
+<td>4</td>
+<td></td>
+</tr>
+<tr>
+<td><code>telephone_excise_credit.base_exemptions</code></td>
+<td>Exemptions added to every return's count</td>
+<td>exemptions</td>
+<td>2006</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>economic_stimulus_rebate.per_filer</code></td>
+<td>Largest rebate per taxpayer</td>
+<td>dollars per person</td>
+<td>2008</td>
+<td>600</td>
+<td>Economic Stimulus Act of 2008; Form 1040 instructions, Recovery Rebate Credit Worksheet</td>
+</tr>
+<tr>
+<td><code>economic_stimulus_rebate.minimum_credit</code></td>
+<td>Smallest rebate per taxpayer who qualifies</td>
+<td>dollars per person</td>
+<td>2008</td>
+<td>300</td>
+<td>Economic Stimulus Act of 2008; Form 1040 instructions, Recovery Rebate Credit Worksheet</td>
+</tr>
+<tr>
+<td><code>economic_stimulus_rebate.per_child</code></td>
+<td>Rebate per qualifying child</td>
+<td>dollars per child</td>
+<td>2008</td>
+<td>300</td>
+<td>Economic Stimulus Act of 2008; Form 1040 instructions, Recovery Rebate Credit Worksheet</td>
+</tr>
+<tr>
+<td><code>economic_stimulus_rebate.phaseout_start</code></td>
+<td>AGI per taxpayer above which the rebate falls</td>
+<td>dollars per person</td>
+<td>2008</td>
+<td>75000</td>
+<td>Economic Stimulus Act of 2008; Form 1040 instructions, Recovery Rebate Credit Worksheet</td>
+</tr>
+<tr>
+<td><code>economic_stimulus_rebate.phaseout_rate</code></td>
+<td>Share of AGI over the start by which the rebate falls</td>
+<td>rate</td>
+<td>2008</td>
+<td>0.05</td>
+<td>Economic Stimulus Act of 2008; Form 1040 instructions, Recovery Rebate Credit Worksheet</td>
+</tr>
+<tr>
+<td><code>economic_stimulus_rebate.minimum_income</code></td>
+<td>Earned income plus Social Security benefits that qualify for the smallest rebate</td>
+<td>dollars</td>
+<td>2008</td>
+<td>3000</td>
+<td>Economic Stimulus Act of 2008; Form 1040 instructions, Recovery Rebate Credit Worksheet</td>
+</tr>
+<tr>
+<td><code>economic_stimulus_rebate.gross_income_threshold.single</code></td>
+<td>Gross income above which any tax qualifies for the smallest rebate</td>
+<td>dollars</td>
+<td>2008</td>
+<td>8950</td>
+<td>Economic Stimulus Act of 2008; Form 1040 instructions, Recovery Rebate Credit Worksheet</td>
+</tr>
+<tr>
+<td><code>economic_stimulus_rebate.gross_income_threshold.married_joint</code></td>
+<td>Gross income above which any tax qualifies for the smallest rebate</td>
+<td>dollars</td>
+<td>2008</td>
+<td>17900</td>
+<td>Economic Stimulus Act of 2008; Form 1040 instructions, Recovery Rebate Credit Worksheet</td>
+</tr>
+<tr>
+<td><code>economic_stimulus_rebate.gross_income_threshold.married_separate</code></td>
+<td>Gross income above which any tax qualifies for the smallest rebate</td>
+<td>dollars</td>
+<td>2008</td>
+<td>8950</td>
+<td>Economic Stimulus Act of 2008; Form 1040 instructions, Recovery Rebate Credit Worksheet</td>
+</tr>
+<tr>
+<td><code>economic_stimulus_rebate.gross_income_threshold.head_of_household</code></td>
+<td>Gross income above which any tax qualifies for the smallest rebate</td>
+<td>dollars</td>
+<td>2008</td>
+<td>11500</td>
+<td>Economic Stimulus Act of 2008; Form 1040 instructions, Recovery Rebate Credit Worksheet</td>
+</tr>
+<tr>
+<td><code>making_work_pay.rate</code></td>
+<td>Making Work Pay credit as a share of earned income</td>
+<td>rate</td>
+<td>2009-2010</td>
+<td>0.062</td>
+<td></td>
+</tr>
+<tr>
+<td><code>making_work_pay.max_credit</code></td>
+<td>Largest Making Work Pay credit per taxpayer</td>
+<td>dollars per person</td>
+<td>2009-2010</td>
+<td>400</td>
+<td></td>
+</tr>
+<tr>
+<td><code>making_work_pay.phaseout_start</code></td>
+<td>AGI per taxpayer above which the credit falls</td>
+<td>dollars per person</td>
+<td>2009-2010</td>
+<td>75000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>making_work_pay.phaseout_rate</code></td>
+<td>Share of AGI over the start by which the credit falls</td>
+<td>rate</td>
+<td>2009-2010</td>
+<td>0.02</td>
+<td></td>
+</tr>
+<tr>
+<td><code>making_work_pay.income_ceiling</code></td>
+<td>AGI per taxpayer at which there is no credit</td>
+<td>dollars per person</td>
+<td>2009-2010</td>
+<td>95000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>making_work_pay.benefit_offset</code></td>
+<td>Largest reduction of the credit for Social Security benefits</td>
+<td>dollars per person</td>
+<td>2009-2010</td>
+<td>250</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_tax_credit.actc_max_refundable_per_child</code></td>
+<td>Largest refundable child tax credit per child</td>
+<td>dollars per child</td>
+<td>2018-2020, 2022-2026</td>
+<td>1700</td>
+<td>IRC section 24</td>
+</tr>
+<tr>
+<td><code>other_dependent_credit.amount</code></td>
+<td>Credit per dependent who does not qualify for the child tax credit</td>
+<td>dollars per dependent</td>
+<td>2018-2026</td>
+<td>500</td>
+<td>IRC section 24</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.phaseout_start.single</code></td>
+<td>AGI above which the payments fall</td>
+<td>dollars</td>
+<td>2020-2021</td>
+<td>75000</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.phaseout_start.married_joint</code></td>
+<td>AGI above which the payments fall</td>
+<td>dollars</td>
+<td>2020-2021</td>
+<td>150000</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.phaseout_start.head_of_household</code></td>
+<td>AGI above which the payments fall</td>
+<td>dollars</td>
+<td>2020-2021</td>
+<td>112500</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.phaseout_start.married_separate</code></td>
+<td>AGI above which the payments fall</td>
+<td>dollars</td>
+<td>2020-2021</td>
+<td>75000</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.phaseout_rate</code></td>
+<td>Share of AGI over the start by which each 2020 payment falls</td>
+<td>rate</td>
+<td>2020</td>
+<td>0.05</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.payments</code></td>
+<td>The two 2020 payments, each per adult and per child under 13</td>
+<td>dollars per person</td>
+<td>2020</td>
+<td>[{"per_adult": 1200, "per_child": 500}, {"per_adult": 600, "...</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+<tr>
+<td><code>child_care_credit.rate.mid_rate</code></td>
+<td>2021 child care credit rate between the two phases</td>
+<td>rate</td>
+<td>2021</td>
+<td>0.2</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_care_credit.rate.first_phase_start</code></td>
+<td>2021 AGI above which the rate falls from the top to the middle rate</td>
+<td>dollars</td>
+<td>2021</td>
+<td>125000</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_care_credit.rate.first_phase_ceiling</code></td>
+<td>2021 AGI at which the rate reaches the middle rate</td>
+<td>dollars</td>
+<td>2021</td>
+<td>183000</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_care_credit.rate.first_phase_step_amount</code></td>
+<td>2021 AGI that lowers the rate by one point in the first phase</td>
+<td>dollars</td>
+<td>2021</td>
+<td>2000</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_care_credit.rate.second_phase_start</code></td>
+<td>2021 AGI above which the rate falls from the middle rate to zero</td>
+<td>dollars</td>
+<td>2021</td>
+<td>400000</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_care_credit.rate.second_phase_ceiling</code></td>
+<td>2021 AGI at which the rate reaches zero</td>
+<td>dollars</td>
+<td>2021</td>
+<td>438000</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_care_credit.rate.second_phase_step_amount</code></td>
+<td>2021 AGI that lowers the rate by one point in the second phase</td>
+<td>dollars</td>
+<td>2021</td>
+<td>2000</td>
+<td>IRC section 21</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.young_child_amount</code></td>
+<td>2021 credit per child under 6</td>
+<td>dollars per child</td>
+<td>2021</td>
+<td>3600</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.older_child_amount</code></td>
+<td>2021 credit per older child</td>
+<td>dollars per child</td>
+<td>2021</td>
+<td>3000</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.base_amount_offset</code></td>
+<td>Part of the 2021 credit per child that the first phaseout does not reduce</td>
+<td>dollars per child</td>
+<td>2021</td>
+<td>2000</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.low_income_phaseout_rate</code></td>
+<td>Share of AGI over the first threshold by which the 2021 increase falls</td>
+<td>rate</td>
+<td>2021</td>
+<td>0.05</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.enhanced_cap.single</code></td>
+<td>Largest reduction of the 2021 increase in the first phaseout</td>
+<td>dollars</td>
+<td>2021</td>
+<td>6250</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.enhanced_cap.married_joint</code></td>
+<td>Largest reduction of the 2021 increase in the first phaseout</td>
+<td>dollars</td>
+<td>2021</td>
+<td>12500</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.enhanced_cap.married_separate</code></td>
+<td>Largest reduction of the 2021 increase in the first phaseout</td>
+<td>dollars</td>
+<td>2021</td>
+<td>6250</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.enhanced_cap.head_of_household</code></td>
+<td>Largest reduction of the 2021 increase in the first phaseout</td>
+<td>dollars</td>
+<td>2021</td>
+<td>4375</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.low_income_phaseout_threshold.single</code></td>
+<td>AGI above which the 2021 increase falls</td>
+<td>dollars</td>
+<td>2021</td>
+<td>75000</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.low_income_phaseout_threshold.married_joint</code></td>
+<td>AGI above which the 2021 increase falls</td>
+<td>dollars</td>
+<td>2021</td>
+<td>150000</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.low_income_phaseout_threshold.married_separate</code></td>
+<td>AGI above which the 2021 increase falls</td>
+<td>dollars</td>
+<td>2021</td>
+<td>75000</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>child_tax_credit.enhanced.low_income_phaseout_threshold.head_of_household</code></td>
+<td>AGI above which the 2021 increase falls</td>
+<td>dollars</td>
+<td>2021</td>
+<td>112500</td>
+<td>American Rescue Plan Act of 2021</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.phaseout_end.single</code></td>
+<td>AGI at which the 2021 payment reaches zero</td>
+<td>dollars</td>
+<td>2021</td>
+<td>80000</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.phaseout_end.married_joint</code></td>
+<td>AGI at which the 2021 payment reaches zero</td>
+<td>dollars</td>
+<td>2021</td>
+<td>160000</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.phaseout_end.head_of_household</code></td>
+<td>AGI at which the 2021 payment reaches zero</td>
+<td>dollars</td>
+<td>2021</td>
+<td>120000</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.phaseout_end.married_separate</code></td>
+<td>AGI at which the 2021 payment reaches zero</td>
+<td>dollars</td>
+<td>2021</td>
+<td>80000</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.payment.per_adult</code></td>
+<td>2021 payment per adult and per dependent</td>
+<td>dollars per person</td>
+<td>2021</td>
+<td>1400</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+<tr>
+<td><code>recovery_rebate.payment.per_dependent</code></td>
+<td>2021 payment per adult and per dependent</td>
+<td>dollars per person</td>
+<td>2021</td>
+<td>1400</td>
+<td>IRC sections 6428 and 6428B</td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationaldependent_ages"><code>national/dependent_ages</code></h2>
+<p>Age limits that turn the child ages age1-age3 into the numbers of children who qualify. They have no effect on rows without child ages.</p>
+<p>Source: NBER TAXSIM</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>child_care_age</code></td>
+<td>Age below which a child counts for the child care credit</td>
+<td>years of age</td>
+<td>1960-2026</td>
+<td>13</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_age</code></td>
+<td>Age below which a child counts for the earned income credit</td>
+<td>years of age</td>
+<td>1960-2026</td>
+<td>19</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_tax_credit_age</code></td>
+<td>Age below which a child counts for the child tax credit</td>
+<td>years of age</td>
+<td>1960-2026</td>
+<td>17</td>
+<td></td>
+</tr>
+<tr>
+<td><code>young_child_age</code></td>
+<td>Age below which a child counts as a young child</td>
+<td>years of age</td>
+<td>1960-2026</td>
+<td>6</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationaleitc"><code>national/eitc</code></h2>
+<p>Federal earned income credit schedule by number of qualifying children.</p>
+<p>Source: IRC section 32 and Revenue Procedures; checked against PolicyEngine-US</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>phase_in_rate.no_children</code></td>
+<td>Earned income credit as a share of earned income while it phases in</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.0765</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phase_in_rate.one_child</code></td>
+<td>Earned income credit as a share of earned income while it phases in</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.34</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phase_in_rate.two_children</code></td>
+<td>Earned income credit as a share of earned income while it phases in</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.4</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phase_in_rate.three_or_more_children</code></td>
+<td>Earned income credit as a share of earned income while it phases in</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.45</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_credit.no_children</code></td>
+<td>Largest earned income credit</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>664</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_credit.one_child</code></td>
+<td>Largest earned income credit</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>4427</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_credit.two_children</code></td>
+<td>Largest earned income credit</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>7316</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_credit.three_or_more_children</code></td>
+<td>Largest earned income credit</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>8231</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_rate.no_children</code></td>
+<td>Share of income over the start by which the earned income credit falls</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.0765</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_rate.one_child</code></td>
+<td>Share of income over the start by which the earned income credit falls</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.1598</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_rate.two_children</code></td>
+<td>Share of income over the start by which the earned income credit falls</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.2106</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_rate.three_or_more_children</code></td>
+<td>Share of income over the start by which the earned income credit falls</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.2106</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.single.no_children</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>10860</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.single.one_child</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>23890</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.single.two_children</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>23890</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.single.three_or_more_children</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>23890</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.married_joint.no_children</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>18140</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.married_joint.one_child</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>31160</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.married_joint.two_children</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>31160</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.married_joint.three_or_more_children</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>31160</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.head_of_household.no_children</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>10860</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.head_of_household.one_child</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>23890</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.head_of_household.two_children</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>23890</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_start.head_of_household.three_or_more_children</code></td>
+<td>Earned income or AGI (the greater) above which the credit falls. Separate returns that may claim the credit use the single amounts.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>23890</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationaleitc_misc"><code>national/eitc_misc</code></h2>
+<p>Federal earned income credit rules other than the schedule.</p>
+<p>Source: IRC section 32 and Revenue Procedures; checked against PolicyEngine-US</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>childless_aged_age</code></td>
+<td>Age above which a filer without qualifying children does not get the earned income credit</td>
+<td>years of age</td>
+<td>1994-2020, 2022-2026</td>
+<td>65</td>
+<td></td>
+</tr>
+<tr>
+<td><code>childless_minimum_age</code></td>
+<td>Youngest age at which a filer without qualifying children gets the earned income credit</td>
+<td>years of age</td>
+<td>1994-2026</td>
+<td>25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dylim</code></td>
+<td>Investment income above which there is no earned income credit</td>
+<td>dollars</td>
+<td>1996-2026</td>
+<td>12200</td>
+<td>Rev. Proc. 2024-40</td>
+</tr>
+<tr>
+<td><code>loss_addback_share</code></td>
+<td>Share of business losses added back to the income that phases out the credit in 1996-2001</td>
+<td>share</td>
+<td>1996-2026</td>
+<td>0.0</td>
+<td>Pub. 596 for 1996; IRC 32(c)(5)(B)(iv) as amended in 1997</td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalincome_tax"><code>national/income_tax</code></h2>
+<p>Federal regular income tax, 1987 on.</p>
+<p>Source: Internal Revenue Code, IRS Revenue Procedures and Form 1040 instructions; checked against PolicyEngine-US</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exemption_surtax_rate</code></td>
+<td>1988-1996 surtax that recaptured personal exemptions</td>
+<td>rate</td>
+<td>1988-1996</td>
+<td>0.05</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_surtax_cap_share</code></td>
+<td>Largest exemption surtax as a share of personal exemptions</td>
+<td>share</td>
+<td>1988-1996</td>
+<td>0.28</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bubble_surtax_rate</code></td>
+<td>Rate of the 1988-1990 surtax recapturing the 15% bracket</td>
+<td>rate</td>
+<td>1988-1990</td>
+<td>0.05</td>
+<td></td>
+</tr>
+<tr>
+<td><code>elderly_credit.rate</code></td>
+<td>Rate of the credit for the elderly</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.15</td>
+<td></td>
+</tr>
+<tr>
+<td><code>elderly_credit.agi_share</code></td>
+<td>Share of AGI over the threshold that reduces the base of the credit for the elderly</td>
+<td>share</td>
+<td>1987-2026</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>elderly_credit.base.one_aged</code></td>
+<td>Base amount of the credit for the elderly</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>5000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>elderly_credit.base.two_aged</code></td>
+<td>Base amount of the credit for the elderly</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>7500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>elderly_credit.agi_threshold.one_aged</code></td>
+<td>AGI above which the credit for the elderly falls</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>7500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>elderly_credit.agi_threshold.two_aged</code></td>
+<td>AGI above which the credit for the elderly falls</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>10000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.single</code></td>
+<td>Income tax rate schedule by filing status, as [start of bracket, rate] rows. Married filing separately uses the joint schedule with every threshold halved.</td>
+<td>[dollars, rate] rows</td>
+<td>1987-2026</td>
+<td>[[0, 0.1], [12400, 0.12], [50400, 0.22], [105700, 0.24], [20...</td>
+<td>Rev. Proc. 2024-40</td>
+</tr>
+<tr>
+<td><code>brackets.married_joint</code></td>
+<td>Income tax rate schedule by filing status, as [start of bracket, rate] rows. Married filing separately uses the joint schedule with every threshold halved.</td>
+<td>[dollars, rate] rows</td>
+<td>1987-2026</td>
+<td>[[0, 0.1], [24800, 0.12], [100800, 0.22], [211400, 0.24], [4...</td>
+<td>Rev. Proc. 2024-40</td>
+</tr>
+<tr>
+<td><code>brackets.married_separate</code></td>
+<td>Income tax rate schedule by filing status, as [start of bracket, rate] rows. Married filing separately uses the joint schedule with every threshold halved.</td>
+<td>[dollars, rate] rows</td>
+<td>1987-2026</td>
+<td>[[0, 0.1], [12400, 0.12], [50400, 0.22], [105700, 0.24], [20...</td>
+<td>Rev. Proc. 2024-40</td>
+</tr>
+<tr>
+<td><code>brackets.head_of_household</code></td>
+<td>Income tax rate schedule by filing status, as [start of bracket, rate] rows. Married filing separately uses the joint schedule with every threshold halved.</td>
+<td>[dollars, rate] rows</td>
+<td>1987-2026</td>
+<td>[[0, 0.1], [17700, 0.12], [67450, 0.22], [105700, 0.24], [20...</td>
+<td>Rev. Proc. 2024-40</td>
+</tr>
+<tr>
+<td><code>standard_deduction.single</code></td>
+<td>Basic standard deduction. Married filing separately gets half the joint amount.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>16100</td>
+<td>P.L. 119-21 (OBBBA)</td>
+</tr>
+<tr>
+<td><code>standard_deduction.married_joint</code></td>
+<td>Basic standard deduction. Married filing separately gets half the joint amount.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>32200</td>
+<td>P.L. 119-21 (OBBBA)</td>
+</tr>
+<tr>
+<td><code>standard_deduction.head_of_household</code></td>
+<td>Basic standard deduction. Married filing separately gets half the joint amount.</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>24150</td>
+<td>P.L. 119-21 (OBBBA)</td>
+</tr>
+<tr>
+<td><code>aged_standard_deduction.single</code></td>
+<td>Additional standard deduction per taxpayer 65 or older. Married filing separately uses the joint amount.</td>
+<td>dollars per person</td>
+<td>1987-2026</td>
+<td>2050</td>
+<td></td>
+</tr>
+<tr>
+<td><code>aged_standard_deduction.married_joint</code></td>
+<td>Additional standard deduction per taxpayer 65 or older. Married filing separately uses the joint amount.</td>
+<td>dollars per person</td>
+<td>1987-2026</td>
+<td>1650</td>
+<td></td>
+</tr>
+<tr>
+<td><code>aged_standard_deduction.head_of_household</code></td>
+<td>Additional standard deduction per taxpayer 65 or older. Married filing separately uses the joint amount.</td>
+<td>dollars per person</td>
+<td>1987-2026</td>
+<td>2050</td>
+<td></td>
+</tr>
+<tr>
+<td><code>aged_standard_deduction.married_separate</code></td>
+<td>Additional standard deduction per taxpayer 65 or older. Married filing separately uses the joint amount.</td>
+<td>dollars per person</td>
+<td>1987-2026</td>
+<td>1650</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dependent_standard_deduction.minimum</code></td>
+<td>Smallest standard deduction of a filer claimed as a dependent</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>1350</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dependent_standard_deduction.earned_income_addition</code></td>
+<td>Amount added to earned income in a dependent filer's standard deduction</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>450</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bubble_surtax_threshold.single</code></td>
+<td>Taxable income above which the 1988-1990 surtax recaptured the benefit of the 15% bracket</td>
+<td>dollars</td>
+<td>1988-1990</td>
+<td>47076.65</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bubble_surtax_threshold.married_joint</code></td>
+<td>Taxable income above which the 1988-1990 surtax recaptured the benefit of the 15% bracket</td>
+<td>dollars</td>
+<td>1988-1990</td>
+<td>78442.9</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bubble_surtax_threshold.married_separate</code></td>
+<td>Taxable income above which the 1988-1990 surtax recaptured the benefit of the 15% bracket</td>
+<td>dollars</td>
+<td>1988-1990</td>
+<td>39221.45</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bubble_surtax_threshold.head_of_household</code></td>
+<td>Taxable income above which the 1988-1990 surtax recaptured the benefit of the 15% bracket</td>
+<td>dollars</td>
+<td>1988-1990</td>
+<td>67260.15</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bubble_surtax_cap.single</code></td>
+<td>Largest 1988-1990 surtax recapturing the 15% bracket</td>
+<td>dollars</td>
+<td>1988-1990</td>
+<td>2531.6655</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bubble_surtax_cap.married_joint</code></td>
+<td>Largest 1988-1990 surtax recapturing the 15% bracket</td>
+<td>dollars</td>
+<td>1988-1990</td>
+<td>4219.4425</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bubble_surtax_cap.married_separate</code></td>
+<td>Largest 1988-1990 surtax recapturing the 15% bracket</td>
+<td>dollars</td>
+<td>1988-1990</td>
+<td>4219.4425</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bubble_surtax_cap.head_of_household</code></td>
+<td>Largest 1988-1990 surtax recapturing the 15% bracket</td>
+<td>dollars</td>
+<td>1988-1990</td>
+<td>3389.737</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_real_property_tax_cap</code></td>
+<td>Most real property tax a non-itemizer may add to the standard deduction (twice this on a joint return)</td>
+<td>dollars per taxpayer</td>
+<td>2008-2009</td>
+<td>500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_exclusion.per_return</code></td>
+<td>Unemployment compensation excluded per return</td>
+<td>dollars</td>
+<td>2009</td>
+<td>2400</td>
+<td></td>
+</tr>
+<tr>
+<td><code>qbi_deduction_rate</code></td>
+<td>Qualified business income deduction as a share of business income</td>
+<td>rate</td>
+<td>2018-2026</td>
+<td>0.2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>qbi_phase_in_start.unmarried</code></td>
+<td>Taxable income at which professional-service income starts to lose the qualified business income deduction</td>
+<td>dollars</td>
+<td>2018-2026</td>
+<td>201775</td>
+<td></td>
+</tr>
+<tr>
+<td><code>qbi_phase_in_start.married_joint</code></td>
+<td>Taxable income at which professional-service income starts to lose the qualified business income deduction</td>
+<td>dollars</td>
+<td>2018-2026</td>
+<td>403500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>qbi_phase_in_end.unmarried</code></td>
+<td>Taxable income at which professional-service income has lost the whole qualified business income deduction</td>
+<td>dollars</td>
+<td>2018-2026</td>
+<td>276775</td>
+<td></td>
+</tr>
+<tr>
+<td><code>qbi_phase_in_end.married_joint</code></td>
+<td>Taxable income at which professional-service income has lost the whole qualified business income deduction</td>
+<td>dollars</td>
+<td>2018-2026</td>
+<td>553500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>qbi_phase_in_start.married_separate</code></td>
+<td>Taxable income at which professional-service income starts to lose the qualified business income deduction</td>
+<td>dollars</td>
+<td>2019</td>
+<td>160725</td>
+<td></td>
+</tr>
+<tr>
+<td><code>qbi_phase_in_end.married_separate</code></td>
+<td>Taxable income at which professional-service income has lost the whole qualified business income deduction</td>
+<td>dollars</td>
+<td>2019</td>
+<td>210725</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_exclusion.per_spouse</code></td>
+<td>Unemployment compensation excluded per spouse</td>
+<td>dollars per person</td>
+<td>2020</td>
+<td>10200</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_exclusion.agi_limit</code></td>
+<td>AGI (before unemployment compensation) at which the exclusion is lost</td>
+<td>dollars</td>
+<td>2020</td>
+<td>150000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>excess_business_loss.threshold</code></td>
+<td>Largest net business loss allowed (twice this on a joint return)</td>
+<td>dollars</td>
+<td>2021-2026</td>
+<td>256000</td>
+<td>Rev. Proc. 2025-32 sec. 4.31</td>
+</tr>
+<tr>
+<td><code>senior_deduction.amount</code></td>
+<td>Senior deduction per taxpayer 65 or older</td>
+<td>dollars per person</td>
+<td>2025-2026</td>
+<td>6000</td>
+<td>P.L. 119-21 sec. 70103</td>
+</tr>
+<tr>
+<td><code>senior_deduction.phaseout_rate</code></td>
+<td>Share of AGI over the threshold by which each person's senior deduction falls</td>
+<td>rate</td>
+<td>2025-2026</td>
+<td>0.06</td>
+<td>P.L. 119-21 sec. 70103</td>
+</tr>
+<tr>
+<td><code>senior_deduction.phaseout_threshold.joint</code></td>
+<td>AGI above which the senior deduction falls</td>
+<td>dollars</td>
+<td>2025-2026</td>
+<td>150000</td>
+<td>P.L. 119-21 sec. 70103</td>
+</tr>
+<tr>
+<td><code>senior_deduction.phaseout_threshold.other</code></td>
+<td>AGI above which the senior deduction falls</td>
+<td>dollars</td>
+<td>2025-2026</td>
+<td>75000</td>
+<td>P.L. 119-21 sec. 70103</td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalitemized"><code>national/itemized</code></h2>
+<p>Federal itemized deductions for state and local taxes, mortgage interest and cash charitable gifts.</p>
+<p>Source: IRC sections 63, 68, 164 and 170 and Schedule A instructions; checked against PolicyEngine-US</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cash_charity_agi_limit_share</code></td>
+<td>Cash charitable gifts deductible as a share of AGI (a very large number where there was no limit)</td>
+<td>share</td>
+<td>1987-2026</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pease_limitation_threshold.single</code></td>
+<td>AGI above which itemized deductions were reduced (the Pease limitation)</td>
+<td>dollars</td>
+<td>1991-2009, 2013-2017</td>
+<td>261500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pease_limitation_threshold.married_joint</code></td>
+<td>AGI above which itemized deductions were reduced (the Pease limitation)</td>
+<td>dollars</td>
+<td>1991-2009, 2013-2017</td>
+<td>313800</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pease_limitation_threshold.married_separate</code></td>
+<td>AGI above which itemized deductions were reduced (the Pease limitation)</td>
+<td>dollars</td>
+<td>1991-2009, 2013-2017</td>
+<td>156900</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pease_limitation_threshold.head_of_household</code></td>
+<td>AGI above which itemized deductions were reduced (the Pease limitation)</td>
+<td>dollars</td>
+<td>1991-2009, 2013-2017</td>
+<td>287650</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pease_reduction_rate</code></td>
+<td>Share of AGI over the threshold by which itemized deductions were reduced</td>
+<td>rate</td>
+<td>1991-2009, 2013-2017</td>
+<td>0.03</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pease_cap_rate</code></td>
+<td>Largest reduction as a share of itemized deductions</td>
+<td>share</td>
+<td>1991-2009, 2013-2017</td>
+<td>0.8</td>
+<td></td>
+</tr>
+<tr>
+<td><code>limitation_phasedown_share</code></td>
+<td>Share of the itemized deduction and personal exemption phaseouts in force while they were being repealed</td>
+<td>share</td>
+<td>1991-2009, 2013-2017</td>
+<td>1.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>salt_cap</code></td>
+<td>Largest state and local tax (SALT) deduction per return (halved for married filing separately)</td>
+<td>dollars</td>
+<td>2018-2026</td>
+<td>40400</td>
+<td>P.L. 119-21 sec. 70120</td>
+</tr>
+<tr>
+<td><code>nonitemizer_charity_deduction</code></td>
+<td>Largest cash charity deduction for those who do not itemize, 2020 per return and 2021 per taxpayer</td>
+<td>dollars</td>
+<td>2020-2021</td>
+<td>300</td>
+<td></td>
+</tr>
+<tr>
+<td><code>salt_phaseout.rate</code></td>
+<td>Share of AGI over the threshold by which the SALT cap falls</td>
+<td>rate</td>
+<td>2025-2026</td>
+<td>0.3</td>
+<td>P.L. 119-21 sec. 70120</td>
+</tr>
+<tr>
+<td><code>salt_phaseout.threshold</code></td>
+<td>AGI above which the SALT cap falls (halved for married filing separately)</td>
+<td>dollars</td>
+<td>2025-2026</td>
+<td>505000</td>
+<td>P.L. 119-21 sec. 70120</td>
+</tr>
+<tr>
+<td><code>salt_phaseout.floor</code></td>
+<td>Lowest SALT cap at high AGI (halved for married filing separately)</td>
+<td>dollars</td>
+<td>2025-2026</td>
+<td>10000</td>
+<td>P.L. 119-21 sec. 70120</td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationallaw60"><code>national/law60</code></h2>
+<p>Federal income tax, 1960-1976.</p>
+<p>Source: NBER TAXSIM (law60)</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>brackets.single</code></td>
+<td>Income tax rate schedule by filing status, as [start of bracket, rate] rows</td>
+<td>[dollars, rate] rows</td>
+<td>1960-1976</td>
+<td>[[0, 0.14], [500, 0.15], [1000, 0.16], [1500, 0.17], [2000, ...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.married_joint</code></td>
+<td>Income tax rate schedule by filing status, as [start of bracket, rate] rows</td>
+<td>[dollars, rate] rows</td>
+<td>1960-1976</td>
+<td>[[0, 0.14], [1000, 0.15], [2000, 0.16], [3000, 0.17], [4000,...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.head_of_household</code></td>
+<td>Income tax rate schedule by filing status, as [start of bracket, rate] rows</td>
+<td>[dollars, rate] rows</td>
+<td>1960-1976</td>
+<td>[[0, 0.14], [1000, 0.16], [2000, 0.18], [4000, 0.19], [6000,...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dividend_exclusion.single</code></td>
+<td>Dividends excluded from income</td>
+<td>dollars</td>
+<td>1960-1976</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dividend_exclusion.married_joint</code></td>
+<td>Dividends excluded from income</td>
+<td>dollars</td>
+<td>1960-1976</td>
+<td>200</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dividend_exclusion.married_separate</code></td>
+<td>Dividends excluded from income</td>
+<td>dollars</td>
+<td>1960-1976</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dividend_exclusion.head_of_household</code></td>
+<td>Dividends excluded from income</td>
+<td>dollars</td>
+<td>1960-1976</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_gains_exclusion_rate</code></td>
+<td>Share of net long-term gains excluded from income</td>
+<td>share</td>
+<td>1960-1976</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>net_capital_loss_limit</code></td>
+<td>Largest net capital loss deducted against other income</td>
+<td>dollars</td>
+<td>1960-1976</td>
+<td>1000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>net_capital_loss_limit_married_separate</code></td>
+<td>Largest net capital loss deducted by a married person filing separately</td>
+<td>dollars</td>
+<td>1960-1976</td>
+<td>500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>personal_exemption_amount</code></td>
+<td>Exemption per taxpayer and dependent</td>
+<td>dollars per person</td>
+<td>1960-1976</td>
+<td>750</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_pct</code></td>
+<td>Standard deduction as a share of AGI</td>
+<td>rate</td>
+<td>1960-1976</td>
+<td>0.16</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_ceiling_other</code></td>
+<td>Largest standard deduction except on joint returns that have their own</td>
+<td>dollars</td>
+<td>1960-1976</td>
+<td>2400</td>
+<td></td>
+</tr>
+<tr>
+<td><code>excess_itemized_preference.agi_floor_share</code></td>
+<td>Share of AGI above which itemized deductions are a preference</td>
+<td>share</td>
+<td>1971-1976</td>
+<td>0.6</td>
+<td></td>
+</tr>
+<tr>
+<td><code>excess_itemized_preference.cap_share</code></td>
+<td>Largest itemized deduction preference as a share of AGI</td>
+<td>share</td>
+<td>1971-1976</td>
+<td>0.4</td>
+<td></td>
+</tr>
+<tr>
+<td><code>preference_exemption</code></td>
+<td>Preferences that do not reduce income eligible for the maximum tax</td>
+<td>dollars</td>
+<td>1971-1976</td>
+<td>30000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>addmin_rate</code></td>
+<td>Add-on minimum tax rate on preferences</td>
+<td>rate</td>
+<td>1960-1976</td>
+<td>0.15</td>
+<td></td>
+</tr>
+<tr>
+<td><code>addmin_offset_flat</code></td>
+<td>Preferences exempt from the add-on minimum tax (halved for married filing separately)</td>
+<td>dollars</td>
+<td>1960-1975</td>
+<td>30000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_per_exemption_base</code></td>
+<td>Fixed part of the 1964-1970 minimum standard deduction</td>
+<td>dollars</td>
+<td>1964-1970</td>
+<td>200</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_per_exemption_amount</code></td>
+<td>1964-1970 minimum standard deduction per exemption</td>
+<td>dollars per exemption</td>
+<td>1964-1970</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>surtax_multiplier</code></td>
+<td>1968-1970 surtax; tax before credits is multiplied by this</td>
+<td>factor</td>
+<td>1968-1970</td>
+<td>1.025</td>
+<td></td>
+</tr>
+<tr>
+<td><code>low_income_allowance.base</code></td>
+<td>Low income allowance before reductions</td>
+<td>dollars</td>
+<td>1970</td>
+<td>900</td>
+<td></td>
+</tr>
+<tr>
+<td><code>low_income_allowance.per_exemption</code></td>
+<td>Reduction of the allowance per exemption</td>
+<td>dollars per exemption</td>
+<td>1970</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>low_income_allowance.income_base</code></td>
+<td>Fixed part of the AGI above which the allowance falls</td>
+<td>dollars</td>
+<td>1970</td>
+<td>1100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>low_income_allowance.income_per_exemption</code></td>
+<td>AGI above which the allowance falls</td>
+<td>dollars per exemption</td>
+<td>1970</td>
+<td>625</td>
+<td></td>
+</tr>
+<tr>
+<td><code>low_income_allowance.phaseout_rate</code></td>
+<td>Share of AGI over the threshold by which the allowance falls</td>
+<td>rate</td>
+<td>1970</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>alt_capital_gains_threshold</code></td>
+<td>Long-term gains above which the alternative capital gains tax applies (halved for married filing separately)</td>
+<td>dollars</td>
+<td>1970-1975</td>
+<td>50000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>alt_capital_gains_cap_rate</code></td>
+<td>Largest rate on gains over the threshold (a very large number where there was no cap)</td>
+<td>rate</td>
+<td>1970-1975</td>
+<td>1000000000.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>alt_capital_gains_flat_component</code></td>
+<td>Alternative tax on gains up to the threshold</td>
+<td>dollars</td>
+<td>1970-1975</td>
+<td>12500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_floor_other</code></td>
+<td>Smallest standard deduction except on joint returns that have their own</td>
+<td>dollars</td>
+<td>1971-1976</td>
+<td>1700</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_ceiling_joint</code></td>
+<td>Largest standard deduction on a joint return</td>
+<td>dollars</td>
+<td>1975-1976</td>
+<td>2800</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_floor_joint</code></td>
+<td>Smallest standard deduction on a joint return</td>
+<td>dollars</td>
+<td>1975-1976</td>
+<td>2100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_floor.single</code></td>
+<td>Personal-service taxable income above which the maximum tax applied</td>
+<td>dollars</td>
+<td>1971-1976</td>
+<td>38000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_floor.married_joint</code></td>
+<td>Personal-service taxable income above which the maximum tax applied</td>
+<td>dollars</td>
+<td>1971-1976</td>
+<td>52000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_floor.married_separate</code></td>
+<td>Personal-service taxable income above which the maximum tax applied</td>
+<td>dollars</td>
+<td>1971-1976</td>
+<td>38000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_floor.head_of_household</code></td>
+<td>Personal-service taxable income above which the maximum tax applied</td>
+<td>dollars</td>
+<td>1971-1976</td>
+<td>38000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_accumulated.single</code></td>
+<td>Regular tax up to the floor of the maximum tax on personal-service income</td>
+<td>dollars</td>
+<td>1971-1976</td>
+<td>13290</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_accumulated.married_joint</code></td>
+<td>Regular tax up to the floor of the maximum tax on personal-service income</td>
+<td>dollars</td>
+<td>1971-1976</td>
+<td>18060</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_accumulated.married_separate</code></td>
+<td>Regular tax up to the floor of the maximum tax on personal-service income</td>
+<td>dollars</td>
+<td>1971-1976</td>
+<td>13290</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_accumulated.head_of_household</code></td>
+<td>Regular tax up to the floor of the maximum tax on personal-service income</td>
+<td>dollars</td>
+<td>1971-1976</td>
+<td>12240</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_etop_multiplier</code></td>
+<td>Maximum tax rate on personal-service income</td>
+<td>rate</td>
+<td>1971-1976</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>personal_exemption_credit_amount</code></td>
+<td>1975 credit per exemption</td>
+<td>dollars per exemption</td>
+<td>1975</td>
+<td>30</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_rate_in</code></td>
+<td>Earned income credit as a share of earned income while it phases in</td>
+<td>rate</td>
+<td>1975-1976</td>
+<td>0.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_max_credit</code></td>
+<td>Largest earned income credit</td>
+<td>dollars</td>
+<td>1975-1976</td>
+<td>400</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_phaseout_start</code></td>
+<td>Income above which the earned income credit falls</td>
+<td>dollars</td>
+<td>1975-1976</td>
+<td>4000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_rate_out</code></td>
+<td>Share of income over the start by which the earned income credit falls</td>
+<td>rate</td>
+<td>1975-1976</td>
+<td>0.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>addmin_offset_pct_floor</code></td>
+<td>Smallest amount of preferences exempt from the add-on minimum tax from 1976</td>
+<td>dollars</td>
+<td>1976</td>
+<td>10000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_credit_expense_cap</code></td>
+<td>Largest care expense per child for up to two children</td>
+<td>dollars per child</td>
+<td>1976</td>
+<td>2000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_credit_flat_rate</code></td>
+<td>Child care credit as a share of expenses</td>
+<td>rate</td>
+<td>1976</td>
+<td>0.2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>general_tax_credit.per_exemption</code></td>
+<td>General tax credit per exemption</td>
+<td>dollars</td>
+<td>1976</td>
+<td>35</td>
+<td></td>
+</tr>
+<tr>
+<td><code>general_tax_credit.cap</code></td>
+<td>Largest general tax credit based on taxable income</td>
+<td>dollars</td>
+<td>1976</td>
+<td>180</td>
+<td></td>
+</tr>
+<tr>
+<td><code>general_tax_credit.rate</code></td>
+<td>General tax credit as a share of taxable income</td>
+<td>rate</td>
+<td>1976</td>
+<td>0.02</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalniit"><code>national/niit</code></h2>
+<p>Net investment income tax.</p>
+<p>Source: IRC section 1411 and Form 8960 instructions</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rate</code></td>
+<td>Tax rate on the lesser of net investment income and AGI over the threshold</td>
+<td>rate</td>
+<td>1987-2026</td>
+<td>0.038</td>
+<td></td>
+</tr>
+<tr>
+<td><code>threshold.single</code></td>
+<td>AGI above which net investment income is taxed</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>200000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>threshold.head_of_household</code></td>
+<td>AGI above which net investment income is taxed</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>200000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>threshold.married_separate</code></td>
+<td>AGI above which net investment income is taxed</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>125000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>threshold.married_joint</code></td>
+<td>AGI above which net investment income is taxed</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>250000</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalpayroll_tax"><code>national/payroll_tax</code></h2>
+<p>Social Security (OASDI) and Medicare (HI) taxes on wages and self-employment income.</p>
+<p>Source: IRC sections 1401, 3101 and 3111, SSA wage bases and Schedule SE instructions</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>oasdi_wage_base</code></td>
+<td>Largest earnings per person subject to Social Security tax</td>
+<td>dollars per person</td>
+<td>1960-2026</td>
+<td>184500</td>
+<td>SSA contribution and benefit base</td>
+</tr>
+<tr>
+<td><code>hi_wage_base</code></td>
+<td>Largest earnings per person subject to Medicare tax (a very large number from 1994)</td>
+<td>dollars per person</td>
+<td>1960-2026</td>
+<td>1000000000000000.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>oasdi_rate_combined</code></td>
+<td>Social Security tax rate on wages</td>
+<td>rate</td>
+<td>1960-2026</td>
+<td>0.124</td>
+<td></td>
+</tr>
+<tr>
+<td><code>hi_rate_combined</code></td>
+<td>Medicare tax rate on wages</td>
+<td>rate</td>
+<td>1960-2026</td>
+<td>0.029</td>
+<td></td>
+</tr>
+<tr>
+<td><code>additional_medicare_rate</code></td>
+<td>Additional Medicare tax rate on earnings over the threshold</td>
+<td>rate</td>
+<td>1960-2026</td>
+<td>0.009</td>
+<td></td>
+</tr>
+<tr>
+<td><code>additional_medicare_threshold.single</code></td>
+<td>Household earnings above which the additional Medicare tax applies</td>
+<td>dollars</td>
+<td>1960-2026</td>
+<td>200000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>additional_medicare_threshold.head_of_household</code></td>
+<td>Household earnings above which the additional Medicare tax applies</td>
+<td>dollars</td>
+<td>1960-2026</td>
+<td>200000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>additional_medicare_threshold.married_separate</code></td>
+<td>Household earnings above which the additional Medicare tax applies</td>
+<td>dollars</td>
+<td>1960-2026</td>
+<td>125000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>additional_medicare_threshold.married_joint</code></td>
+<td>Household earnings above which the additional Medicare tax applies</td>
+<td>dollars</td>
+<td>1960-2026</td>
+<td>250000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>se_net_earnings_factor</code></td>
+<td>Share of self-employment income subject to self-employment tax</td>
+<td>share</td>
+<td>1960-2026</td>
+<td>0.9235</td>
+<td></td>
+</tr>
+<tr>
+<td><code>se_oasdi_rate</code></td>
+<td>Social Security part of the self-employment tax rate</td>
+<td>rate</td>
+<td>1960-2026</td>
+<td>0.124</td>
+<td></td>
+</tr>
+<tr>
+<td><code>se_hi_rate</code></td>
+<td>Medicare part of the self-employment tax rate</td>
+<td>rate</td>
+<td>1960-2026</td>
+<td>0.029</td>
+<td></td>
+</tr>
+<tr>
+<td><code>own_share_self_employment</code></td>
+<td>Share of the tax on each self-employment item counted as the taxpayer's own</td>
+<td>share</td>
+<td>1960-2026</td>
+<td>1.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>employer_oasdi_rate_excess</code></td>
+<td>Employer's Social Security rate less the employee's in the 2011-2012 payroll tax holiday</td>
+<td>rate</td>
+<td>2011-2012</td>
+<td>0.02</td>
+<td></td>
+</tr>
+<tr>
+<td><code>se_deduction_holiday.threshold_share</code></td>
+<td>Self-employment tax as a share of the wage base up to which the first deduction rate applies</td>
+<td>share</td>
+<td>2011-2012</td>
+<td>0.133</td>
+<td></td>
+</tr>
+<tr>
+<td><code>se_deduction_holiday.low_rate</code></td>
+<td>Share of self-employment tax deducted up to the threshold</td>
+<td>share</td>
+<td>2011-2012</td>
+<td>0.5751</td>
+<td></td>
+</tr>
+<tr>
+<td><code>se_deduction_holiday.addon_rate</code></td>
+<td>Rate in the fixed amount added to half the self-employment tax above the threshold</td>
+<td>rate</td>
+<td>2011-2012</td>
+<td>0.0751</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalpersonal_exemption"><code>national/personal_exemption</code></h2>
+<p>Federal personal and dependent exemptions, 1987 on.</p>
+<p>Source: IRC section 151</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>amount</code></td>
+<td>Exemption per taxpayer and dependent (none from 2018)</td>
+<td>dollars per person</td>
+<td>1987-2017</td>
+<td>4050</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_surtax_threshold.single</code></td>
+<td>Taxable income above which the 1988-1996 exemption surtax applied</td>
+<td>dollars</td>
+<td>1988-1996</td>
+<td>120637.32</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_surtax_threshold.married_joint</code></td>
+<td>Taxable income above which the 1988-1996 exemption surtax applied</td>
+<td>dollars</td>
+<td>1988-1996</td>
+<td>201039.75</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_surtax_threshold.married_separate</code></td>
+<td>Taxable income above which the 1988-1996 exemption surtax applied</td>
+<td>dollars</td>
+<td>1988-1996</td>
+<td>152615.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_surtax_threshold.head_of_household</code></td>
+<td>Taxable income above which the 1988-1996 exemption surtax applied</td>
+<td>dollars</td>
+<td>1988-1996</td>
+<td>166745.13</td>
+<td></td>
+</tr>
+<tr>
+<td><code>high_income_phaseout_threshold.single</code></td>
+<td>AGI above which personal exemptions fall</td>
+<td>dollars</td>
+<td>1991-2009, 2013-2017</td>
+<td>261500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>high_income_phaseout_threshold.married_joint</code></td>
+<td>AGI above which personal exemptions fall</td>
+<td>dollars</td>
+<td>1991-2009, 2013-2017</td>
+<td>313800</td>
+<td></td>
+</tr>
+<tr>
+<td><code>high_income_phaseout_threshold.married_separate</code></td>
+<td>AGI above which personal exemptions fall</td>
+<td>dollars</td>
+<td>1991-2009, 2013-2017</td>
+<td>156900</td>
+<td></td>
+</tr>
+<tr>
+<td><code>high_income_phaseout_threshold.head_of_household</code></td>
+<td>AGI above which personal exemptions fall</td>
+<td>dollars</td>
+<td>1991-2009, 2013-2017</td>
+<td>287650</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_rate</code></td>
+<td>Share of exemptions lost per step of AGI over the threshold</td>
+<td>rate</td>
+<td>1991-2009, 2013-2017</td>
+<td>0.02</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phaseout_bracket_size</code></td>
+<td>AGI step of the exemption phaseout (halved for married filing separately)</td>
+<td>dollars</td>
+<td>1991-2009, 2013-2017</td>
+<td>2500</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalpre1987"><code>national/pre1987</code></h2>
+<p>Federal income tax, 1977-1986.</p>
+<p>Source: NBER TAXSIM (law79)</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>elderly_credit.rate</code></td>
+<td>Rate of the credit for the elderly</td>
+<td>rate</td>
+<td>1977-1986</td>
+<td>0.15</td>
+<td>IRC section 22, P.L. 98-21</td>
+</tr>
+<tr>
+<td><code>elderly_credit.agi_share</code></td>
+<td>Share of AGI over the threshold that reduces the base</td>
+<td>share</td>
+<td>1977-1986</td>
+<td>0.5</td>
+<td>IRC section 22, P.L. 98-21</td>
+</tr>
+<tr>
+<td><code>elderly_credit.agi_threshold.one_aged</code></td>
+<td>AGI above which the credit falls</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>7500</td>
+<td>IRC section 22, P.L. 98-21</td>
+</tr>
+<tr>
+<td><code>elderly_credit.agi_threshold.two_aged</code></td>
+<td>AGI above which the credit falls</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>10000</td>
+<td>IRC section 22, P.L. 98-21</td>
+</tr>
+<tr>
+<td><code>excess_itemized_preference.agi_floor_share</code></td>
+<td>Share of AGI above which itemized deductions are a preference</td>
+<td>share</td>
+<td>1977-1978, 1982</td>
+<td>0.6</td>
+<td></td>
+</tr>
+<tr>
+<td><code>excess_itemized_preference.cap_share</code></td>
+<td>Largest itemized deduction preference as a share of AGI</td>
+<td>share</td>
+<td>1977-1978</td>
+<td>0.4</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.single</code></td>
+<td>Income tax rate schedule by filing status, as [start of bracket, rate] rows; from 1979 the first bracket starts at the zero bracket amount</td>
+<td>[dollars, rate] rows</td>
+<td>1977-1986</td>
+<td>[[2484, 0.11], [3672, 0.12], [4752, 0.14], [7020, 0.15], [91...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.married_joint</code></td>
+<td>Income tax rate schedule by filing status, as [start of bracket, rate] rows; from 1979 the first bracket starts at the zero bracket amount</td>
+<td>[dollars, rate] rows</td>
+<td>1977-1986</td>
+<td>[[3672, 0.11], [5940, 0.12], [8208, 0.14], [12852, 0.16], [1...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.married_separate</code></td>
+<td>Income tax rate schedule by filing status, as [start of bracket, rate] rows; from 1979 the first bracket starts at the zero bracket amount</td>
+<td>[dollars, rate] rows</td>
+<td>1977-1986</td>
+<td>[[1836, 0.11], [2970, 0.12], [4104, 0.14], [6426, 0.16], [86...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.head_of_household</code></td>
+<td>Income tax rate schedule by filing status, as [start of bracket, rate] rows; from 1979 the first bracket starts at the zero bracket amount</td>
+<td>[dollars, rate] rows</td>
+<td>1977-1986</td>
+<td>[[2484, 0.11], [4752, 0.12], [7020, 0.14], [9396, 0.17], [12...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction.single</code></td>
+<td>Zero bracket amount (the standard deduction of these years)</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>2484</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction.head_of_household</code></td>
+<td>Zero bracket amount (the standard deduction of these years)</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>2484</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction.married_joint</code></td>
+<td>Zero bracket amount (the standard deduction of these years)</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>3672</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction.married_separate</code></td>
+<td>Zero bracket amount (the standard deduction of these years)</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>1836</td>
+<td></td>
+</tr>
+<tr>
+<td><code>personal_exemption_amount</code></td>
+<td>Exemption per taxpayer, dependent and taxpayer 65 or older</td>
+<td>dollars per person</td>
+<td>1977-1986</td>
+<td>1080</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dividend_exclusion.single</code></td>
+<td>Dividends excluded from income (in 1981 interest and dividends together)</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dividend_exclusion.head_of_household</code></td>
+<td>Dividends excluded from income (in 1981 interest and dividends together)</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dividend_exclusion.married_separate</code></td>
+<td>Dividends excluded from income (in 1981 interest and dividends together)</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dividend_exclusion.married_joint</code></td>
+<td>Dividends excluded from income (in 1981 interest and dividends together)</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>200</td>
+<td></td>
+</tr>
+<tr>
+<td><code>elderly_credit.base.one_aged</code></td>
+<td>Base amount with one or two people 65 or older</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>5000</td>
+<td>IRC section 22, P.L. 98-21</td>
+</tr>
+<tr>
+<td><code>elderly_credit.base.two_aged</code></td>
+<td>Base amount with one or two people 65 or older</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>7500</td>
+<td>IRC section 22, P.L. 98-21</td>
+</tr>
+<tr>
+<td><code>capital_gains_exclusion_rate</code></td>
+<td>Share of net long-term gains excluded from income</td>
+<td>share</td>
+<td>1977-1986</td>
+<td>0.6</td>
+<td></td>
+</tr>
+<tr>
+<td><code>net_capital_loss_limit</code></td>
+<td>Largest net capital loss deducted against other income (halved for married filing separately)</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>3000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>long_term_loss_share</code></td>
+<td>Share of long-term losses that is deductible</td>
+<td>share</td>
+<td>1977-1986</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>alternative_capital_gains.threshold</code></td>
+<td>Gains taxed at the lower alternative rate (halved for married filing separately)</td>
+<td>dollars</td>
+<td>1977-1978</td>
+<td>50000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>alternative_capital_gains.subd_rate</code></td>
+<td>Alternative rate on gains up to the threshold</td>
+<td>rate</td>
+<td>1977-1978</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>alternative_capital_gains.capded_rate</code></td>
+<td>Alternative rate on the excluded gain</td>
+<td>rate</td>
+<td>1977-1978</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_floor.single</code></td>
+<td>Personal-service taxable income above which the 50% maximum tax applied</td>
+<td>dollars</td>
+<td>1977-1981</td>
+<td>41500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_floor.married_joint</code></td>
+<td>Personal-service taxable income above which the 50% maximum tax applied</td>
+<td>dollars</td>
+<td>1977-1981</td>
+<td>60000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_floor.married_separate</code></td>
+<td>Personal-service taxable income above which the 50% maximum tax applied</td>
+<td>dollars</td>
+<td>1977-1981</td>
+<td>28300</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_floor.head_of_household</code></td>
+<td>Personal-service taxable income above which the 50% maximum tax applied</td>
+<td>dollars</td>
+<td>1977-1981</td>
+<td>44700</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_accumulated.single</code></td>
+<td>Regular tax up to the floor of the maximum tax on personal-service income</td>
+<td>dollars</td>
+<td>1977-1981</td>
+<td>13392</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_accumulated.married_joint</code></td>
+<td>Regular tax up to the floor of the maximum tax on personal-service income</td>
+<td>dollars</td>
+<td>1977-1981</td>
+<td>19678</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_accumulated.married_separate</code></td>
+<td>Regular tax up to the floor of the maximum tax on personal-service income</td>
+<td>dollars</td>
+<td>1977-1981</td>
+<td>9839</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_tax_earned_income_accumulated.head_of_household</code></td>
+<td>Regular tax up to the floor of the maximum tax on personal-service income</td>
+<td>dollars</td>
+<td>1977-1981</td>
+<td>13961</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_credit_expense_cap</code></td>
+<td>Largest care expense per child for up to two children</td>
+<td>dollars per child</td>
+<td>1977-1986</td>
+<td>2400</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_credit_rate</code></td>
+<td>Child care credit as a share of expenses</td>
+<td>rate</td>
+<td>1977-1981</td>
+<td>0.2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>general_tax_credit.per_exemption</code></td>
+<td>General tax credit per exemption</td>
+<td>dollars</td>
+<td>1977-1978</td>
+<td>35</td>
+<td></td>
+</tr>
+<tr>
+<td><code>general_tax_credit.maximum</code></td>
+<td>Largest general tax credit based on taxable income</td>
+<td>dollars</td>
+<td>1977-1978</td>
+<td>180</td>
+<td></td>
+</tr>
+<tr>
+<td><code>general_tax_credit.taxable_income_rate</code></td>
+<td>General tax credit as a share of taxable income</td>
+<td>rate</td>
+<td>1977-1978</td>
+<td>0.02</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_rate_in</code></td>
+<td>Earned income credit as a share of earned income while it phases in</td>
+<td>rate</td>
+<td>1977-1986</td>
+<td>0.11</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_max_credit</code></td>
+<td>Largest earned income credit</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>550</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_phaseout_start</code></td>
+<td>Income above which the earned income credit falls</td>
+<td>dollars</td>
+<td>1977-1986</td>
+<td>6500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_rate_out</code></td>
+<td>Share of income over the start by which the earned income credit falls</td>
+<td>rate</td>
+<td>1977-1986</td>
+<td>0.1222</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_exclusion_threshold.single</code></td>
+<td>Income above which half the excess makes unemployment compensation taxable</td>
+<td>dollars</td>
+<td>1979-1986</td>
+<td>12000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_exclusion_threshold.married_joint</code></td>
+<td>Income above which half the excess makes unemployment compensation taxable</td>
+<td>dollars</td>
+<td>1979-1986</td>
+<td>18000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_exclusion_threshold.married_separate</code></td>
+<td>Income above which half the excess makes unemployment compensation taxable</td>
+<td>dollars</td>
+<td>1979-1986</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_exclusion_threshold.head_of_household</code></td>
+<td>Income above which half the excess makes unemployment compensation taxable</td>
+<td>dollars</td>
+<td>1979-1986</td>
+<td>12000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_tier1_threshold</code></td>
+<td>Income at which the first minimum tax rate starts (halved for married filing separately)</td>
+<td>dollars</td>
+<td>1979-1982</td>
+<td>20000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_tier2_threshold</code></td>
+<td>Income at which the second minimum tax rate starts</td>
+<td>dollars</td>
+<td>1979-1982</td>
+<td>60000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_tier3_threshold</code></td>
+<td>Income at which the third minimum tax rate starts</td>
+<td>dollars</td>
+<td>1979-1981</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_tier1_rate</code></td>
+<td>First minimum tax rate</td>
+<td>rate</td>
+<td>1979-1982</td>
+<td>0.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_tier2_rate</code></td>
+<td>Second minimum tax rate</td>
+<td>rate</td>
+<td>1979-1982</td>
+<td>0.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_tier3_rate</code></td>
+<td>Third minimum tax rate</td>
+<td>rate</td>
+<td>1979-1981</td>
+<td>0.05</td>
+<td></td>
+</tr>
+<tr>
+<td><code>rate_reduction_credit_multiplier</code></td>
+<td>1981 rate reduction credit; regular tax is multiplied by this</td>
+<td>factor</td>
+<td>1981</td>
+<td>0.9875</td>
+<td></td>
+</tr>
+<tr>
+<td><code>alternative_capital_gains.excluded_share</code></td>
+<td>Share of long-term gains taken out of ordinary income in the 1981 alternative tax</td>
+<td>share</td>
+<td>1981</td>
+<td>0.4</td>
+<td></td>
+</tr>
+<tr>
+<td><code>alternative_capital_gains.rate</code></td>
+<td>1981 alternative rate on long-term gains</td>
+<td>rate</td>
+<td>1981</td>
+<td>0.2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>two_earner_deduction_rate</code></td>
+<td>Two-earner deduction as a share of the lower earner's wages</td>
+<td>rate</td>
+<td>1982-1986</td>
+<td>0.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>two_earner_deduction_cap</code></td>
+<td>Largest two-earner deduction</td>
+<td>dollars</td>
+<td>1982-1986</td>
+<td>3000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_excess_itemized_share</code></td>
+<td>Share of the excess itemized preference netted out of the 1982 marginal rate</td>
+<td>share</td>
+<td>1982</td>
+<td>0.6</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_credit_rate.max_rate</code></td>
+<td>Child care credit rate at low AGI</td>
+<td>rate</td>
+<td>1982-1986</td>
+<td>0.3</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_credit_rate.min_rate</code></td>
+<td>Lowest child care credit rate</td>
+<td>rate</td>
+<td>1982-1986</td>
+<td>0.2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_credit_rate.agi_floor</code></td>
+<td>AGI above which the child care credit rate falls</td>
+<td>dollars</td>
+<td>1982-1986</td>
+<td>8000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_credit_rate.agi_step</code></td>
+<td>AGI that lowers the child care credit rate by one point</td>
+<td>dollars</td>
+<td>1982-1986</td>
+<td>200000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_flat_rate</code></td>
+<td>Alternative minimum tax rate from 1983</td>
+<td>rate</td>
+<td>1983-1986</td>
+<td>0.2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_offset_single_hoh</code></td>
+<td>Alternative minimum tax exemption of single and head of household filers</td>
+<td>dollars</td>
+<td>1983-1986</td>
+<td>30000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_offset_joint_sep</code></td>
+<td>Alternative minimum tax exemption of joint filers (halved for married filing separately)</td>
+<td>dollars</td>
+<td>1983-1986</td>
+<td>40000</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalsales_tax_deduction"><code>national/sales_tax_deduction</code></h2>
+<p>Federal deduction for state general sales tax, used in place of state income tax when larger.</p>
+<p>Source: NBER TAXSIM (saletx), from the IRS optional sales tax tables</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>coefficients.1</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[1.2280000448226929, 0.4514000117778778, 0.23319999873638153...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.2</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.0, 0.0, 0.0]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.3</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.3569999933242798, 0.6173999905586243, 0.1504999995231628...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.4</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.36800000071525574, 0.5690000057220459, 0.1591999977827072...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.5</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.0560000017285347, 0.5968000292778015, 0.1347000002861023]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.6</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.0820000022649765, 0.5180000066757202, 0.1578000038862228...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.7</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.17800000309944153, 0.5814999938011169, 0.1395999938249588...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.8</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.0, 0.0, 0.0]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.9</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.6259999871253967, 0.6194000244140625, 0.1180000007152557...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.10</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.004000000189989805, 0.5907999873161316, 0.13920000195503...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.11</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.026000000536441803, 0.5390999913215637, 0.152300000190734...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.12</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.16099999845027924, 0.5638999938964844, 0.2237000018358230...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.13</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[1.5549999475479126, 0.46070000529289246, 0.2313999980688095...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.14</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.8569999933242798, 0.5041999816894531, 0.1647000014781952]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.15</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.9279999732971191, 0.5113999843597412, 0.15889999270439148...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.16</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.0010000000474974513, 0.5932000279426575, 0.1600999981164...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.17</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[1.2059999704360962, 0.5031999945640564, 0.22699999809265137...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.18</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.5339999794960022, 0.5317999720573425, 0.15770000219345093...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.19</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.4099999964237213, 0.5921000242233276, 0.1277000010013580...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.20</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.6389999985694885, 0.6065999865531921, 0.1246000006794929...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.21</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.10899999737739563, 0.5870000123977661, 0.153899997472763...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.22</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.41499999165534973, 0.5278000235557556, 0.1243000030517578...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.23</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.5339999794960022, 0.5278000235557556, 0.1468999981880188]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.24</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.17100000381469727, 0.6067000031471252, 0.117399998009204...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.25</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[1.3029999732971191, 0.5097000002861023, 0.2070000022649765]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.26</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.2199999988079071, 0.5317999720573425, 0.1891999989748001]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.27</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.0, 0.0, 0.0]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.28</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.11800000071525574, 0.5956000089645386, 0.150199994444847...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.29</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.8389999866485596, 0.511900007724762, 0.14390000700950623]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.30</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.0, 0.0, 0.0]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.31</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.023000000044703484, 0.5967000126838684, 0.10939999669790...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.32</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.7570000290870667, 0.6488999724388123, 0.1632999926805496...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.33</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.5419999957084656, 0.5938000082969666, 0.1097000017762184...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.34</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.4230000078678131, 0.5367000102996826, 0.186599999666214]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.35</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.4020000100135803, 0.5217000246047974, 0.16680000722408295...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.36</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.019999999552965164, 0.5821999907493591, 0.128900006413459...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.37</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.7059999704360962, 0.5164999961853027, 0.20550000667572021...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.38</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.0, 0.0, 0.0]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.39</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.12999999523162842, 0.5817999839782715, 0.123300001025199...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.40</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.8050000071525574, 0.5115000009536743, 0.12620000541210175...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.41</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.020999999716877937, 0.5860000252723694, 0.143299996852874...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.42</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.6660000085830688, 0.5171999931335449, 0.21220000088214874...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.43</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.9729999899864197, 0.5320000052452087, 0.19040000438690186...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.44</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.11599999666213989, 0.5843999981880188, 0.1605000048875808...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.45</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.46000000834465027, 0.5400999784469604, 0.1838999986648559...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.46</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.35499998927116394, 0.5116000175476074, 0.0939999967813491...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.47</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.5920000076293945, 0.4959999918937683, 0.18129999935626984...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.48</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.09600000083446503, 0.5895000100135803, 0.1458999961614608...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.49</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.05700000002980232, 0.5888000130653381, 0.164900004863739]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.50</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[0.003000000026077032, 0.5770999789237976, 0.145099997520446...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coefficients.51</code></td>
+<td>Coefficients [a, b, c] by TAXSIM state code; the deduction is exp(a + b ln(AGI) + c ln(family size))</td>
+<td>coefficients</td>
+<td>2004-2026</td>
+<td>[-0.36800000071525574, 0.5874000191688538, 0.130099996924400...</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalsocial_security"><code>national/social_security</code></h2>
+<p>Taxation of Social Security benefits, from 1984.</p>
+<p>Source: IRC section 86</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>first_tier_rate</code></td>
+<td>Largest share of benefits taxed in the first tier</td>
+<td>share</td>
+<td>1984-2026</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>base_amount.single</code></td>
+<td>Provisional income (other income plus half of benefits) above which benefits are taxed</td>
+<td>dollars</td>
+<td>1984-2026</td>
+<td>25000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>base_amount.head_of_household</code></td>
+<td>Provisional income (other income plus half of benefits) above which benefits are taxed</td>
+<td>dollars</td>
+<td>1984-2026</td>
+<td>25000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>base_amount.married_joint</code></td>
+<td>Provisional income (other income plus half of benefits) above which benefits are taxed</td>
+<td>dollars</td>
+<td>1984-2026</td>
+<td>32000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>base_amount.married_separate</code></td>
+<td>Provisional income (other income plus half of benefits) above which benefits are taxed</td>
+<td>dollars</td>
+<td>1984-2026</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>first_tier_width.single</code></td>
+<td>Provisional income over the base amount at which the second tier starts</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>9000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>first_tier_width.head_of_household</code></td>
+<td>Provisional income over the base amount at which the second tier starts</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>9000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>first_tier_width.married_joint</code></td>
+<td>Provisional income over the base amount at which the second tier starts</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>12000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>first_tier_width.married_separate</code></td>
+<td>Provisional income over the base amount at which the second tier starts</td>
+<td>dollars</td>
+<td>1987-2026</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>second_tier_rate</code></td>
+<td>Largest share of benefits taxed in the second tier (from 1994)</td>
+<td>share</td>
+<td>1994-2026</td>
+<td>0.85</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalstate_adjustments"><code>national/state_adjustments</code></h2>
+<p>Values shared by several state calculators.</p>
+<p>Source: NBER TAXSIM</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>household_income_dividend_adjustment</code></td>
+<td>Fixed amount TAXSIM adds to dividends in household income</td>
+<td>dollars</td>
+<td>1977-2026</td>
+<td>0.001</td>
+<td></td>
+</tr>
+<tr>
+<td><code>household_income_record_adjustment</code></td>
+<td>Fixed amount TAXSIM adds to household income on every record after the first</td>
+<td>dollars</td>
+<td>1977-2026</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_phaseout_inflation</code></td>
+<td>Inflation factor on state itemized deduction phaseout thresholds</td>
+<td>factor</td>
+<td>1991-2017</td>
+<td>1.046</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalstate_cpi_extrapolation"><code>national/state_cpi_extrapolation</code></h2>
+<p>TAXSIM's price index.</p>
+<p>Source: NBER TAXSIM (xndxa)</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xndxa</code></td>
+<td>Price index by year, used to carry the sales tax deduction and projected state law across years</td>
+<td>index</td>
+<td>2004-2026</td>
+<td>3.10173</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nationalstate_socsec"><code>national/state_socsec</code></h2>
+<p>Payroll tax as the states that deduct it count it.</p>
+<p>Source: NBER TAXSIM (socsec)</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rate_above_ceiling</code></td>
+<td>Medicare tax rate on wages above the ceiling</td>
+<td>rate</td>
+<td>1977-2026</td>
+<td>0.0145</td>
+<td></td>
+</tr>
+<tr>
+<td><code>rate</code></td>
+<td>Payroll tax rate up to the wage ceiling</td>
+<td>rate</td>
+<td>1977-2026</td>
+<td>0.0765</td>
+<td></td>
+</tr>
+<tr>
+<td><code>wage_ceiling</code></td>
+<td>Wages up to which the full payroll tax rate applies</td>
+<td>dollars</td>
+<td>1977-2026</td>
+<td>171300</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.highlight", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

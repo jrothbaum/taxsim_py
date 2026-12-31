@@ -1,0 +1,1969 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Dataframe-oriented Python implementation of NBER TAXSIM.">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>CT parameters - taxsim-py</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ct-parameters" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="taxsim-py" class="md-header__button md-logo" aria-label="taxsim-py" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            taxsim-py
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              CT parameters
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jrothbaum/taxsim_py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../calculate/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Calculating
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../inputs/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inputs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../outputs/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Outputs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../variables/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Calculated values
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Changing the law
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../files/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Files and command line
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../stata/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Stata
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../browser/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Browser
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../statutory_corrections/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="taxsim-py" class="md-nav__button md-logo" aria-label="taxsim-py" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    taxsim-py
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jrothbaum/taxsim_py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../calculate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Outputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculated values
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changing the law
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Changing the law
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../federal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Federal parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your own functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files and command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../stata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../browser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../statutory_corrections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TAXSIM errors and corrections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../statutory_audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit of the statutory side
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../state_2026_parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2026 state law, sources and verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../comparisons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comparison with TAXSIM and PolicyEngine, by state and year
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../policyengine_recent_state_comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PolicyEngine comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#statesct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        states/ct
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="ct-parameters">CT parameters</h1>
+<p>See <a href="../">Changing the law</a> for how to use these names.</p>
+<h2 id="statesct"><code>states/ct</code></h2>
+<p>Connecticut individual income tax.</p>
+<p>Source: 1977-2021 NBER TAXSIM (<code>cttax</code>); 2022 on, Conn. Gen. Stat. Chapter 229, the CT-1040 instructions and PolicyEngine-US <code>gov.states.ct.tax.income</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>social_security_base_amount.single</code></td>
+<td>Social Security benefits are exempt below an AGI limit (<code>single</code> covers separate returns, <code>joint</code> head of household); above it only part is exempt: through 1999 the benefits over half the excess of household income (less half of benefits and federal adjustments) over the federal base amount; from 2000 <code>social_security_partial_share</code> of benefits up to the base amount (from 2022, of combined income above it, IRC section 86).</td>
+<td></td>
+<td>1985-2026</td>
+<td>25000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>social_security_base_amount.joint</code></td>
+<td>Social Security benefits are exempt below an AGI limit (<code>single</code> covers separate returns, <code>joint</code> head of household); above it only part is exempt: through 1999 the benefits over half the excess of household income (less half of benefits and federal adjustments) over the federal base amount; from 2000 <code>social_security_partial_share</code> of benefits up to the base amount (from 2022, of combined income above it, IRC section 86).</td>
+<td></td>
+<td>1985-2026</td>
+<td>32000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>social_security_base_amount.married_separate</code></td>
+<td>Social Security benefits are exempt below an AGI limit (<code>single</code> covers separate returns, <code>joint</code> head of household); above it only part is exempt: through 1999 the benefits over half the excess of household income (less half of benefits and federal adjustments) over the federal base amount; from 2000 <code>social_security_partial_share</code> of benefits up to the base amount (from 2022, of combined income above it, IRC section 86).</td>
+<td></td>
+<td>1985-2026</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>social_security_partial_share</code></td>
+<td>Social Security benefits are exempt below an AGI limit (<code>single</code> covers separate returns, <code>joint</code> head of household); above it only part is exempt: through 1999 the benefits over half the excess of household income (less half of benefits and federal adjustments) over the federal base amount; from 2000 <code>social_security_partial_share</code> of benefits up to the base amount (from 2022, of combined income above it, IRC section 86).</td>
+<td></td>
+<td>2000-2026</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pension_deduction_agi_limit.single</code></td>
+<td>2019-2021 pension deduction: this share of pensions, phased out as AGI rises from the limit to twice the limit.</td>
+<td></td>
+<td>2019-2021</td>
+<td>75000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pension_deduction_agi_limit.joint</code></td>
+<td>2019-2021 pension deduction: this share of pensions, phased out as AGI rises from the limit to twice the limit.</td>
+<td></td>
+<td>2019-2021</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.separate_addback_start</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>165000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.separate_addback_end</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>255000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.separate_addback_max</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>22500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.separate_addback_rate</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.exemption_married</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>45000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.exemption_other</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>33750</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.exemption_phaseout_married</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>150000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.exemption_phaseout_other</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>112500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.exemption_phaseout_rate</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.rate_breakpoint</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>175000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.tax_at_breakpoint</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>45500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.breakpoint_offset</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>3500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.rate_low</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>0.26</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.rate_high</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>0.28</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit_phaseout_step_width</code></td>
+<td>Property tax credit from 1996: property tax up to the cap, reduced from 1997 by <code>property_credit_phaseout_rate</code> for each <code>step_width</code> of AGI above the start (interpolated through 2021). Separate returns use half the <code>joint</code> start. 2017-2021 only with a dependent or a taxpayer 65 or older.</td>
+<td></td>
+<td>1997-2026</td>
+<td>10000.0</td>
+<td>for 2022 on: PolicyEngine-US gov.states.ct.tax.income.credits.property_tax.</td>
+</tr>
+<tr>
+<td><code>property_credit_phaseout_rate</code></td>
+<td>Property tax credit from 1996: property tax up to the cap, reduced from 1997 by <code>property_credit_phaseout_rate</code> for each <code>step_width</code> of AGI above the start (interpolated through 2021). Separate returns use half the <code>joint</code> start. 2017-2021 only with a dependent or a taxpayer 65 or older.</td>
+<td></td>
+<td>2022-2026</td>
+<td>0.15</td>
+<td>for 2022 on: PolicyEngine-US gov.states.ct.tax.income.credits.property_tax.</td>
+</tr>
+<tr>
+<td><code>property_credit_phaseout_steps</code></td>
+<td>Through 2021, the reduction share at each step (interpolated), and far above.</td>
+<td></td>
+<td>1997-2021</td>
+<td>[0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit_phaseout_final</code></td>
+<td>Through 2021, the last point of the property tax credit reduction, [steps, share]</td>
+<td></td>
+<td>1997-2021</td>
+<td>[1e+20, 1.0]</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_gains_rate</code></td>
+<td><code>capital_gains_rate</code> on gains less the exemption; in 1987-1988 a further share of long-term gains is excluded.</td>
+<td></td>
+<td>1977-1990</td>
+<td>0.07</td>
+<td></td>
+</tr>
+<tr>
+<td><code>investment_income_rates</code></td>
+<td>Dividends (from 1983 also interest) are taxed in full at the rate for the row covering AGI, [AGI upper bound, rate]. 1991 also has the income tax.</td>
+<td></td>
+<td>1977-1991</td>
+<td>[[53999, 0.0], [55999, 0.0075], [57999, 0.015], [59999, 0.02...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_per_person</code></td>
+<td>Exemption per taxpayer and taxpayer 65 or older before 1991.</td>
+<td></td>
+<td>1977-1990</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>social_security_agi_limit.single</code></td>
+<td>Social Security benefits are exempt below an AGI limit (<code>single</code> covers separate returns, <code>joint</code> head of household); above it only part is exempt: through 1999 the benefits over half the excess of household income (less half of benefits and federal adjustments) over the federal base amount; from 2000 <code>social_security_partial_share</code> of benefits up to the base amount (from 2022, of combined income above it, IRC section 86).</td>
+<td></td>
+<td>1985-2026</td>
+<td>75000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>social_security_agi_limit.joint</code></td>
+<td>Social Security benefits are exempt below an AGI limit (<code>single</code> covers separate returns, <code>joint</code> head of household); above it only part is exempt: through 1999 the benefits over half the excess of household income (less half of benefits and federal adjustments) over the federal base amount; from 2000 <code>social_security_partial_share</code> of benefits up to the base amount (from 2022, of combined income above it, IRC section 86).</td>
+<td></td>
+<td>1985-2026</td>
+<td>100000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_gains_exclusion</code></td>
+<td><code>capital_gains_rate</code> on gains less the exemption; in 1987-1988 a further share of long-term gains is excluded.</td>
+<td></td>
+<td>1987-1988</td>
+<td>0.6</td>
+<td></td>
+</tr>
+<tr>
+<td><code>flat_rate</code></td>
+<td>A flat rate on taxable income in 1991-1995.</td>
+<td></td>
+<td>1991-1995</td>
+<td>0.045</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_gains_tax.rate</code></td>
+<td>1991 tax on capital gains: <code>rate</code> on gains above <code>exemption_per_unit</code> per taxpayer and taxpayer 65 or older, at most <code>agi_cap_share</code> of AGI.</td>
+<td></td>
+<td>1991</td>
+<td>0.0475</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_gains_tax.exemption_per_unit</code></td>
+<td>1991 tax on capital gains: <code>rate</code> on gains above <code>exemption_per_unit</code> per taxpayer and taxpayer 65 or older, at most <code>agi_cap_share</code> of AGI.</td>
+<td></td>
+<td>1991</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_gains_tax.agi_cap_share</code></td>
+<td>1991 tax on capital gains: <code>rate</code> on gains above <code>exemption_per_unit</code> per taxpayer and taxpayer 65 or older, at most <code>agi_cap_share</code> of AGI.</td>
+<td></td>
+<td>1991</td>
+<td>0.034</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption.single.amount</code></td>
+<td>Personal exemption from 1991: the amount less AGI above the phaseout start (from 2022 $1,000 for each $1,000 or part). Separate returns use <code>single</code> before 2000.</td>
+<td></td>
+<td>1991-2026</td>
+<td>15000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption.single.phaseout_start</code></td>
+<td>Personal exemption from 1991: the amount less AGI above the phaseout start (from 2022 $1,000 for each $1,000 or part). Separate returns use <code>single</code> before 2000.</td>
+<td></td>
+<td>1991-2026</td>
+<td>30000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption.head_of_household.amount</code></td>
+<td>Personal exemption from 1991: the amount less AGI above the phaseout start (from 2022 $1,000 for each $1,000 or part). Separate returns use <code>single</code> before 2000.</td>
+<td></td>
+<td>1991-2026</td>
+<td>19000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption.head_of_household.phaseout_start</code></td>
+<td>Personal exemption from 1991: the amount less AGI above the phaseout start (from 2022 $1,000 for each $1,000 or part). Separate returns use <code>single</code> before 2000.</td>
+<td></td>
+<td>1991-2026</td>
+<td>38000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption.married_joint.amount</code></td>
+<td>Personal exemption from 1991: the amount less AGI above the phaseout start (from 2022 $1,000 for each $1,000 or part). Separate returns use <code>single</code> before 2000.</td>
+<td></td>
+<td>1991-2026</td>
+<td>24000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption.married_joint.phaseout_start</code></td>
+<td>Personal exemption from 1991: the amount less AGI above the phaseout start (from 2022 $1,000 for each $1,000 or part). Separate returns use <code>single</code> before 2000.</td>
+<td></td>
+<td>1991-2026</td>
+<td>48000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>personal_credit_rates</code></td>
+<td>Personal tax credit: a share of tax by AGI, rates against AGI thresholds. Through 2021 interpolated; from 2022 the rate of the first threshold reached. Separate returns use <code>single</code> through 1994 and <code>joint</code> (on twice their AGI) after.</td>
+<td></td>
+<td>1991-2026</td>
+<td>[1.0, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5, 0.45, 0.4, 0.35, 0.3,...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>personal_credit_thresholds_single</code></td>
+<td>Personal tax credit: a share of tax by AGI, rates against AGI thresholds. Through 2021 interpolated; from 2022 the rate of the first threshold reached. Separate returns use <code>single</code> through 1994 and <code>joint</code> (on twice their AGI) after.</td>
+<td></td>
+<td>1991-2026</td>
+<td>[15001, 18801, 19301, 19801, 20301, 20801, 21301, 21801, 223...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>personal_credit_thresholds_head_of_household</code></td>
+<td>Personal tax credit: a share of tax by AGI, rates against AGI thresholds. Through 2021 interpolated; from 2022 the rate of the first threshold reached. Separate returns use <code>single</code> through 1994 and <code>joint</code> (on twice their AGI) after.</td>
+<td></td>
+<td>1991-2026</td>
+<td>[19001, 24001, 24501, 25001, 25501, 26001, 26501, 27001, 275...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>personal_credit_thresholds_joint</code></td>
+<td>Personal tax credit: a share of tax by AGI, rates against AGI thresholds. Through 2021 interpolated; from 2022 the rate of the first threshold reached. Separate returns use <code>single</code> through 1994 and <code>joint</code> (on twice their AGI) after.</td>
+<td></td>
+<td>1991-2026</td>
+<td>[24001, 30001, 30501, 31001, 31501, 32001, 32501, 33001, 335...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.tentative_tax_share</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1993-2026</td>
+<td>0.19</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt.preference_income_share</code></td>
+<td>Separate returns add back part of AMT income; an exemption phased out above a threshold (married amounts halved on separate returns); a two-rate tentative tax; then the lesser of a share of it and a share of preference income.</td>
+<td></td>
+<td>1994-2026</td>
+<td>0.055</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.single</code></td>
+<td>Rate schedules from 1996, [start of bracket, rate]. Separate returns use <code>single</code>.</td>
+<td></td>
+<td>1996-2026</td>
+<td>[[0, 0.02], [10000, 0.045], [50000, 0.055], [100000, 0.06], ...</td>
+<td>for 2024: PolicyEngine-US gov.states.ct.tax.income.rates.</td>
+</tr>
+<tr>
+<td><code>brackets.head_of_household</code></td>
+<td>Rate schedules from 1996, [start of bracket, rate]. Separate returns use <code>single</code>.</td>
+<td></td>
+<td>1996-2026</td>
+<td>[[0, 0.02], [16000, 0.045], [80000, 0.055], [160000, 0.06], ...</td>
+<td>for 2024: PolicyEngine-US gov.states.ct.tax.income.rates.</td>
+</tr>
+<tr>
+<td><code>brackets.joint</code></td>
+<td>Rate schedules from 1996, [start of bracket, rate]. Separate returns use <code>single</code>.</td>
+<td></td>
+<td>1996-2026</td>
+<td>[[0, 0.02], [20000, 0.045], [100000, 0.055], [200000, 0.06],...</td>
+<td>for 2024: PolicyEngine-US gov.states.ct.tax.income.rates.</td>
+</tr>
+<tr>
+<td><code>property_credit_cap</code></td>
+<td>Property tax credit from 1996: property tax up to the cap, reduced from 1997 by <code>property_credit_phaseout_rate</code> for each <code>step_width</code> of AGI above the start (interpolated through 2021). Separate returns use half the <code>joint</code> start. 2017-2021 only with a dependent or a taxpayer 65 or older.</td>
+<td></td>
+<td>1996-2026</td>
+<td>300</td>
+<td>for 2022 on: PolicyEngine-US gov.states.ct.tax.income.credits.property_tax.</td>
+</tr>
+<tr>
+<td><code>property_credit_requires_dependent_or_elderly</code></td>
+<td>Whether the property tax credit is only for filers with a dependent or 65 or older</td>
+<td>yes/no</td>
+<td>1996-2026</td>
+<td>false</td>
+<td></td>
+</tr>
+<tr>
+<td><code>property_credit_phaseout_start.single</code></td>
+<td>Property tax credit from 1996: property tax up to the cap, reduced from 1997 by <code>property_credit_phaseout_rate</code> for each <code>step_width</code> of AGI above the start (interpolated through 2021). Separate returns use half the <code>joint</code> start. 2017-2021 only with a dependent or a taxpayer 65 or older.</td>
+<td></td>
+<td>1997-2026</td>
+<td>49500</td>
+<td>for 2022 on: PolicyEngine-US gov.states.ct.tax.income.credits.property_tax.</td>
+</tr>
+<tr>
+<td><code>property_credit_phaseout_start.head_of_household</code></td>
+<td>Property tax credit from 1996: property tax up to the cap, reduced from 1997 by <code>property_credit_phaseout_rate</code> for each <code>step_width</code> of AGI above the start (interpolated through 2021). Separate returns use half the <code>joint</code> start. 2017-2021 only with a dependent or a taxpayer 65 or older.</td>
+<td></td>
+<td>1997-2026</td>
+<td>54500</td>
+<td>for 2022 on: PolicyEngine-US gov.states.ct.tax.income.credits.property_tax.</td>
+</tr>
+<tr>
+<td><code>property_credit_phaseout_start.joint</code></td>
+<td>Property tax credit from 1996: property tax up to the cap, reduced from 1997 by <code>property_credit_phaseout_rate</code> for each <code>step_width</code> of AGI above the start (interpolated through 2021). Separate returns use half the <code>joint</code> start. 2017-2021 only with a dependent or a taxpayer 65 or older.</td>
+<td></td>
+<td>1997-2026</td>
+<td>70500</td>
+<td>for 2022 on: PolicyEngine-US gov.states.ct.tax.income.credits.property_tax.</td>
+</tr>
+<tr>
+<td><code>exemption.married_separate.amount</code></td>
+<td>Personal exemption from 1991: the amount less AGI above the phaseout start (from 2022 $1,000 for each $1,000 or part). Separate returns use <code>single</code> before 2000.</td>
+<td></td>
+<td>2000-2026</td>
+<td>12000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption.married_separate.phaseout_start</code></td>
+<td>Personal exemption from 1991: the amount less AGI above the phaseout start (from 2022 $1,000 for each $1,000 or part). Separate returns use <code>single</code> before 2000.</td>
+<td></td>
+<td>2000-2026</td>
+<td>24000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.single.threshold</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>56500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.single.denom</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>5000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.single.per_1000</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>30</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.single.cap</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>200</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.married_separate.threshold</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>50250</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.married_separate.denom</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>2500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.married_separate.per_1000</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>30</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.married_separate.cap</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>200</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.head_of_household.threshold</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>78500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.head_of_household.denom</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>4000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.head_of_household.per_1000</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>48</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.head_of_household.cap</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>320</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.married_joint.threshold</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>100500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.married_joint.denom</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>5000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.married_joint.per_1000</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>60</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back.married_joint.cap</code></td>
+<td>2011-2021: the 3% bracket phase-out add-back, <code>per_1000</code> times AGI above <code>threshold</code> divided by <code>denom</code>, up to <code>cap</code>.</td>
+<td></td>
+<td>2011-2021</td>
+<td>400</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture.single.rate</code></td>
+<td>2011-2021 tax recapture: <code>rate</code> of AGI above <code>agi_threshold</code>, up to <code>max</code>. Separate returns use <code>single</code>; joint returns twice the single threshold and maximum.</td>
+<td></td>
+<td>2011-2021</td>
+<td>0.018</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture.single.agi_threshold</code></td>
+<td>2011-2021 tax recapture: <code>rate</code> of AGI above <code>agi_threshold</code>, up to <code>max</code>. Separate returns use <code>single</code>; joint returns twice the single threshold and maximum.</td>
+<td></td>
+<td>2011-2021</td>
+<td>200000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture.single.max</code></td>
+<td>2011-2021 tax recapture: <code>rate</code> of AGI above <code>agi_threshold</code>, up to <code>max</code>. Separate returns use <code>single</code>; joint returns twice the single threshold and maximum.</td>
+<td></td>
+<td>2011-2021</td>
+<td>3150</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture.head_of_household.rate</code></td>
+<td>2011-2021 tax recapture: <code>rate</code> of AGI above <code>agi_threshold</code>, up to <code>max</code>. Separate returns use <code>single</code>; joint returns twice the single threshold and maximum.</td>
+<td></td>
+<td>2011-2021</td>
+<td>0.0175</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture.head_of_household.agi_threshold</code></td>
+<td>2011-2021 tax recapture: <code>rate</code> of AGI above <code>agi_threshold</code>, up to <code>max</code>. Separate returns use <code>single</code>; joint returns twice the single threshold and maximum.</td>
+<td></td>
+<td>2011-2021</td>
+<td>320000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recapture.head_of_household.max</code></td>
+<td>2011-2021 tax recapture: <code>rate</code> of AGI above <code>agi_threshold</code>, up to <code>max</code>. Separate returns use <code>single</code>; joint returns twice the single threshold and maximum.</td>
+<td></td>
+<td>2011-2021</td>
+<td>4920</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_federal_share</code></td>
+<td>Earned income credit from 2011: a share of the federal credit, plus from 2025 a flat bonus for a return with a qualifying child.</td>
+<td></td>
+<td>2011-2026</td>
+<td>0.4</td>
+<td>for 2022 on: PolicyEngine-US gov.states.ct.tax.income.credits.eitc.</td>
+</tr>
+<tr>
+<td><code>eitc_child_bonus</code></td>
+<td>Earned income credit from 2011: a share of the federal credit, plus from 2025 a flat bonus for a return with a qualifying child.</td>
+<td></td>
+<td>2011-2026</td>
+<td>250</td>
+<td>for 2022 on: PolicyEngine-US gov.states.ct.tax.income.credits.eitc.</td>
+</tr>
+<tr>
+<td><code>pension_deduction_share</code></td>
+<td>2019-2021 pension deduction: this share of pensions, phased out as AGI rises from the limit to twice the limit.</td>
+<td></td>
+<td>2019-2021</td>
+<td>0.42</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_back_steps.single</code></td>
+<td>From 2022, per filing status [AGI start, amount per increment, increment, maximum], for each increment or part.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[56500, 25, 5000, 250]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.add_back.</td>
+</tr>
+<tr>
+<td><code>add_back_steps.married_joint</code></td>
+<td>From 2022, per filing status [AGI start, amount per increment, increment, maximum], for each increment or part.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[100500, 50, 5000, 500]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.add_back.</td>
+</tr>
+<tr>
+<td><code>add_back_steps.married_separate</code></td>
+<td>From 2022, per filing status [AGI start, amount per increment, increment, maximum], for each increment or part.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[50250, 25, 2500, 250]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.add_back.</td>
+</tr>
+<tr>
+<td><code>add_back_steps.head_of_household</code></td>
+<td>From 2022, per filing status [AGI start, amount per increment, increment, maximum], for each increment or part.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[78500, 40, 4000, 400]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.add_back.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.low.in_effect</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2022-2026</td>
+<td>true</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.low.single</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2024-2026</td>
+<td>[105000, 25, 5000, 250]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.low.married_joint</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2024-2026</td>
+<td>[210000, 50, 10000, 500]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.low.married_separate</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2024-2026</td>
+<td>[105000, 25, 5000, 250]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.low.head_of_household</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2024-2026</td>
+<td>[168000, 40, 8000, 400]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.middle.single</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[200000, 90, 5000, 2700]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.middle.married_joint</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[400000, 180, 10000, 5400]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.middle.married_separate</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[200000, 90, 5000, 2700]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.middle.head_of_household</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[320000, 140, 8000, 4200]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.high.single</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[500000, 50, 5000, 450]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.high.married_joint</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[1000000, 100, 10000, 900]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.high.married_separate</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[500000, 50, 5000, 450]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>recapture_steps.high.head_of_household</code></td>
+<td>From 2022: tiers of [AGI start, amount per increment, increment, maximum] per filing status; the low tier applies only when <code>in_effect</code>.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[800000, 80, 8000, 720]</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.recapture.</td>
+</tr>
+<tr>
+<td><code>pension_deduction_rates.non_joint</code></td>
+<td>From 2022: the share of pensions deducted by AGI, [AGI, share] steps.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[[0, 1.0], [75000, 0.85], [77500, 0.7], [80000, 0.55], [8250...</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.subtractions.pensions_or_annuity.</td>
+</tr>
+<tr>
+<td><code>pension_deduction_rates.joint</code></td>
+<td>From 2022: the share of pensions deducted by AGI, [AGI, share] steps.</td>
+<td></td>
+<td>2022-2026</td>
+<td>[[0, 1.0], [100000, 0.85], [105000, 0.7], [110000, 0.55], [1...</td>
+<td>PolicyEngine-US gov.states.ct.tax.income.subtractions.pensions_or_annuity.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.highlight", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

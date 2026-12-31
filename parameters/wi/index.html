@@ -1,0 +1,2017 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Dataframe-oriented Python implementation of NBER TAXSIM.">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>WI parameters - taxsim-py</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#wi-parameters" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="taxsim-py" class="md-header__button md-logo" aria-label="taxsim-py" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            taxsim-py
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              WI parameters
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-hidden="true"  type="radio" name="__palette" id="__palette_1">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jrothbaum/taxsim_py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../calculate/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Calculating
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../inputs/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inputs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../outputs/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Outputs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../variables/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Calculated values
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Changing the law
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../files/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Files and command line
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../stata/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Stata
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../browser/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Browser
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../statutory_corrections/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="taxsim-py" class="md-nav__button md-logo" aria-label="taxsim-py" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    taxsim-py
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jrothbaum/taxsim_py" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../calculate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Outputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculated values
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changing the law
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Changing the law
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../federal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Federal parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your own functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files and command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../stata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../browser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../statutory_corrections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TAXSIM errors and corrections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../statutory_audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit of the statutory side
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../state_2026_parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2026 state law, sources and verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../comparisons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comparison with TAXSIM and PolicyEngine, by state and year
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../policyengine_recent_state_comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PolicyEngine comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#stateswi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        states/wi
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="wi-parameters">WI parameters</h1>
+<p>See <a href="../">Changing the law</a> for how to use these names.</p>
+<h2 id="stateswi"><code>states/wi</code></h2>
+<p>Wisconsin individual income tax.</p>
+<p>Source: 1977-2021 NBER TAXSIM (<code>witax</code>); 2022 on, Wis. Stat. Chapter 71, Form 1 instructions and PolicyEngine-US <code>gov.states.wi.tax.income</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+<th>Unit</th>
+<th>Years</th>
+<th>Value in the last year</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unemployment_base.single</code></td>
+<td>Unemployment compensation is taxable up to half of federal AGI above a base.</td>
+<td></td>
+<td>1977-2026</td>
+<td>12000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_base.married_joint</code></td>
+<td>Unemployment compensation is taxable up to half of federal AGI above a base.</td>
+<td></td>
+<td>1977-2026</td>
+<td>18000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_base.married_separate</code></td>
+<td>Unemployment compensation is taxable up to half of federal AGI above a base.</td>
+<td></td>
+<td>1977-2026</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_base.head_of_household</code></td>
+<td>Unemployment compensation is taxable up to half of federal AGI above a base.</td>
+<td></td>
+<td>1977-2026</td>
+<td>12000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_share</code></td>
+<td>Unemployment compensation is taxable up to half of federal AGI above a base.</td>
+<td></td>
+<td>1977-2026</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dependent_standard_deduction.floor</code></td>
+<td>Dependent filers: at most earned income plus an addition, with a floor.</td>
+<td></td>
+<td>1977-2026</td>
+<td>1050</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dependent_standard_deduction.earned_addition</code></td>
+<td>Dependent filers: at most earned income plus an addition, with a floor.</td>
+<td></td>
+<td>1977-2026</td>
+<td>350</td>
+<td></td>
+</tr>
+<tr>
+<td><code>school_property_credit_renter_divisor</code></td>
+<td>School property tax credit. 1978: renters get the renter amount; owners a share of property tax between the minimum and maximum. From 1979 owners get the owner rate per divisor of property tax and renters the renter rate (which multiplies the renter indicator, not rent, as TAXSIM does), up to the maximum (halved on separate returns).</td>
+<td></td>
+<td>1979-2026</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>school_property_credit_owner_divisor</code></td>
+<td>School property tax credit. 1978: renters get the renter amount; owners a share of property tax between the minimum and maximum. From 1979 owners get the owner rate per divisor of property tax and renters the renter rate (which multiplies the renter indicator, not rent, as TAXSIM does), up to the maximum (halved on separate returns).</td>
+<td></td>
+<td>1979-2026</td>
+<td>10</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_rate</code></td>
+<td>1987-2018: a flat rate on federal AMT income adjusted to Wisconsin, less an exemption phased out at <code>amt_phaseout_rate</code> (separate returns get the married exemption with a halved phase-out threshold).</td>
+<td></td>
+<td>1987-2018</td>
+<td>0.065</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_phaseout_rate</code></td>
+<td>1987-2018: a flat rate on federal AMT income adjusted to Wisconsin, less an exemption phased out at <code>amt_phaseout_rate</code> (separate returns get the married exemption with a halved phase-out threshold).</td>
+<td></td>
+<td>1987-2018</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.all</code></td>
+<td>[start of bracket, rate]. Through 1985 one schedule serves every return (joint returns pay the lesser of income splitting and the spouses' shares). 1986 has no schedule for separate returns. From 2005 separate returns use the joint schedule on doubled income, stored here halved. 2022 on: Wis. Stat. 71.06; source PolicyEngine-US gov.states.wi.tax.income.rates.</td>
+<td></td>
+<td>1977-1985</td>
+<td>[[0, 0.034], [3000, 0.052], [6000, 0.07], [9000, 0.082], [12...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bracket_index</code></td>
+<td>Bracket thresholds are multiplied by this index for every schedule...</td>
+<td></td>
+<td>1977-2026</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_loss_reduction.range_per_taxpayer</code></td>
+<td>Through 1981 a net capital loss is reduced: for losses above -<code>range</code> per taxpayer, AGI changes by min(loss floored at -<code>limit</code> per taxpayer, minus <code>share</code> of the loss, 0). TAXSIM uses only the long-term loss when the short-term result is a loss.</td>
+<td></td>
+<td>1977-1981</td>
+<td>2000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_loss_reduction.limit_per_taxpayer</code></td>
+<td>Through 1981 a net capital loss is reduced: for losses above -<code>range</code> per taxpayer, AGI changes by min(loss floored at -<code>limit</code> per taxpayer, minus <code>share</code> of the loss, 0). TAXSIM uses only the long-term loss when the short-term result is a loss.</td>
+<td></td>
+<td>1977-1981</td>
+<td>1000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_loss_reduction.share</code></td>
+<td>Through 1981 a net capital loss is reduced: for losses above -<code>range</code> per taxpayer, AGI changes by min(loss floored at -<code>limit</code> per taxpayer, minus <code>share</code> of the loss, 0). TAXSIM uses only the long-term loss when the short-term result is a loss.</td>
+<td></td>
+<td>1977-1981</td>
+<td>0.5</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_gain_exclusion_addback</code></td>
+<td>Through 1983, share of the federal capital gain exclusion added back to AGI.</td>
+<td></td>
+<td>1977-1983</td>
+<td>0.3333333333333333</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_gain_exclusion</code></td>
+<td>Share of long-term gains excluded from income (subtracted from 1987).</td>
+<td></td>
+<td>1987-2026</td>
+<td>0.3</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_share.rate</code></td>
+<td>Through 1978: a share of AGI, capped, plus the dependent add-on. Through 1985 also at least the low-income deduction.</td>
+<td></td>
+<td>1977-1978</td>
+<td>0.15</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_share.cap</code></td>
+<td>Through 1978: a share of AGI, capped, plus the dependent add-on. Through 1985 also at least the low-income deduction.</td>
+<td></td>
+<td>1977-1978</td>
+<td>2000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>low_income_deduction.single_0</code></td>
+<td>Low-income standard deduction tables through 1985: rows of [AGI upper bound, amount with 0 dependents, 1, 2, ...] by single or married and the number of taxpayers 65 or older. Returns with more dependents than a row lists use the last amount plus the dependent add-on per extra dependent.</td>
+<td></td>
+<td>1977-1985</td>
+<td>[[3200, 2600, 3400], [3300, 2500, 3300], [5000, 2300, 3100],...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>low_income_deduction.single_1</code></td>
+<td>Low-income standard deduction tables through 1985: rows of [AGI upper bound, amount with 0 dependents, 1, 2, ...] by single or married and the number of taxpayers 65 or older. Returns with more dependents than a row lists use the last amount plus the dependent add-on per extra dependent.</td>
+<td></td>
+<td>1977-1985</td>
+<td>[[4200, 3450, 4250], [4300, 3350, 4150], [4400, 3000, 3800],...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>low_income_deduction.married_0</code></td>
+<td>Low-income standard deduction tables through 1985: rows of [AGI upper bound, amount with 0 dependents, 1, 2, ...] by single or married and the number of taxpayers 65 or older. Returns with more dependents than a row lists use the last amount plus the dependent add-on per extra dependent.</td>
+<td></td>
+<td>1977-1985</td>
+<td>[[5000, 4000, 4800], [5200, 4000, 4700], [5300, 3900, 4600],...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>low_income_deduction.married_1</code></td>
+<td>Low-income standard deduction tables through 1985: rows of [AGI upper bound, amount with 0 dependents, 1, 2, ...] by single or married and the number of taxpayers 65 or older. Returns with more dependents than a row lists use the last amount plus the dependent add-on per extra dependent.</td>
+<td></td>
+<td>1977-1985</td>
+<td>[[5000, 4800, 5600], [6000, 4800, 5500], [6200, 4800, 5400],...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>low_income_deduction.married_2</code></td>
+<td>Low-income standard deduction tables through 1985: rows of [AGI upper bound, amount with 0 dependents, 1, 2, ...] by single or married and the number of taxpayers 65 or older. Returns with more dependents than a row lists use the last amount plus the dependent add-on per extra dependent.</td>
+<td></td>
+<td>1977-1985</td>
+<td>[[5000, 5700, 6500], [6000, 5700, 6400], [7000, 5700, 6300],...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dependent_addition</code></td>
+<td>Dependent add-on by AGI (interpolated).</td>
+<td></td>
+<td>1977-1985</td>
+<td>[[5000, 800], [6000, 700], [7000, 600], [8000, 500], [9000, ...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_credit.taxpayer</code></td>
+<td>Personal exemption credits through 1999: through 1985 per taxpayer, taxpayer 65 or older and dependent, plus one for heads of household; 1986-1996 per taxpayer 65 or older and dependent; 1997-1999 the aged credit phases out over <code>width</code> of household income above a limit (joint returns: per aged taxpayer, phased out once).</td>
+<td></td>
+<td>1977-1985</td>
+<td>20</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_credit.aged</code></td>
+<td>Personal exemption credits through 1999: through 1985 per taxpayer, taxpayer 65 or older and dependent, plus one for heads of household; 1986-1996 per taxpayer 65 or older and dependent; 1997-1999 the aged credit phases out over <code>width</code> of household income above a limit (joint returns: per aged taxpayer, phased out once).</td>
+<td></td>
+<td>1977-1999</td>
+<td>25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_credit.dependent</code></td>
+<td>Personal exemption credits through 1999: through 1985 per taxpayer, taxpayer 65 or older and dependent, plus one for heads of household; 1986-1996 per taxpayer 65 or older and dependent; 1997-1999 the aged credit phases out over <code>width</code> of household income above a limit (joint returns: per aged taxpayer, phased out once).</td>
+<td></td>
+<td>1977-1999</td>
+<td>50</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_credit.head_of_household</code></td>
+<td>Personal exemption credits through 1999: through 1985 per taxpayer, taxpayer 65 or older and dependent, plus one for heads of household; 1986-1996 per taxpayer 65 or older and dependent; 1997-1999 the aged credit phases out over <code>width</code> of household income above a limit (joint returns: per aged taxpayer, phased out once).</td>
+<td></td>
+<td>1977-1985</td>
+<td>20</td>
+<td></td>
+</tr>
+<tr>
+<td><code>homestead_credit.income_limit</code></td>
+<td>Household income up to <code>income_limit</code> (from 1989 net of <code>dependent_deduction</code> per dependent); property tax plus <code>rent_share</code> of rent, capped, less <code>income_rate</code> of income above <code>income_floor</code>; the excess is multiplied by <code>small_rate</code> up to <code>small_limit</code> and by <code>rate</code> above it. TAXSIM's 1983 test repeats the small-excess condition, so excesses above the limit get no credit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>24680</td>
+<td></td>
+</tr>
+<tr>
+<td><code>homestead_credit.tax_cap</code></td>
+<td>Household income up to <code>income_limit</code> (from 1989 net of <code>dependent_deduction</code> per dependent); property tax plus <code>rent_share</code> of rent, capped, less <code>income_rate</code> of income above <code>income_floor</code>; the excess is multiplied by <code>small_rate</code> up to <code>small_limit</code> and by <code>rate</code> above it. TAXSIM's 1983 test repeats the small-excess condition, so excesses above the limit get no credit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>1460</td>
+<td></td>
+</tr>
+<tr>
+<td><code>homestead_credit.rent_share</code></td>
+<td>Household income up to <code>income_limit</code> (from 1989 net of <code>dependent_deduction</code> per dependent); property tax plus <code>rent_share</code> of rent, capped, less <code>income_rate</code> of income above <code>income_floor</code>; the excess is multiplied by <code>small_rate</code> up to <code>small_limit</code> and by <code>rate</code> above it. TAXSIM's 1983 test repeats the small-excess condition, so excesses above the limit get no credit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>0.25</td>
+<td></td>
+</tr>
+<tr>
+<td><code>homestead_credit.income_floor</code></td>
+<td>Household income up to <code>income_limit</code> (from 1989 net of <code>dependent_deduction</code> per dependent); property tax plus <code>rent_share</code> of rent, capped, less <code>income_rate</code> of income above <code>income_floor</code>; the excess is multiplied by <code>small_rate</code> up to <code>small_limit</code> and by <code>rate</code> above it. TAXSIM's 1983 test repeats the small-excess condition, so excesses above the limit get no credit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>8060</td>
+<td></td>
+</tr>
+<tr>
+<td><code>homestead_credit.income_rate</code></td>
+<td>Household income up to <code>income_limit</code> (from 1989 net of <code>dependent_deduction</code> per dependent); property tax plus <code>rent_share</code> of rent, capped, less <code>income_rate</code> of income above <code>income_floor</code>; the excess is multiplied by <code>small_rate</code> up to <code>small_limit</code> and by <code>rate</code> above it. TAXSIM's 1983 test repeats the small-excess condition, so excesses above the limit get no credit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>0.0878459</td>
+<td></td>
+</tr>
+<tr>
+<td><code>homestead_credit.small_limit</code></td>
+<td>Household income up to <code>income_limit</code> (from 1989 net of <code>dependent_deduction</code> per dependent); property tax plus <code>rent_share</code> of rent, capped, less <code>income_rate</code> of income above <code>income_floor</code>; the excess is multiplied by <code>small_rate</code> up to <code>small_limit</code> and by <code>rate</code> above it. TAXSIM's 1983 test repeats the small-excess condition, so excesses above the limit get no credit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>10</td>
+<td></td>
+</tr>
+<tr>
+<td><code>homestead_credit.small_rate</code></td>
+<td>Household income up to <code>income_limit</code> (from 1989 net of <code>dependent_deduction</code> per dependent); property tax plus <code>rent_share</code> of rent, capped, less <code>income_rate</code> of income above <code>income_floor</code>; the excess is multiplied by <code>small_rate</code> up to <code>small_limit</code> and by <code>rate</code> above it. TAXSIM's 1983 test repeats the small-excess condition, so excesses above the limit get no credit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>1.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>homestead_credit.rate</code></td>
+<td>Household income up to <code>income_limit</code> (from 1989 net of <code>dependent_deduction</code> per dependent); property tax plus <code>rent_share</code> of rent, capped, less <code>income_rate</code> of income above <code>income_floor</code>; the excess is multiplied by <code>small_rate</code> up to <code>small_limit</code> and by <code>rate</code> above it. TAXSIM's 1983 test repeats the small-excess condition, so excesses above the limit get no credit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>0.8</td>
+<td></td>
+</tr>
+<tr>
+<td><code>homestead_credit.dependent_deduction</code></td>
+<td>Household income up to <code>income_limit</code> (from 1989 net of <code>dependent_deduction</code> per dependent); property tax plus <code>rent_share</code> of rent, capped, less <code>income_rate</code> of income above <code>income_floor</code>; the excess is multiplied by <code>small_rate</code> up to <code>small_limit</code> and by <code>rate</code> above it. TAXSIM's 1983 test repeats the small-excess condition, so excesses above the limit get no credit.</td>
+<td></td>
+<td>1977-2026</td>
+<td>500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>school_property_credit_flat.renter</code></td>
+<td>School property tax credit. 1978: renters get the renter amount; owners a share of property tax between the minimum and maximum. From 1979 owners get the owner rate per divisor of property tax and renters the renter rate (which multiplies the renter indicator, not rent, as TAXSIM does), up to the maximum (halved on separate returns).</td>
+<td></td>
+<td>1978</td>
+<td>40</td>
+<td></td>
+</tr>
+<tr>
+<td><code>school_property_credit_flat.rate</code></td>
+<td>School property tax credit. 1978: renters get the renter amount; owners a share of property tax between the minimum and maximum. From 1979 owners get the owner rate per divisor of property tax and renters the renter rate (which multiplies the renter indicator, not rent, as TAXSIM does), up to the maximum (halved on separate returns).</td>
+<td></td>
+<td>1978</td>
+<td>0.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>school_property_credit_flat.minimum</code></td>
+<td>School property tax credit. 1978: renters get the renter amount; owners a share of property tax between the minimum and maximum. From 1979 owners get the owner rate per divisor of property tax and renters the renter rate (which multiplies the renter indicator, not rent, as TAXSIM does), up to the maximum (halved on separate returns).</td>
+<td></td>
+<td>1978</td>
+<td>40</td>
+<td></td>
+</tr>
+<tr>
+<td><code>school_property_credit_flat.maximum</code></td>
+<td>School property tax credit. 1978: renters get the renter amount; owners a share of property tax between the minimum and maximum. From 1979 owners get the owner rate per divisor of property tax and renters the renter rate (which multiplies the renter indicator, not rent, as TAXSIM does), up to the maximum (halved on separate returns).</td>
+<td></td>
+<td>1978</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tax_reduction.rate</code></td>
+<td>1979 tax reduction: a share of tax up to the cap.</td>
+<td></td>
+<td>1979</td>
+<td>0.16</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tax_reduction.cap</code></td>
+<td>1979 tax reduction: a share of tax up to the cap.</td>
+<td></td>
+<td>1979</td>
+<td>900</td>
+<td></td>
+</tr>
+<tr>
+<td><code>school_property_credit_max</code></td>
+<td>School property tax credit. 1978: renters get the renter amount; owners a share of property tax between the minimum and maximum. From 1979 owners get the owner rate per divisor of property tax and renters the renter rate (which multiplies the renter indicator, not rent, as TAXSIM does), up to the maximum (halved on separate returns).</td>
+<td></td>
+<td>1979-2026</td>
+<td>300</td>
+<td></td>
+</tr>
+<tr>
+<td><code>school_property_credit_owner_rate</code></td>
+<td>School property tax credit. 1978: renters get the renter amount; owners a share of property tax between the minimum and maximum. From 1979 owners get the owner rate per divisor of property tax and renters the renter rate (which multiplies the renter indicator, not rent, as TAXSIM does), up to the maximum (halved on separate returns).</td>
+<td></td>
+<td>1979-2026</td>
+<td>1.22</td>
+<td></td>
+</tr>
+<tr>
+<td><code>school_property_credit_renter_rate</code></td>
+<td>School property tax credit. 1978: renters get the renter amount; owners a share of property tax between the minimum and maximum. From 1979 owners get the owner rate per divisor of property tax and renters the renter rate (which multiplies the renter indicator, not rent, as TAXSIM does), up to the maximum (halved on separate returns).</td>
+<td></td>
+<td>1979-2026</td>
+<td>2.4</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_preferences.itemized_threshold</code></td>
+<td>1981-1985, when itemized deductions exceed the threshold: a rate on preferences (excluded capital gains and deductions above a share of AGI) above an exemption. 1986 a share of the federal minimum tax.</td>
+<td></td>
+<td>1981-1985</td>
+<td>10000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_preferences.agi_share</code></td>
+<td>1981-1985, when itemized deductions exceed the threshold: a rate on preferences (excluded capital gains and deductions above a share of AGI) above an exemption. 1986 a share of the federal minimum tax.</td>
+<td></td>
+<td>1981-1985</td>
+<td>0.6</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_preferences.exemption</code></td>
+<td>1981-1985, when itemized deductions exceed the threshold: a rate on preferences (excluded capital gains and deductions above a share of AGI) above an exemption. 1986 a share of the federal minimum tax.</td>
+<td></td>
+<td>1981-1985</td>
+<td>10000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_preferences.rate</code></td>
+<td>1981-1985, when itemized deductions exceed the threshold: a rate on preferences (excluded capital gains and deductions above a share of AGI) above an exemption. 1986 a share of the federal minimum tax.</td>
+<td></td>
+<td>1981-1985</td>
+<td>0.05</td>
+<td></td>
+</tr>
+<tr>
+<td><code>surtax</code></td>
+<td>1983 surtax multiplier.</td>
+<td></td>
+<td>1983</td>
+<td>1.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_credit_share</code></td>
+<td>1984-1985 child care credit: a share of the federal credit.</td>
+<td></td>
+<td>1984-1985</td>
+<td>0.3</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_share</code></td>
+<td>Earned income credit as a share of the federal credit: 1984-1985 one share; from 1989 by number of dependents (refundable).</td>
+<td></td>
+<td>1984-1985</td>
+<td>0.3</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.single</code></td>
+<td>[start of bracket, rate]. Through 1985 one schedule serves every return (joint returns pay the lesser of income splitting and the spouses' shares). 1986 has no schedule for separate returns. From 2005 separate returns use the joint schedule on doubled income, stored here halved. 2022 on: Wis. Stat. 71.06; source PolicyEngine-US gov.states.wi.tax.income.rates.</td>
+<td></td>
+<td>1986-2026</td>
+<td>[[0, 0.035], [15110, 0.044], [51950, 0.053], [332720, 0.0765...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.married_joint</code></td>
+<td>[start of bracket, rate]. Through 1985 one schedule serves every return (joint returns pay the lesser of income splitting and the spouses' shares). 1986 has no schedule for separate returns. From 2005 separate returns use the joint schedule on doubled income, stored here halved. 2022 on: Wis. Stat. 71.06; source PolicyEngine-US gov.states.wi.tax.income.rates.</td>
+<td></td>
+<td>1986-2026</td>
+<td>[[0, 0.035], [20150, 0.044], [69260, 0.053], [443630, 0.0765...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction.single</code></td>
+<td>From 1986: rows of [AGI upper bound, amount, reduction rate, reduction start]; the first row whose bound is at least AGI applies, as max(0, amount - rate * (AGI - start)). Bounds, amounts and starts are multiplied by <code>standard_deduction_index</code>. In 1988 TAXSIM starts the separate middle reduction at 5,000, not the 4,750 bound; in 2000 it measures the head of household upper reduction from the lower start.</td>
+<td></td>
+<td>1986-2026</td>
+<td>[[19990, 13870.0, 0, 0], [135573, 13870.0, 0.12, 19990], [1e...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction.head_of_household</code></td>
+<td>From 1986: rows of [AGI upper bound, amount, reduction rate, reduction start]; the first row whose bound is at least AGI applies, as max(0, amount - rate * (AGI - start)). Bounds, amounts and starts are multiplied by <code>standard_deduction_index</code>. In 1988 TAXSIM starts the separate middle reduction at 5,000, not the 4,750 bound; in 2000 it measures the head of household upper reduction from the lower start.</td>
+<td></td>
+<td>1986-2026</td>
+<td>[[19990, 17920.0, 0, 0], [58506.55, 17920.0, 0.22515, 19990]...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction.married_joint</code></td>
+<td>From 1986: rows of [AGI upper bound, amount, reduction rate, reduction start]; the first row whose bound is at least AGI applies, as max(0, amount - rate * (AGI - start)). Bounds, amounts and starts are multiplied by <code>standard_deduction_index</code>. In 1988 TAXSIM starts the separate middle reduction at 5,000, not the 4,750 bound; in 2000 it measures the head of household upper reduction from the lower start.</td>
+<td></td>
+<td>1986-2026</td>
+<td>[[28850, 25680.0, 0, 0], [158691, 25680.0, 0.19778, 28850], ...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction.married_separate</code></td>
+<td>From 1986: rows of [AGI upper bound, amount, reduction rate, reduction start]; the first row whose bound is at least AGI applies, as max(0, amount - rate * (AGI - start)). Bounds, amounts and starts are multiplied by <code>standard_deduction_index</code>. In 1988 TAXSIM starts the separate middle reduction at 5,000, not the 4,750 bound; in 2000 it measures the head of household upper reduction from the lower start.</td>
+<td></td>
+<td>1986-2026</td>
+<td>[[13690, 12200.0, 0, 0], [75375, 12200.0, 0.19778, 13690], [...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>standard_deduction_index</code></td>
+<td>From 1986: rows of [AGI upper bound, amount, reduction rate, reduction start]; the first row whose bound is at least AGI applies, as max(0, amount - rate * (AGI - start)). Bounds, amounts and starts are multiplied by <code>standard_deduction_index</code>. In 1988 TAXSIM starts the separate middle reduction at 5,000, not the 4,750 bound; in 2000 it measures the head of household upper reduction from the lower start.</td>
+<td></td>
+<td>1986-2026</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>itemized_credit_rate</code></td>
+<td>From 1986 itemized deductions (charity and mortgage interest) above the standard deduction give a credit at this rate.</td>
+<td></td>
+<td>1986-2026</td>
+<td>0.05</td>
+<td></td>
+</tr>
+<tr>
+<td><code>minimum_tax_federal_share</code></td>
+<td>1981-1985, when itemized deductions exceed the threshold: a rate on preferences (excluded capital gains and deductions above a share of AGI) above an exemption. 1986 a share of the federal minimum tax.</td>
+<td></td>
+<td>1986</td>
+<td>0.55</td>
+<td></td>
+</tr>
+<tr>
+<td><code>married_couple_credit.rate</code></td>
+<td>Married couple credit from 1986: rate on the lower earner's earnings</td>
+<td>rate</td>
+<td>1986-2026</td>
+<td>0.03</td>
+<td></td>
+</tr>
+<tr>
+<td><code>married_couple_credit.cap</code></td>
+<td>Married couple credit from 1986: most earnings counted</td>
+<td>dollars</td>
+<td>1986-2026</td>
+<td>16000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brackets.married_separate</code></td>
+<td>[start of bracket, rate]. Through 1985 one schedule serves every return (joint returns pay the lesser of income splitting and the spouses' shares). 1986 has no schedule for separate returns. From 2005 separate returns use the joint schedule on doubled income, stored here halved. 2022 on: Wis. Stat. 71.06; source PolicyEngine-US gov.states.wi.tax.income.rates.</td>
+<td></td>
+<td>1987-2026</td>
+<td>[[0, 0.035], [10080, 0.044], [34630, 0.053], [221820, 0.0765...</td>
+<td></td>
+</tr>
+<tr>
+<td><code>capital_loss_limit</code></td>
+<td>From 1987 net capital losses above this amount are added back.</td>
+<td></td>
+<td>1987-2026</td>
+<td>500</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_exemption_single</code></td>
+<td>1987-2018: a flat rate on federal AMT income adjusted to Wisconsin, less an exemption phased out at <code>amt_phaseout_rate</code> (separate returns get the married exemption with a halved phase-out threshold).</td>
+<td></td>
+<td>1987-2018</td>
+<td>70300</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_exemption_married</code></td>
+<td>1987-2018: a flat rate on federal AMT income adjusted to Wisconsin, less an exemption phased out at <code>amt_phaseout_rate</code> (separate returns get the married exemption with a halved phase-out threshold).</td>
+<td></td>
+<td>1987-2018</td>
+<td>109400</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_phaseout_single</code></td>
+<td>1987-2018: a flat rate on federal AMT income adjusted to Wisconsin, less an exemption phased out at <code>amt_phaseout_rate</code> (separate returns get the married exemption with a halved phase-out threshold).</td>
+<td></td>
+<td>1987-2018</td>
+<td>500000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amt_phaseout_married</code></td>
+<td>1987-2018: a flat rate on federal AMT income adjusted to Wisconsin, less an exemption phased out at <code>amt_phaseout_rate</code> (separate returns get the married exemption with a halved phase-out threshold).</td>
+<td></td>
+<td>1987-2018</td>
+<td>1000000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_share.one</code></td>
+<td>Earned income credit as a share of the federal credit: 1984-1985 one share; from 1989 by number of dependents (refundable).</td>
+<td></td>
+<td>1989-1993, 1995-2026</td>
+<td>0.04</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_share.two</code></td>
+<td>Earned income credit as a share of the federal credit: 1984-1985 one share; from 1989 by number of dependents (refundable).</td>
+<td></td>
+<td>1989-1993, 1995-2026</td>
+<td>0.11</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_share.three</code></td>
+<td>Earned income credit as a share of the federal credit: 1984-1985 one share; from 1989 by number of dependents (refundable).</td>
+<td></td>
+<td>1989-1993, 1995-2026</td>
+<td>0.34</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_own_schedule.phaseout_start</code></td>
+<td>1994: an own schedule on earned income by number of dependents, phased out above a start.</td>
+<td></td>
+<td>1994</td>
+<td>12570</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_own_schedule.one.rate</code></td>
+<td>1994: an own schedule on earned income by number of dependents, phased out above a start.</td>
+<td></td>
+<td>1994</td>
+<td>0.012</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_own_schedule.one.maximum</code></td>
+<td>1994: an own schedule on earned income by number of dependents, phased out above a start.</td>
+<td></td>
+<td>1994</td>
+<td>92</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_own_schedule.one.phaseout_rate</code></td>
+<td>1994: an own schedule on earned income by number of dependents, phased out above a start.</td>
+<td></td>
+<td>1994</td>
+<td>0.008</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_own_schedule.two.rate</code></td>
+<td>1994: an own schedule on earned income by number of dependents, phased out above a start.</td>
+<td></td>
+<td>1994</td>
+<td>0.063</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_own_schedule.two.maximum</code></td>
+<td>1994: an own schedule on earned income by number of dependents, phased out above a start.</td>
+<td></td>
+<td>1994</td>
+<td>499</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_own_schedule.two.phaseout_rate</code></td>
+<td>1994: an own schedule on earned income by number of dependents, phased out above a start.</td>
+<td></td>
+<td>1994</td>
+<td>0.045</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_own_schedule.three.rate</code></td>
+<td>1994: an own schedule on earned income by number of dependents, phased out above a start.</td>
+<td></td>
+<td>1994</td>
+<td>0.188</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_own_schedule.three.maximum</code></td>
+<td>1994: an own schedule on earned income by number of dependents, phased out above a start.</td>
+<td></td>
+<td>1994</td>
+<td>1496</td>
+<td></td>
+</tr>
+<tr>
+<td><code>eitc_own_schedule.three.phaseout_rate</code></td>
+<td>1994: an own schedule on earned income by number of dependents, phased out above a start.</td>
+<td></td>
+<td>1994</td>
+<td>0.134</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_credit.phaseout_rate</code></td>
+<td>Personal exemption credits through 1999: through 1985 per taxpayer, taxpayer 65 or older and dependent, plus one for heads of household; 1986-1996 per taxpayer 65 or older and dependent; 1997-1999 the aged credit phases out over <code>width</code> of household income above a limit (joint returns: per aged taxpayer, phased out once).</td>
+<td></td>
+<td>1997-1999</td>
+<td>0.025</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_credit.width</code></td>
+<td>Personal exemption credits through 1999: through 1985 per taxpayer, taxpayer 65 or older and dependent, plus one for heads of household; 1986-1996 per taxpayer 65 or older and dependent; 1997-1999 the aged credit phases out over <code>width</code> of household income above a limit (joint returns: per aged taxpayer, phased out once).</td>
+<td></td>
+<td>1997-1999</td>
+<td>1000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_credit.income_limit.single</code></td>
+<td>Personal exemption credits through 1999: through 1985 per taxpayer, taxpayer 65 or older and dependent, plus one for heads of household; 1986-1996 per taxpayer 65 or older and dependent; 1997-1999 the aged credit phases out over <code>width</code> of household income above a limit (joint returns: per aged taxpayer, phased out once).</td>
+<td></td>
+<td>1997-1999</td>
+<td>30000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_credit.income_limit.head_of_household</code></td>
+<td>Personal exemption credits through 1999: through 1985 per taxpayer, taxpayer 65 or older and dependent, plus one for heads of household; 1986-1996 per taxpayer 65 or older and dependent; 1997-1999 the aged credit phases out over <code>width</code> of household income above a limit (joint returns: per aged taxpayer, phased out once).</td>
+<td></td>
+<td>1997-1999</td>
+<td>30000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_credit.income_limit.married_joint</code></td>
+<td>Personal exemption credits through 1999: through 1985 per taxpayer, taxpayer 65 or older and dependent, plus one for heads of household; 1986-1996 per taxpayer 65 or older and dependent; 1997-1999 the aged credit phases out over <code>width</code> of household income above a limit (joint returns: per aged taxpayer, phased out once).</td>
+<td></td>
+<td>1997-1999</td>
+<td>40000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_credit.income_limit.married_separate</code></td>
+<td>Personal exemption credits through 1999: through 1985 per taxpayer, taxpayer 65 or older and dependent, plus one for heads of household; 1986-1996 per taxpayer 65 or older and dependent; 1997-1999 the aged credit phases out over <code>width</code> of household income above a limit (joint returns: per aged taxpayer, phased out once).</td>
+<td></td>
+<td>1997-1999</td>
+<td>20000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>working_families_credit.full_income_per_taxpayer</code></td>
+<td>Working families credit from 1998: the whole tax up to an income limit per taxpayer, then (intercept - slope * AGI) times tax after other credits.</td>
+<td></td>
+<td>1998-2026</td>
+<td>9000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>working_families_credit.income_limit.other</code></td>
+<td>Working families credit from 1998: the whole tax up to an income limit per taxpayer, then (intercept - slope * AGI) times tax after other credits.</td>
+<td></td>
+<td>1998-2026</td>
+<td>10000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>working_families_credit.income_limit.married_joint</code></td>
+<td>Working families credit from 1998: the whole tax up to an income limit per taxpayer, then (intercept - slope * AGI) times tax after other credits.</td>
+<td></td>
+<td>1998-2026</td>
+<td>19000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>working_families_credit.intercept.other</code></td>
+<td>Working families credit from 1998: the whole tax up to an income limit per taxpayer, then (intercept - slope * AGI) times tax after other credits.</td>
+<td></td>
+<td>1998-2026</td>
+<td>10</td>
+<td></td>
+</tr>
+<tr>
+<td><code>working_families_credit.intercept.married_joint</code></td>
+<td>Working families credit from 1998: the whole tax up to an income limit per taxpayer, then (intercept - slope * AGI) times tax after other credits.</td>
+<td></td>
+<td>1998-2026</td>
+<td>19</td>
+<td></td>
+</tr>
+<tr>
+<td><code>working_families_credit.slope</code></td>
+<td>Working families credit from 1998: the whole tax up to an income limit per taxpayer, then (intercept - slope * AGI) times tax after other credits.</td>
+<td></td>
+<td>1998-2026</td>
+<td>0.001</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption</code></td>
+<td>From 2000, exemption per taxpayer and dependent, and per taxpayer 65 or older.</td>
+<td></td>
+<td>2000-2026</td>
+<td>700</td>
+<td></td>
+</tr>
+<tr>
+<td><code>exemption_aged</code></td>
+<td>From 2000, exemption per taxpayer and dependent, and per taxpayer 65 or older.</td>
+<td></td>
+<td>2000-2026</td>
+<td>250</td>
+<td></td>
+</tr>
+<tr>
+<td><code>child_care_subtraction_per_child</code></td>
+<td>From 2011, child and dependent care expenses (with a federal credit) per child, two children.</td>
+<td></td>
+<td>2011-2026</td>
+<td>3000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>single_bracket_index</code></td>
+<td>...except 2014-2018, when single and head-of-household thresholds use this one instead (the joint schedule is not indexed in TAXSIM).</td>
+<td></td>
+<td>2014-2018</td>
+<td>1.05</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_subtraction_base.married_joint</code></td>
+<td>2021: unemployment above half of federal AGI over this base is subtracted.</td>
+<td></td>
+<td>2021</td>
+<td>18000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>unemployment_subtraction_base.other</code></td>
+<td>2021: unemployment above half of federal AGI over this base is subtracted.</td>
+<td></td>
+<td>2021</td>
+<td>12000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>retirement_exclusion.min_age</code></td>
+<td>From 2025 (Act 15 of 2025, Schedule SB line 16): a taxpayer at least <code>min_age</code> may exclude retirement income up to <code>single</code> (pooled up to <code>joint</code> when both spouses qualify) instead of claiming any credits; the lower of the two taxes applies.</td>
+<td></td>
+<td>2025-2026</td>
+<td>67</td>
+<td>PolicyEngine-US gov.states.wi.tax.income.subtractions.retirement_income.exclusion.</td>
+</tr>
+<tr>
+<td><code>retirement_exclusion.single</code></td>
+<td>From 2025 (Act 15 of 2025, Schedule SB line 16): a taxpayer at least <code>min_age</code> may exclude retirement income up to <code>single</code> (pooled up to <code>joint</code> when both spouses qualify) instead of claiming any credits; the lower of the two taxes applies.</td>
+<td></td>
+<td>2025-2026</td>
+<td>24000</td>
+<td>PolicyEngine-US gov.states.wi.tax.income.subtractions.retirement_income.exclusion.</td>
+</tr>
+<tr>
+<td><code>retirement_exclusion.joint</code></td>
+<td>From 2025 (Act 15 of 2025, Schedule SB line 16): a taxpayer at least <code>min_age</code> may exclude retirement income up to <code>single</code> (pooled up to <code>joint</code> when both spouses qualify) instead of claiming any credits; the lower of the two taxes applies.</td>
+<td></td>
+<td>2025-2026</td>
+<td>48000</td>
+<td>PolicyEngine-US gov.states.wi.tax.income.subtractions.retirement_income.exclusion.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.highlight", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
