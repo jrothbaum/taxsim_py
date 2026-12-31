@@ -157,6 +157,27 @@ PolicyEngine's `PolicyEngineRunner` directly, not `StitchedRunner`, which
 delegates years before 2021 to NBER TAXSIM. TAXSIM generations and archived
 executable outputs are described in [`oracle_archive/`](oracle_archive/README.md).
 
+## Agreement with TAXSIM on the state test cases
+
+`TAXSIM_VALIDATE_DETAIL=0 uv run python scripts/validate_states.py` compares the state tax and its marginal rate in TAXSIM
+mode on about 300,000 constructed cases in 45 jurisdictions. 108 cases fail, 39 of them by more than $1 or with no
+number to compare. Name one or two states at a time to limit memory: four together can need more than 3.5 GB.
+
+| State | Cases | Years | Largest gap | What it is |
+|:--|:--|:--|:--|:--|
+| RI | single, with Social Security and no age given | 2016-26 | no result | the tax is null: the Social Security subtraction in `ri.py` has no value when `page` is 0 (single, separate and dependent filers); statutory mode is not affected |
+| OR | dependent filer with interest | 2025-26 | TAXSIM gives NaN | TAXSIM's own result is not a number; ours is $0 |
+| MD | aged single, low wages | 2020 | $102 | ours $0; not traced |
+| ID | dependent filers; aged low-income renter | 2021-22, 2025-26; 1977 | $26; $10 | not traced |
+| DC | business income, single; dependent filer | 2021; 2024 | $24; $1 | not traced |
+| MO | dependent filer with interest | 2024-26 | $15 | not traced |
+| LA | child care, single, low income | 2026 | $10 | not traced |
+| MA | self-employment | 1977-80 | $10 | not traced |
+| CO | aged low income, property tax | 2008 | $7 | not traced |
+| NJ, MT, NY, VT, MO | one or two cases each | 2026; 2022; 2026; 2026; 1986 | $1-2 | not traced |
+
+The other 69 differ by $1 or less, or only in the marginal rate.
+
 ## Polars 1.x: row-wise maximum of constant columns
 
 In Polars 1.x (through 1.44.2), `pl.max_horizontal` and `pl.min_horizontal` return a single row when every argument is
@@ -192,15 +213,11 @@ state and year at a time. Not traced to a line yet.
 
 ## Federal AGI carries 1 cent more in the oracle
 
-The 2026 build's federal AGI is the inputs plus $0.011, not plus $0.001: it adds $0.01 to wages (even with no wages). The Python federal AGI has only the $0.001 dividend adjustment. Federal validation tolerates the cent, but state tables read by interpolation (Connecticut's personal credit) amplify it into differences of up to 4 cents; those cases are among the Connecticut results that still differ.
+The 2026 build's federal AGI is the inputs plus $0.011, not plus $0.001: it adds $0.01 to wages (even with no wages). The Python federal AGI has only the $0.001 dividend adjustment. Federal validation tolerates the cent.
 
-## Federal AMT, 2003-2010, large married separate returns
+## Virginia: uninitialised variable
 
-Python's federal AMT for a 2005 married separate return with $350,000 of wages, $15,000 of property tax and $20,000 of mortgage interest is $5,816 against the build's $5,676; Connecticut's minimum tax reads it (the case differs by $400).
-
-## Virginia, remaining differences
-
-Virginia 2022-2023 low-income returns (the Form 760ADJ choice between the low-income credit and the earned income credit, the $250 rebate), the aged couple case of 1989-1999 and married separate itemizers in 2019-2022 still differ by small amounts. Virginia's `x14` (age deduction for 2021) is never set in other years; the oracle build should set it to 0.
+Virginia's `x14` (age deduction for 2021) is never set in other years; the oracle build should set it to 0.
 
 ## New York child care credit without a qualifying child (patched in the oracle build)
 
