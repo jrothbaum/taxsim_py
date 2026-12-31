@@ -386,7 +386,6 @@ Source: IRC section 1411 and Form 8960 instructions
 | `threshold.head_of_household` | AGI above which net investment income is taxed | dollars | 1987-2026 | 200000 |  |
 | `threshold.married_separate` | AGI above which net investment income is taxed | dollars | 1987-2026 | 125000 |  |
 | `threshold.married_joint` | AGI above which net investment income is taxed | dollars | 1987-2026 | 250000 |  |
-| `expense_cap` | Largest state and local tax deduction counted against investment income | dollars | 2018-2026 | 10000 |  |
 
 ## `national/payroll_tax`
 

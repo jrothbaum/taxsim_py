@@ -307,7 +307,7 @@ national/niit.threshold.single: '1987-2026'
 national/niit.threshold.head_of_household: '1987-2026'
 national/niit.threshold.married_separate: '1987-2026'
 national/niit.threshold.married_joint: '1987-2026'
-national/niit.expense_cap: '2018-2026'
+national/niit.taxsim_expense_cap: {taxsim: '2018-2026'}
 national/payroll_tax.oasdi_wage_base: '1960-2026'
 national/payroll_tax.hi_wage_base: '1960-2026'
 national/payroll_tax.oasdi_rate_combined: '1960-2026'

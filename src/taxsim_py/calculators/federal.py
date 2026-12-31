@@ -18,6 +18,7 @@ from taxsim_py.engine.niit import net_investment_income_tax
 from taxsim_py.engine.social_security import taxable_social_security
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year, validate_brackets
 from taxsim_py.engine.state import (
+    DEDUCTS_SALES_TAX,
     FORCE_ITEMIZE,
     by_filing_status,
     dividend_input_adjustment,
@@ -430,6 +431,7 @@ def compute_federal_income_tax(
         "sage",
     ))
     df = with_default(df, FORCE_ITEMIZE, None)
+    df = with_default(df, DEDUCTS_SALES_TAX, False)
     df = _income(df, year, behavior)
     for stage in (_deductions, _regular_tax, _alternative_minimum_tax, _credits, _net_tax):
         df = stage(df, year, behavior)
@@ -613,6 +615,29 @@ def _income(
     return df
 
 
+def _salt_cap(year: int, behavior: BehaviorProfile) -> pl.Expr | None:
+    """The return's limit on the state and local tax deduction (IRC 164(b)(6)), or None when there is none."""
+    itemized_p = YearParams(FEDERAL_ITEMIZED_PARAMS, year)
+    if not itemized_p.in_effect("salt_cap"):
+        return None
+    sepret = _sepret()
+    taxsim_cap = itemized_p.in_effect("taxsim_salt_cap") and not behavior.index_salt_cap_from_2026
+    base_cap = itemized_p.num("taxsim_salt_cap" if taxsim_cap else "salt_cap")
+    if not itemized_p.in_effect("salt_phaseout"):
+        return pl.lit(base_cap) / sepret
+    # The cap shrinks with income but never below the floor.
+    phaseout = itemized_p.value("taxsim_salt_phaseout" if taxsim_cap else "salt_phaseout")
+    if behavior.halve_salt_phaseout_for_separate_returns_per_statute:
+        return pl.max_horizontal(
+            pl.lit(float(phaseout["floor"])) / sepret,
+            pl.lit(base_cap) / sepret - phaseout["rate"] * (pl.col("agi") - phaseout["threshold"] / sepret).clip(0, None),
+        )
+    # TAXSIM phases the whole-return cap down over the unhalved range, then halves it.
+    largest_reduction = base_cap - float(phaseout["floor"])
+    reduction = (phaseout["rate"] * (pl.col("agi") - phaseout["threshold"]).clip(0, None)).clip(None, largest_reduction)
+    return (base_cap - reduction) / sepret
+
+
 def _deductions(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> pl.DataFrame | pl.LazyFrame:
     """Standard or itemized deduction, exemptions and taxable income."""
     sepret_expr = _sepret()
@@ -663,26 +688,10 @@ def _deductions(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorPr
     # counted them with state and local taxes). `salt_capped` carries them for the
     # state calculators, which read it as the federal itemized total less mortgage interest.
     salt_uncapped_expr = pl.col("proptax") + pl.col("othersalt") + pl.col("state_sales_or_income_tax_ded")
-    if itemized_p.in_effect("salt_cap"):
-        taxsim_cap = itemized_p.in_effect("taxsim_salt_cap") and not behavior.index_salt_cap_from_2026
-        salt_cap_expr = pl.lit(itemized_p.num("taxsim_salt_cap" if taxsim_cap else "salt_cap")) / sepret_expr
-        if itemized_p.in_effect("salt_phaseout"):
-            # The cap shrinks with income but never below the floor.
-            phaseout = itemized_p.value("taxsim_salt_phaseout" if taxsim_cap else "salt_phaseout")
-            if behavior.halve_salt_phaseout_for_separate_returns_per_statute:
-                salt_cap_expr = pl.max_horizontal(
-                    pl.lit(float(phaseout["floor"])) / sepret_expr,
-                    salt_cap_expr - phaseout["rate"] * (pl.col("agi") - phaseout["threshold"] / sepret_expr).clip(0, None),
-                )
-            else:
-                # TAXSIM phases the whole-return cap down over the unhalved range, then halves it.
-                base_cap = itemized_p.num("taxsim_salt_cap" if taxsim_cap else "salt_cap")
-                largest_reduction = base_cap - float(phaseout["floor"])
-                reduction = (phaseout["rate"] * (pl.col("agi") - phaseout["threshold"]).clip(0, None)).clip(None, largest_reduction)
-                salt_cap_expr = (base_cap - reduction) / sepret_expr
-        salt_capped = salt_uncapped_expr.clip(0, None).clip(None, salt_cap_expr)
-    else:
-        salt_capped = salt_uncapped_expr.clip(0, None)
+    salt_cap = _salt_cap(year, behavior)
+    salt_capped = salt_uncapped_expr.clip(0, None)
+    if salt_cap is not None:
+        salt_capped = salt_capped.clip(None, salt_cap)
     salt_over_cap = salt_uncapped_expr.clip(0, None) - salt_capped
     salt_capped = salt_capped + pl.col("otheritem")
 
@@ -1482,7 +1491,13 @@ def _net_tax(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
     agi = pl.col("agi")
     niit_p = YearParams(FEDERAL_NIIT_PARAMS, year)
     niit_threshold_expr = _by_status_at(niit_p["threshold"], year)
-    niit_expense_cap = niit_p.num("expense_cap") if niit_p.in_effect("expense_cap") else float("inf")
+    state_tax_deducted = pl.when(pl.col("itemizes")).then(pl.col("state_sales_or_income_tax_ded")).otherwise(0.0)
+    if behavior.limit_investment_tax_allowance_to_deducted_income_tax:
+        # Only income tax counts, up to the limit on the itemized deduction (Form 8960 instructions, line 9b).
+        state_tax_deducted = pl.when(pl.col(DEDUCTS_SALES_TAX)).then(0.0).otherwise(state_tax_deducted)
+        allowance_cap = _salt_cap(year, behavior)
+    else:
+        allowance_cap = pl.lit(niit_p.num("taxsim_expense_cap")) / _sepret() if niit_p.in_effect("taxsim_expense_cap") else None
     if behavior.count_business_and_professional_inputs_as_income:
         net_investment_income = (
             pl.col("intrec") + _dividends() + _capital_gain(year) + pl.col("otherprop")
@@ -1499,8 +1514,8 @@ def _net_tax(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
         agi=agi,
         threshold=niit_threshold_expr,
         rate=niit_p.num("rate"),
-        state_tax_deduction_claimed=pl.when(pl.col("itemizes")).then(pl.col("state_sales_or_income_tax_ded")).otherwise(0.0),
-        expense_cap=pl.lit(niit_expense_cap) / _sepret(),
+        state_tax_deduction_claimed=state_tax_deducted,
+        expense_cap=pl.lit(float("inf")) if allowance_cap is None else allowance_cap,
     )
     df = df.with_columns(niit=niit)
     # The elderly credit can reduce tax (including NIIT) to zero but no further.

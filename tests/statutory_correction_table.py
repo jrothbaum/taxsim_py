@@ -133,6 +133,17 @@ CASES = [
         "FED-INCOME-027", "1996 parent with a rental loss", "federal_earned_income_tax_credit",
         2152.0, 1929.88, year=1996, pwages=11_000, intrec=2_000, otherprop=-1_500, depx=1, age1=5, dep13=1, dep17=1, dep18=1,
     ),
+    # State income tax counts against investment income up to the itemized deduction's limit; TAXSIM stops at $10,000.
+    # Statutory: 3.8% of $100,000 less a quarter of the $31,232 deducted.
+    _case(
+        "FED-INCOME-028", "2025 California single with $100,000 of interest", "federal_net_investment_income_tax",
+        3_705.00, 3_503.29, year=2025, state=5, page=40, pwages=300_000, intrec=100_000, proptax=5_000, mortgage=30_000,
+    ),
+    # Sales tax does not count (3.8% of $100,000); TAXSIM counts it.
+    _case(
+        "FED-INCOME-028", "2025 Texas single with $100,000 of interest", "federal_net_investment_income_tax",
+        3_776.81, 3_800.00, year=2025, state=44, page=40, pwages=300_000, intrec=100_000, proptax=5_000, mortgage=30_000,
+    ),
     # TAXSIM's 2026 excess business loss threshold is the 2025 $313,000; statutory: $256,000.
     _case(
         "FED-INCOME-024", "2026 wages and a large self-employment loss", "federal_adjusted_gross_income",

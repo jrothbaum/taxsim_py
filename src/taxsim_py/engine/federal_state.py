@@ -14,7 +14,7 @@ from taxsim_py.calculators.states import TAXSIM_TO_POSTAL
 from taxsim_py.engine.functions import Point, added_columns, in_state, run_functions
 from taxsim_py.engine.inputs import OPTIONAL_DOLLAR_INPUTS, taxpayer_count
 from taxsim_py.engine.sales_tax import state_sales_tax_deduction
-from taxsim_py.engine.state import FORCE_ITEMIZE, ZERO_BRACKET_ZEROED
+from taxsim_py.engine.state import DEDUCTS_SALES_TAX, FORCE_ITEMIZE, ZERO_BRACKET_ZEROED
 from taxsim_py.engine.variables import calculated_names
 
 ITERATIONS = 3
@@ -209,8 +209,8 @@ def _resolve_federal_and_state(
         # estimated general sales tax, so its first pass (no state tax yet) already deducts the
         # sales tax. Earlier years read a sales tax input that is never set.
         first = _federal(stacked, year, behavior).select(*_KEYS, pl.col(_SALES_TAX).alias("__first_sales_tax")).collect()
-        current = stacked.drop(_DEDUCTION).join(
-            first.select(*_KEYS, pl.col("__first_sales_tax").alias(_DEDUCTION)), on=_KEYS, how="left"
+        current = stacked.drop(_DEDUCTION, DEDUCTS_SALES_TAX, strict=False).join(
+            first.select(*_KEYS, pl.col("__first_sales_tax").alias(_DEDUCTION), pl.lit(True).alias(DEDUCTS_SALES_TAX)), on=_KEYS, how="left"
         )
     for iteration in range(ITERATIONS - 1):
         federal = _federal(current, year, behavior)
@@ -224,12 +224,13 @@ def _resolve_federal_and_state(
                 [plan.select(
                     *_KEYS,
                     pl.max_horizontal(pl.col("siitax").clip(0, None), _SALES_TAX).alias(_DEDUCTION),
+                    (pl.col("siitax") <= pl.col(_SALES_TAX)).alias(DEDUCTS_SALES_TAX),
                 )
                 for plan in _state_plans(federal, year, compute_state_tax_fn, behavior, only_state=only_state)],
                 state_executor,
             )
         )
-        current = stacked.drop(_DEDUCTION).join(deduction, on=_KEYS, how="left")
+        current = stacked.drop(_DEDUCTION, DEDUCTS_SALES_TAX, strict=False).join(deduction, on=_KEYS, how="left")
     # State calculators may rewrite federal columns (projected years deflate
     # them in place), so the result keeps the federal pass's own columns and
     # takes only the columns each state adds. A column a caller's function added keeps its last value.
@@ -261,7 +262,7 @@ def _resolve_federal_and_state(
         state_out = pl.concat(_collect_state_plans(final_plans, state_executor), how="diagonal_relaxed")
         federal = federal.drop(c for c in added_columns(federal) if c in state_out.columns)
         state_columns = [c for c in state_out.columns if c not in federal.columns]
-        out = federal.join(state_out.select(*_KEYS, *state_columns), on=_KEYS).drop(_SALES_TAX)
+        out = federal.join(state_out.select(*_KEYS, *state_columns), on=_KEYS).drop(_SALES_TAX, DEDUCTS_SALES_TAX)
         if result_columns is not None:
             made = set(out.columns)
             out = out.select(*_KEYS, *(_column_or_null(column, made).alias(column) for column in result_columns))

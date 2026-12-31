@@ -277,11 +277,6 @@ See `docs/state_2026_parameters.md` for the full verification table. Open items:
 
 - **Georgia retirement exclusion, earned income.** Georgia Comp. R. & Regs. 560-7-4-.02 counts net business income (self-employment) as earned income for the capped earned-income part of the exclusion. The statutory side counts wages only in every year. TAXSIM counts self-employment from 2024 only. Statutory mode should add self-employment earnings (and the Georgia-source proration) for all years from 1989; not changed yet because the statute's treatment of each business item has not been checked against Form 500 Schedule 1.
 
-- **Net investment income tax, state tax allowance (statutory mode, 2025 on).** The state and local tax that can be set against
-  investment income is limited to $10,000 ($5,000 married separate) in every year from 2018. The limit in law is Schedule A's
-  (IRC 164(b)(6), Form 8960 instructions, line 9b), which is $40,000 for 2025, less the high-income phaseout. The general
-  sales tax estimate is also allowed, though the instructions exclude sales tax. The low limit overstates the tax and the
-  sales tax allowance understates it, for itemizers with investment income and AGI over the threshold only.
 - **Federal differences in taxsim mode, unusual inputs.** Random households with `pbusinc` or `sbusinc` pay net investment
   income tax on it in taxsim mode from 2024, but not in the compiled program (line 39970). In 2025 the compiled program also
   gives the senior deduction to separate returns, which taxsim mode does not. No household in the CPS check has either.

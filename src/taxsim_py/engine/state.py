@@ -366,6 +366,8 @@ def checkpoint(df: pl.DataFrame, **expressions: pl.Expr) -> tuple[pl.DataFrame, 
 # `force_itemize` column: True or False when the itemize choice is forced
 # (the federal-state resolver runs both), null when it is not.
 FORCE_ITEMIZE = "force_itemize"
+# True when the state tax deducted federally is the general sales tax estimate, not income tax.
+DEDUCTS_SALES_TAX = "__deducts_sales_tax"
 # True on the pass that forces itemizing, where TAXSIM zeroes the federal zero bracket amount.
 ZERO_BRACKET_ZEROED = "zero_bracket_zeroed"
 

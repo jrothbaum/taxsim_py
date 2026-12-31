@@ -270,7 +270,6 @@ struct Elderly {
 
 struct Niit {
     threshold: [f64; 4],
-    expense_cap: f64,
     rate: f64,
 }
 
@@ -717,7 +716,6 @@ impl FedParams {
         let niit_p = YearParams::new(&niit_doc, year);
         let niit = Niit {
             threshold: status_at(get(&niit_doc, "threshold")?, year)?,
-            expense_cap: if niit_p.in_effect("expense_cap")? { niit_p.f("expense_cap")? } else { f64::INFINITY },
             rate: niit_p.f("rate")?,
         };
 
@@ -957,8 +955,8 @@ pub(crate) fn preferential_rate_tax(
 /// Federal income tax and the payroll figures for one household.
 ///
 /// `ded` is the state income (or sales) tax deduction fed back from the state
-/// calculation; `itemizes` is the forced itemizing choice.
-pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
+/// calculation, `deducts_sales_tax` whether it is the sales tax; `itemizes` is the forced itemizing choice.
+pub fn federal(i: &Inp, ded: f64, deducts_sales_tax: bool, itemizes: bool, p: &FedParams) -> Fed {
     let year = p.year;
     let fs = i.fs();
     let fsi = fs as usize;
@@ -1044,16 +1042,18 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
     }
 
     let salt_uncapped = i.local_taxes() + ded;
-    let salt_capped = match p.salt_cap {
+    // The return's limit on the state and local tax deduction (IRC 164(b)(6)).
+    let salt_cap = match p.salt_cap {
         Some(cap) => {
             let mut cap_expr = cap / sepret;
             if let Some(ph) = &p.salt_phaseout {
                 cap_expr = (ph.floor / sepret).max(cap_expr - ph.rate * (agi - ph.threshold / sepret).max(0.0));
             }
-            salt_uncapped.max(0.0).min(cap_expr)
+            cap_expr
         }
-        None => salt_uncapped.max(0.0),
-    } + i.otheritem;
+        None => f64::INFINITY,
+    };
+    let salt_capped = salt_uncapped.max(0.0).min(salt_cap) + i.otheritem;
     let alim50 = p.charity_share * agi.max(0.0);
     let char_cash = alim50.min(i.charity_cash).max(0.0);
     let mut itemized_deduction = salt_capped + i.mortgage + char_cash;
@@ -1390,7 +1390,8 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
     let n = &p.niit;
     let nii = (i.intrec + div_f + capgn + i.otherprop).max(0.0);
     let investment_share = if agi > 0.0 { clip(nii / agi, 0.0, 1.0) } else { 0.0 };
-    let expense = if itemizes { clip(ded, 0.0, n.expense_cap / sepret) * investment_share } else { 0.0 };
+    // Only income tax counts, up to the limit on the itemized deduction (Form 8960 instructions, line 9b).
+    let expense = if itemizes && !deducts_sales_tax { clip(ded, 0.0, salt_cap) * investment_share } else { 0.0 };
     let net_after = (nii - expense).max(0.0);
     let excess = (agi - n.threshold[fsi]).max(0.0);
     let niit = if agi > n.threshold[fsi] { n.rate * net_after.min(excess) } else { 0.0 };
@@ -1671,11 +1672,12 @@ impl Federal {
     }
 
     /// Federal income tax and payroll tax. `ded` is the state tax deduction fed back
-    /// from the state calculation and `itemizes` the forced itemizing choice.
-    pub fn run(&self, i: &Inp, ded: f64, itemizes: bool) -> Fed {
+    /// from the state calculation, `deducts_sales_tax` whether that is the sales tax, and
+    /// `itemizes` the forced itemizing choice.
+    pub fn run(&self, i: &Inp, ded: f64, deducts_sales_tax: bool, itemizes: bool) -> Fed {
         let mut fed = match &self.era {
             Era::Modern(p) => {
-                let mut fed = federal(i, ded, itemizes, p);
+                let mut fed = federal(i, ded, deducts_sales_tax, itemizes, p);
                 fed.ded = ded;
                 return fed;
             }

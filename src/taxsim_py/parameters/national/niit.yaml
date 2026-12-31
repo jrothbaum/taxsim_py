@@ -11,7 +11,8 @@ threshold:
   head_of_household: {1987: 200000}
   married_separate: {1987: 125000}
   married_joint: {1987: 250000}
-# The state and local tax deduction attributable to investment income (its share
-# of AGI) is subtracted from net investment income; from 2018 capped at this per
-# return (halved for married separate, IRC 164(b)(6)).
-expense_cap: {2018: 10000}
+# The state income tax deduction attributable to investment income (its share of
+# AGI) is subtracted from net investment income. From 2018 it is limited like the
+# itemized deduction (`itemized.yaml`, `salt_cap`); TAXSIM limits it to this per
+# return in every year (halved for married separate).
+taxsim_expense_cap: {2018: 10000}

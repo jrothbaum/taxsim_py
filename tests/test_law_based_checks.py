@@ -440,11 +440,36 @@ def test_2025_federal_obbba_provisions() -> None:
     assert result["salt_capped"][3] == 10_000.0
 
 
-@pytest.mark.parametrize(("engine", "mode"), [("python", "statutory"), ("rust", "statutory"), ("python", "taxsim")])
-@pytest.mark.parametrize(("mstat", "allowance", "threshold"), [(6, 5_000.0, 125_000.0), (1, 10_000.0, 200_000.0)])
-def test_state_tax_against_investment_income_is_limited_by_schedule_a(mstat, allowance, threshold, engine, mode) -> None:
-    """IRC 164(b)(6): $10,000 of state and local tax, $5,000 on a separate return, shared out by income (Form 8960, line 9b)."""
-    household = pl.DataFrame([dict(year=2023, state=33, mstat=mstat, page=40, pwages=300_000.0, intrec=50_000.0, mortgage=30_000.0)])
-    result = calculate_taxes(household, calculation_mode=mode, engine=engine, idtl=2)
-    income = 50_000.0 - allowance * 50_000.0 / 350_000.0
-    assert result["federal_net_investment_income_tax"][0] == pytest.approx(0.038 * min(income, 350_000.0 - threshold), abs=0.01)
+# Year, filing status, state, wages, and the state tax that counts against $100,000 of interest: California's income tax
+# up to the return's limit ($40,000 in 2025, less 30% of AGI over $500,000 to a floor of $10,000; all halved on a separate return).
+NIIT_ALLOWANCES = [
+    (2024, 1, 5, 300_000.0, 10_000.0),
+    (2024, 6, 5, 300_000.0, 5_000.0),
+    (2025, 1, 5, 300_000.0, None),  # the income tax itself, under the limit
+    (2025, 1, 5, 450_000.0, 25_000.0),
+    (2025, 1, 5, 700_000.0, 10_000.0),
+    (2025, 6, 5, 300_000.0, 5_000.0),
+    (2017, 1, 5, 300_000.0, None),
+    (2025, 1, 44, 300_000.0, 0.0),  # Texas: sales tax does not count
+]
+
+
+@pytest.mark.parametrize("engine", ["python", "rust"])
+@pytest.mark.parametrize(("year", "mstat", "state", "wages", "allowance"), NIIT_ALLOWANCES)
+def test_state_tax_against_investment_income(year, mstat, state, wages, allowance, engine) -> None:
+    """Form 8960, line 9b: income tax only, limited by IRC 164(b)(6), shared out by income."""
+    household = pl.DataFrame([dict(year=year, state=state, mstat=mstat, page=40, pwages=wages, intrec=100_000.0, proptax=5_000.0, mortgage=30_000.0)])
+    result = calculate_taxes(household, engine=engine, idtl=2)
+    if allowance is None:
+        allowance = result["siitax"][0]
+        assert allowance > 10_000.0
+    expected = 0.038 * (100_000.0 - allowance * 100_000.0 / (wages + 100_000.0))
+    assert result["federal_net_investment_income_tax"][0] == pytest.approx(expected, abs=0.05)
+
+
+@pytest.mark.parametrize(("change", "allowance"), [({"national/itemized.salt_cap": 15_000}, 15_000.0), ({"national/itemized.salt_cap": 0}, 0.0)])
+@pytest.mark.parametrize("engine", ["python", "rust"])
+def test_investment_income_allowance_follows_a_changed_salt_cap(change, allowance, engine) -> None:
+    household = pl.DataFrame([dict(year=2024, state=5, mstat=1, page=40, pwages=300_000.0, intrec=100_000.0, mortgage=30_000.0)])
+    result = calculate_taxes(household, engine=engine, idtl=2, parameters={2024: change})
+    assert result["federal_net_investment_income_tax"][0] == pytest.approx(0.038 * (100_000.0 - allowance / 4), abs=0.01)

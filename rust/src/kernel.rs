@@ -117,21 +117,24 @@ impl Context {
 fn variant(row: &Row, itemizes: bool, c: &Context, recorded: &Names) -> Pass {
     let i = &row.inp;
     let mut ded = 0.0;
+    let mut deducts_sales_tax = c.sales_first;
     if c.sales_first {
-        let f = c.federal.run(i, 0.0, itemizes);
+        let f = c.federal.run(i, 0.0, false, itemizes);
         let resources = f.agi + i.gssi - f.taxable_social_security + i.transfers;
         ded = c.sales.deduction(resources, i.taxpayer_count() + i.depx, i.state);
     }
     let mut result = Pass { main: [0.0; 12], fed: Fed::default(), recorded: Vec::new() };
     for pass in 0..=FEEDBACK_PASSES {
-        let f = c.federal.run(i, ded, itemizes);
+        let f = c.federal.run(i, ded, deducts_sales_tax, itemizes);
         let last = pass == FEEDBACK_PASSES;
         let mut trace = if last { Trace::new(recorded) } else { Trace::off() };
         let siitax = c.states[row.slot].tax(i, &f, &mut trace);
         if !last {
             let resources = f.agi + i.gssi - f.taxable_social_security + i.transfers;
             let family_size = i.taxpayer_count() + i.depx;
-            ded = siitax.max(0.0).max(c.sales.deduction(resources, family_size, i.state));
+            let sales_tax = c.sales.deduction(resources, family_size, i.state);
+            ded = siitax.max(0.0).max(sales_tax);
+            deducts_sales_tax = siitax <= sales_tax;
         } else {
             result.recorded = trace.values().to_vec();
             result.fed = f;
