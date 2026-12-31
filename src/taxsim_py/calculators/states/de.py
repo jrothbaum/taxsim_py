@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions_with_change, share_change, share_change_between
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_joint, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -101,6 +102,7 @@ def compute_de_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         df = df.with_columns(
             de_agi=pl.when(low_income).then(pl.col("de_agi") - ex["exclusion"] * aged).otherwise(pl.col("de_agi"))
         )
+    df, agi_change = run_functions_with_change(df, Point.STATE_AGI, "de_agi")
 
     # --- Standard deduction ---
     if p.in_effect("standard_deduction_percent"):
@@ -202,6 +204,7 @@ def compute_de_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         df = df.with_columns(de_exemp=pl.lit(0.0))
 
     df = df.with_columns(de_taxinc=(pl.col("de_agi") - pl.col("de_deduc") - pl.col("de_exemp")).clip(0, None))
+    df, change = run_functions_with_change(df, Point.STATE_TAXABLE_INCOME, "de_taxinc")
 
     # --- Joint returns: the lower of the joint tax and the tax on each earner's share ---
     is_joint_relief = (files_joint()) & (pl.col("de_agi") > 0)
@@ -241,6 +244,7 @@ def compute_de_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             benefit_h, benefit_w = allocate_pensions(pl.col("taxable_social_security"), 55)
             agit = agit.clip(0, None) - pl.col("de_retdedt") - benefit_h
             agis = agis.clip(0, None) - pl.col("de_retdeds") - benefit_w
+        df, agit, agis = share_change(df, agi_change, agit, agis)
         std_each = float(p.num("standard_deduction_per_taxpayer")) if p.in_effect("standard_deduction_per_taxpayer") else 0.0
         if not p.in_effect("standard_deduction_per_taxpayer") and not behavior.compute_delaware_before_1996_per_statute:
             std_each = float(p.num("taxsim_split_standard_deduction"))
@@ -275,6 +279,7 @@ def compute_de_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             de_taxinh=(pl.col("de_agi_higher_earner") - pl.col("de_dedh") - 0.5 * pl.col("de_exemp")).clip(0, None),
             de_taxinw=(pl.col("de_agi_lower_earner") - pl.col("de_dedw") - 0.5 * pl.col("de_exemp")).clip(0, None),
         )
+    df = share_change_between(df, change, "de_taxinh", "de_taxinw")
 
     # --- Tax ---
     brackets = p.value("brackets")

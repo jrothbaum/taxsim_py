@@ -6,6 +6,7 @@ import math
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.calculators.federal_pre1987 import PRE1987_PARAMS
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
@@ -129,6 +130,7 @@ def compute_nm_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         limit = by_filing_status(p.value("social_security_exemption_agi_limit"))
         agi = agi - pl.when(fed_agi < limit).then(pl.col("taxable_social_security")).otherwise(0.0)
     df, (agi, fed_agi) = checkpoint(df, nm_agi=agi, nm_fed_agi=fed_agi)
+    df = run_functions(df, Point.STATE_AGI, "nm_agi")
 
     # --- Deduction for taxpayers 65 or older ---
     elded = pl.lit(0.0)
@@ -204,6 +206,7 @@ def compute_nm_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     exemp = pl.when(dependent_filer).then(0.0).otherwise(exemp)
     cerdep = pl.when(is_joint | is_hoh).then(p.num("dependent_deduction") * (depx - 1).clip(0, None)).otherwise(0.0)
     df, (taxinc,) = checkpoint(df, nm_taxinc=(agi - elded - deduc - exemp - cerdep).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "nm_taxinc")
     df, (statax,) = checkpoint(df, nm_table_tax=_schedule(bracket_tax, taxinc, status, sep, p))
     rate = _schedule(bracket_rate, taxinc, status, sep, p)
 

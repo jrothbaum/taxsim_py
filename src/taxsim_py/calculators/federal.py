@@ -6,6 +6,7 @@ import polars as pl
 
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.calculators.payroll import payroll_parts, payroll_prerequisites
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.payroll_tax import PAYROLL_ITEMS, payroll_items, payroll_wages
 from taxsim_py.engine.amt import alternative_minimum_tax, separate_return_amt_income
 from taxsim_py.engine.brackets import bracket_rate, bracket_rate_by_status, bracket_tax, bracket_tax_by_status
@@ -580,6 +581,7 @@ def _income(
         taxable_social_security=taxable_ss,
         agi=agi,
     )
+    df = run_functions(df, Point.FEDERAL_AGI, "agi")
     # TAXSIM's analytic marginal rate (`comnew(72)`) is modeled for the years
     # states read it; its inputs are kept as `analytic_*` columns.
     if _models_analytic_rate(year):
@@ -809,7 +811,7 @@ def _deductions(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorPr
             itemizes=pl.col("itemizes") & ~no_benefit,
             itemized_deduction=pl.when(no_benefit).then(0.0).otherwise(pl.col("itemized_deduction")),
         )
-    return df
+    return run_functions(df, Point.FEDERAL_TAXABLE_INCOME, "taxable_income")
 
 
 def _regular_tax(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfile = TAXSIM_BEHAVIOR) -> pl.DataFrame | pl.LazyFrame:

@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_on
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_single, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -50,6 +51,7 @@ def compute_la_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if not p.value("federal_tax_deduction"):
         ftadd = pl.lit(0.0)
     df = df.with_columns(la_agi=pl.col("agi") - (subtr - ftadd))
+    df = run_functions(df, Point.STATE_AGI, "la_agi")
 
     # --- "Excess federal itemized deductions" ---
     deduc = pl.lit(0.0)
@@ -124,6 +126,7 @@ def compute_la_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 la_taxinc=(pl.col("la_taxinc") - stxmp).clip(0, None),
                 la_exemp=stxmp,
             )
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "la_taxinc")
 
     # --- Tax ---
     xmpd = p.num("dependent_tax_reduction_amount") if p.in_effect("dependent_tax_reduction_amount") else 0.0
@@ -263,10 +266,12 @@ def _taxsim_from_2021(df: pl.DataFrame, year: int, flate: float, p: YearParams, 
         fedtax = pl.lit(0.0)
         ftadd = pl.lit(0.0)
     agi = fed_agi - subtr + ftadd
+    df, agi = run_functions_on(df, Point.STATE_AGI, la_agi=agi)
 
     is_hoh = files_head_of_household()
     if year <= 2024:
         taxinc = (agi - fedtax).clip(0, None)
+        df, taxinc = run_functions_on(df, Point.STATE_TAXABLE_INCOME, la_taxinc=taxinc)
         rates = (0.02, 0.04, 0.06) if year == 2021 else (0.0185, 0.035, 0.0425)
         aa = taxinc
         ab = pl.min_horizontal(12_500.0 * txp, aa)
@@ -279,6 +284,7 @@ def _taxsim_from_2021(df: pl.DataFrame, year: int, flate: float, p: YearParams, 
     else:
         stded = pl.when(files_joint() | is_hoh).then(25_000.0).otherwise(12_500.0)
         taxinc = agi - stded
+        df, taxinc = run_functions_on(df, Point.STATE_TAXABLE_INCOME, la_taxinc=taxinc)
         taxbc = 0.03 * taxinc
         exemp = stded
 

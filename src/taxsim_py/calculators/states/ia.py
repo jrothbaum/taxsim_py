@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_with_change, share_change
 from taxsim_py.calculators.federal_pre1987 import PRE1987_PARAMS
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, separate_divisor, taxpayer_count
@@ -108,6 +109,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     ui_total = unemployment_total()
     if p.in_effect("unemployment_addback_per_taxpayer"):
         df = df.with_columns(ia_agi=pl.col("ia_agi") + pl.min_horizontal(ui_total, p.num("unemployment_addback_per_taxpayer") * pl.col("ia_taxpayers")))
+    df = run_functions(df, Point.STATE_AGI, "ia_agi")
 
     fedded = pl.col("fiitax").clip(0, None)
     if effective_year >= 2022:
@@ -178,6 +180,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                    - (pl.col("senior_deduction") if effective_year >= 2025 else 0.0)
                    ).clip(0, None),
     )
+    df, change = run_functions_with_change(df, Point.STATE_TAXABLE_INCOME, "ia_taxinc")
 
     # --- Joint returns may file combined: each spouse on their own share ---
     agih = higher_earner_share(pl.col("ia_agi"))
@@ -209,16 +212,21 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         se_w = (pl.col("ssemp") + pl.col("sbusinc") + pl.col("sprofinc")).clip(0, None)
         share_h = pl.when(se_h + se_w > 0).then(se_h / (se_h + se_w)).otherwise(1.0)
         dedbus_h, dedbus_w = dedbus * share_h, dedbus * (1.0 - share_h)
+    df, own_h, own_w = share_change(
+        df, change,
+        (agih - dedh_general + 0.25 * setax_again - feddh - dedbus_h).clip(0, None),
+        (agiw - dedw_general + 0.25 * setax_again - feddw - dedbus_w).clip(0, None),
+    )
     taxinh = (
         pl.when(agiw_positive)
-        .then((agih - dedh_general + 0.25 * setax_again - feddh - dedbus_h).clip(0, None))
+        .then(own_h)
         .when(is_mfc)
         .then(pl.col("ia_taxinc"))
         .otherwise(pl.lit(0.0))
     )
     taxinw = (
         pl.when(agiw_positive)
-        .then((agiw - dedw_general + 0.25 * setax_again - feddw - dedbus_w).clip(0, None))
+        .then(own_w)
         .otherwise(pl.lit(0.0))
     )
     df = df.with_columns(ia_taxinh=taxinh, ia_taxinw=taxinw, ia_agi_higher_earner=agih, ia_agi_lower_earner=agiw)
@@ -247,6 +255,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         taxinw2 = pl.when(is_mfc).then(
             (pl.col("ia_agi_lower_earner") - dedw_general + pl.col("ia_setax") * pl.col("ia_agi_lower_earner") / pl.col("ia_agi").clip(1e-9, None) - split_fedded * pl.col("ia_agi_lower_earner") / pl.col("ia_agi").clip(1e-9, None)).clip(0, None)
         ).otherwise(pl.lit(0.0))
+        df, taxinh2, taxinw2 = share_change(df, change, taxinh2, taxinw2)
         stath = bracket_tax(taxinh2 / aif, table) * aif
         statw = bracket_tax(taxinw2 / aif, table) * aif
         df = df.with_columns(
@@ -532,7 +541,7 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         )
 
     if effective_year >= 2023 and not behavior.compute_iowa_tax_from_2023_per_statute:
-        df = df.with_columns(ia_statax=_taxsim_tax_from_2023(p, flate))
+        df = df.with_columns(ia_statax=_taxsim_tax_from_2023(p, flate, change))
 
     df = df.with_columns(siitax=pl.col("ia_statax") * flate)
     return with_state_detail(
@@ -548,13 +557,16 @@ def compute_ia_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     )
 
 
-def _taxsim_tax_from_2023(p: YearParams, flate: float) -> pl.Expr:
+def _taxsim_tax_from_2023(p: YearParams, flate: float, change: pl.Expr | None) -> pl.Expr:
     """TAXSIM's Iowa tax from 2023 (`iatax23`): federal taxable income less pensions and taxable Social Security
     benefits, taxed by status, the exemption credit, the alternate tax and the refundable credits.
+    `change` is what the caller's functions changed taxable income by, if there are any.
     """
     aged_pension_exclusion = (pl.col("page") >= 55) | (pl.col("sage") >= 55) | (aged_count() == 1)
     pended = pl.when(aged_pension_exclusion).then(pl.col("pensions")).otherwise(0.0)
     taxinc = (pl.col("taxable_income") - pended - pl.col("taxable_social_security")).clip(0, None)
+    if change is not None:
+        taxinc = (taxinc + change).clip(0, None)
     schedules = p.value("brackets_by_status")
     regtax = pl.when(files_joint()).then(bracket_tax(taxinc, schedules["joint"])).otherwise(bracket_tax(taxinc, schedules["other"]))
     deduction = pl.max_horizontal(pl.col("itemized_deduction"), pl.col("standard_deduction"))

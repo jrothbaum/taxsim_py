@@ -5,6 +5,7 @@ from __future__ import annotations
 import polars as pl
 
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
+from taxsim_py.engine.functions import Point, added_columns, has_functions, run_functions, run_functions_on
 from taxsim_py.engine.brackets import bracket_rate_by_status, bracket_tax_by_status
 from taxsim_py.engine.eitc import trapezoid_credit
 from taxsim_py.engine.inputs import aged_count, files_joint, files_separate, filing_status, is_dependent_filer, taxpayer_count
@@ -181,6 +182,7 @@ def compute_federal_income_tax_pre1987(
         ss_phasing = pl.lit(False)
     df = df.with_columns(taxable_social_security=taxable_ss, ss_phasing=ss_phasing)
     df = df.with_columns(agi=pl.col("agi") + pl.col("taxable_social_security"))
+    df = run_functions(df, Point.FEDERAL_AGI, "agi")
 
     # Itemized deduction: property and other taxes, mortgage interest and
     # the state income or sales tax deduction (`data(50)`).
@@ -217,10 +219,17 @@ def compute_federal_income_tax_pre1987(
         df = df.with_columns(taxable_income_for_bracket=pl.col("taxy").clip(0, None))
     # `taxinc` and `taxy` stay unclipped for the alternative and minimum
     # taxes; only the bracket lookup clips at 0.
-    df = df.with_columns(
-        taxinc_unclamped=pl.col("taxy") - pl.col("zbr"),
-        regtax_raw=bracket_tax_by_status(pl.col("taxable_income_for_bracket"), brackets_by_status),
-    )
+    df = df.with_columns(taxinc_unclamped=pl.col("taxy") - pl.col("zbr"))
+    if has_functions(Point.FEDERAL_TAXABLE_INCOME):
+        # A change also moves the two measures the alternative and minimum taxes start from.
+        df, taxable = run_functions_on(df, Point.FEDERAL_TAXABLE_INCOME, taxable_income=pl.col("taxable_income_for_bracket"))
+        change = taxable - pl.col("taxable_income_for_bracket")
+        df = df.with_columns(
+            taxable_income_for_bracket=taxable,
+            taxinc_unclamped=pl.col("taxinc_unclamped") + change,
+            taxy=pl.col("taxy") + change,
+        )
+    df = df.with_columns(regtax_raw=bracket_tax_by_status(pl.col("taxable_income_for_bracket"), brackets_by_status))
     rrc = p.num("rate_reduction_credit_multiplier") if p.in_effect("rate_reduction_credit_multiplier") else 1.0
     df = df.with_columns(regtax=rrc * pl.col("regtax_raw") if rrc != 1.0 else pl.col("regtax_raw"))
 
@@ -658,4 +667,4 @@ def compute_federal_income_tax_pre1987(
         "pre1987_itemizes",
         "federal_source_rate",
     ]
-    return df.select([*original_columns, *result_columns])
+    return df.select(list(dict.fromkeys([*original_columns, *result_columns, *added_columns(df)])))

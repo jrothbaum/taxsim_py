@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_with_change, share_change_between
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, separate_divisor, taxpayer_count
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -158,6 +159,7 @@ def compute_ar_tax(
             df = df.with_columns(ar_agi=pl.col("ar_agi") - pl.min_horizontal(pl.col("pensions"), amount * count))
     if 2018 <= effective_year <= 2019 or (effective_year >= 2022 and not behavior.exempt_arkansas_unemployment_from_2024_per_statute):
         df = df.with_columns(ar_agi=pl.col("ar_agi") + pl.col("ui"))
+    df = run_functions(df, Point.STATE_AGI, "ar_agi")
     df = df.with_columns(ar_ag=pl.col("ar_agi").clip(0, None))
 
     # --- Standard deduction ---
@@ -200,6 +202,7 @@ def compute_ar_tax(
 
     df = df.with_columns(ar_deduc=pl.max_horizontal(pl.col("ar_stded"), pl.col("ar_xitded")))
     df = df.with_columns(ar_taxinc=(pl.col("ar_agi") - pl.col("ar_deduc")).clip(0, None))
+    df, change = run_functions_with_change(df, Point.STATE_TAXABLE_INCOME, "ar_taxinc")
 
     # --- Joint returns: each earner's share of AGI and deductions. ---
     df = df.with_columns(
@@ -228,6 +231,7 @@ def compute_ar_tax(
         ar_taxinh=(pl.col("ar_agi_higher_earner") - pl.col("ar_dedh")).clip(0, None),
         ar_taxinw=(pl.col("ar_agi_lower_earner") - pl.col("ar_dedw")).clip(0, None),
     )
+    df = share_change_between(df, change, "ar_taxinh", "ar_taxinw")
     is_joint_split = (files_joint()) & (pl.col("ar_agi") > 0)
 
     # --- Tax ---

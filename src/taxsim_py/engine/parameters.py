@@ -246,6 +246,19 @@ class ParameterOverrides:
         """The changed entries of each file for calculations of `year`."""
         return self._entries.get(year, {})
 
+    def values(self, prefix: str, year: int) -> dict[str, Any]:
+        """The parameters of one file in effect at `year` by full name, with the caller's changes."""
+        if prefix not in prefixes():
+            return {}
+        changed = self.entries(year).get(_file(prefix))
+        if not changed:
+            return values_at(prefix, year)
+        return {**values_at(prefix, year), **{f"{prefix}.{path}": _as_numbers(value) for path, value in _walk(changed, year)}}
+
+    def names(self, year: int) -> Iterator[str]:
+        """The name of every parameter in effect at `year`."""
+        return (name for prefix in prefixes() for name in values_at(prefix, year))
+
     def by_year(self, file: str) -> dict[str, dict[int, Any]]:
         """The changed values of a file that is read across years: {entry: {tax year: value}}."""
         found: dict[str, dict[int, Any]] = {}

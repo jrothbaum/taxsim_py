@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_single, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -82,6 +83,7 @@ def compute_al_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         # Retirement income exemption: up to the cap for each taxpayer 65 or older.
         cap = p.num("retirement_exemption_cap")
         df = df.with_columns(al_agi=pl.col("al_agi") - pl.min_horizontal(pl.col("pensions"), cap * aged_count()))
+    df = run_functions(df, Point.STATE_AGI, "al_agi")
 
     # --- Standard vs. itemized deduction ---
     if p.in_effect("standard_deduction_percent"):
@@ -220,6 +222,7 @@ def compute_al_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     df = df.with_columns(al_exemp=pl.col("al_exemp_base") + pl.col("al_dep_exemp"))
 
     df = df.with_columns(al_taxinc=(pl.col("al_agi") - pl.col("al_deduc") - pl.col("al_exemp")).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "al_taxinc")
 
     # --- Bracket tax: joint returns split income (tax on half, doubled);
     # other returns use the table directly. ---

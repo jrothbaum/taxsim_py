@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.eitc import eitc_schedule, trapezoid_credit
 from taxsim_py.engine.inputs import aged_count, files_joint, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -59,6 +60,7 @@ def compute_in_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         xlin7 = 0.5 * (pl.col("agi") + ui_total - pl.col("in_untax") - threshold).clip(0, None)
         unded = (ui_total - xlin7).clip(0, None)
     df = df.with_columns(in_agi=pl.col("in_agi") - unded)
+    df = run_functions(df, Point.STATE_AGI, "in_agi")
 
     # --- Deductions ---
     # Renter's deduction (1979+): rent paid up to a cap, halved for
@@ -125,6 +127,7 @@ def compute_in_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     df = df.with_columns(in_exemp=exemp)
 
     df = df.with_columns(in_taxinc=(pl.col("in_agi") - pl.col("in_deduc") - pl.col("in_exemp")).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "in_taxinc")
     df = df.with_columns(in_statax=pl.col("in_taxinc") * rate)
     if p.in_effect("tax_share"):
         df = df.with_columns(in_statax=pl.col("in_statax") * p.num("tax_share"))

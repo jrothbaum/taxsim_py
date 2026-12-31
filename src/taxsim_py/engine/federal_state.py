@@ -10,9 +10,12 @@ import polars as pl
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.calculators.federal import compute_federal_income_tax
 from taxsim_py.calculators.payroll import compute_payroll_tax
+from taxsim_py.calculators.states import TAXSIM_TO_POSTAL
+from taxsim_py.engine.functions import Point, added_columns, in_state, run_functions
 from taxsim_py.engine.inputs import OPTIONAL_DOLLAR_INPUTS, taxpayer_count
 from taxsim_py.engine.sales_tax import state_sales_tax_deduction
 from taxsim_py.engine.state import FORCE_ITEMIZE, ZERO_BRACKET_ZEROED
+from taxsim_py.engine.variables import calculated_names
 
 ITERATIONS = 3
 _ROW = "__resolve_row"
@@ -62,12 +65,21 @@ def _federal(
     family_size = taxpayer_count() + pl.col("depx")
     # Resources: AGI plus nontaxable Social Security benefits and transfers.
     resources = pl.col("agi") + pl.col("gssi") - pl.col("taxable_social_security") + pl.col("transfers")
-    return compute_payroll_tax(
-        compute_federal_income_tax(frame.lazy(), year, behavior), year, behavior
-    ).with_columns(
+    income_tax = run_functions(compute_federal_income_tax(frame.lazy(), year, behavior), Point.FEDERAL_TAX, "fiitax")
+    return compute_payroll_tax(income_tax, year, behavior).with_columns(
         *_uncomputed_federal_columns(year),
         state_sales_tax_deduction(resources, family_size, pl.col("state"), year).alias(_SALES_TAX),
     )
+
+
+def _state_plan(
+    calculator: StateCalculator, rows: pl.LazyFrame, year: int, behavior: BehaviorProfile, state_code: int,
+) -> pl.LazyFrame:
+    """One state's lazy plan, with the caller's functions (none for state 0, no state)."""
+    if not state_code:
+        return calculator(rows, year, behavior)
+    with in_state(state_code, TAXSIM_TO_POSTAL[state_code]):
+        return run_functions(calculator(rows, year, behavior), Point.STATE_TAX, "siitax")
 
 
 def _state_plans(
@@ -75,17 +87,19 @@ def _state_plans(
     year: int,
     calculators: StateCalculator | Mapping[int, StateCalculator],
     behavior: BehaviorProfile = TAXSIM_BEHAVIOR,
+    *,
+    only_state: int,
 ) -> list[pl.LazyFrame]:
-    """Lazy state plans: one plan, or one per state partition."""
+    """Lazy state plans: one plan (for `only_state`, when there is one calculator), or one per state partition."""
     if callable(calculators):
-        return [calculators(federal.lazy(), year, behavior)]
+        return [_state_plan(calculators, federal.lazy(), year, behavior, only_state)]
     collected = federal.collect() if isinstance(federal, pl.LazyFrame) else federal
     partitions = collected.partition_by("state", as_dict=True)
     missing = sorted(state_code for (state_code,) in partitions if state_code not in calculators)
     if missing:
         raise NotImplementedError(f"No calculator supplied for TAXSIM state code(s): {missing}")
     return [
-        calculators[state_code](rows.lazy(), year, behavior)
+        _state_plan(calculators[state_code], rows.lazy(), year, behavior, state_code)
         for (state_code,), rows in partitions.items()
     ]
 
@@ -129,7 +143,10 @@ def _collect_state_plans(
 
 def _column_or_null(name: str, present: set[str]) -> pl.Expr:
     """The column, or nulls where the calculation did not create it (another state's value)."""
-    return pl.col(name) if name in present else pl.lit(None, dtype=pl.Float64)
+    if name in present:
+        return pl.col(name)
+    # A column a caller's function adds elsewhere can be of any type.
+    return pl.lit(None, dtype=pl.Float64 if name in calculated_names() else pl.Null)
 
 
 def _resolve_federal_and_state(
@@ -165,6 +182,7 @@ def _resolve_federal_and_state(
     base = base.with_columns(pl.col("scorp").alias(_INPUT_SCORP), scorp=pl.col("scorp") + pl.col("scorpprof"))
     if result_columns is not None and "scorp" in result_columns:
         result_columns = (*result_columns, _INPUT_SCORP)
+    only_state = int(base.get_column("state")[0])
     standard = base.with_columns(pl.lit(False).alias(FORCE_ITEMIZE))
     if not behavior.keep_itemized_inputs_when_taking_standard_deduction:
         # The 2026 TAXSIM build zeroes the itemized inputs on its standard-deduction pass, so the
@@ -203,32 +221,33 @@ def _resolve_federal_and_state(
                     *_KEYS,
                     pl.max_horizontal(pl.col("siitax").clip(0, None), _SALES_TAX).alias(_DEDUCTION),
                 )
-                for plan in _state_plans(_federal(current, year, behavior), year, compute_state_tax_fn, behavior)],
+                for plan in _state_plans(_federal(current, year, behavior), year, compute_state_tax_fn, behavior, only_state=only_state)],
                 state_executor,
             )
         )
         current = stacked.drop(_DEDUCTION).join(deduction, on=_KEYS, how="left")
     # State calculators may rewrite federal columns (projected years deflate
     # them in place), so the result keeps the federal pass's own columns and
-    # takes only the columns each state adds.
+    # takes only the columns each state adds. A column a caller's function added keeps its last value.
     if callable(compute_state_tax_fn) and result_columns is not None:
         federal = _federal(current, year, behavior)
         present = set(federal.collect_schema().names())
+        passed_on = set(added_columns(federal))
         saved = {}
         for column in result_columns:
-            if column in present:
+            if column in present and column not in passed_on:
                 name = f"__resolve_federal_{column}"
                 while name in present:
                     name += "_"
                 present.add(name)
                 saved[column] = name
         federal = federal.with_columns(pl.col(column).alias(name) for column, name in saved.items())
-        plan = compute_state_tax_fn(federal, year, behavior)
+        plan = _state_plan(compute_state_tax_fn, federal, year, behavior, only_state)
         made = set(plan.collect_schema().names())
         out = plan.select(*_KEYS, *(_column_or_null(saved.get(column, column), made).alias(column) for column in result_columns)).collect()
     else:
         federal = _federal(current, year, behavior).collect()
-        final_plans = _state_plans(federal, year, compute_state_tax_fn, behavior)
+        final_plans = _state_plans(federal, year, compute_state_tax_fn, behavior, only_state=only_state)
         if not keep_intermediate:
             # Only the state tax, plus any requested columns the calculator sets.
             final_plans = [
@@ -236,6 +255,7 @@ def _resolve_federal_and_state(
                 for plan in final_plans
             ]
         state_out = pl.concat(_collect_state_plans(final_plans, state_executor), how="diagonal_relaxed")
+        federal = federal.drop(c for c in added_columns(federal) if c in state_out.columns)
         state_columns = [c for c in state_out.columns if c not in federal.columns]
         out = federal.join(state_out.select(*_KEYS, *state_columns), on=_KEYS).drop(_SALES_TAX)
         if result_columns is not None:

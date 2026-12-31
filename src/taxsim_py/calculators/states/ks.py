@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.credits import child_care_credit_rate
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, is_dependent_filer, separate_divisor, taxpayer_count
@@ -58,6 +59,7 @@ def compute_ks_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             # TAXSIM removes other non-property income along with the business income.
             schedule_e = schedule_e + pl.col("nonprop")
         df = df.with_columns(ks_agi=pl.col("ks_agi") + 0.5 * pl.col("ks_setax") - se_income - schedule_e)
+    df = run_functions(df, Point.STATE_AGI, "ks_agi")
 
     fedtax = pl.col("fiitax").clip(0, None)
     if effective_year <= 1982 or (1987 <= effective_year <= 1988):
@@ -171,6 +173,7 @@ def compute_ks_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     df = df.with_columns(ks_exemp=exemption)
 
     df = df.with_columns(ks_taxinc=(pl.col("ks_agi") - pl.col("ks_deduc") - pl.col("ks_exemp") - fedded).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "ks_taxinc")
 
     # --- Tax ---
     brackets = p.value("brackets")

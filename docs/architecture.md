@@ -23,6 +23,14 @@ see changes. `parameter_catalog.yaml` lists the years in which calculations read
 parameter, and is what makes a change that could have no effect an error
 (`scripts/build_parameter_catalog.py`).
 
+A caller's functions (`calculate_taxes(functions=...)`, Python engine only) are held in
+`engine.functions.UserFunctions`. `functions.running` makes them current while a batch is
+calculated and `functions.in_state` names the state. The federal calculators run them at the AGI
+and taxable income points, each state calculator at its own two, and `engine.federal_state` at the
+two tax points. `run_functions` returns the frame it was given when there are none, so an unused
+point adds nothing to the calculation. Columns the functions add are recorded in
+`UserFunctions.added`, which `engine.federal_state` and `api` carry to the output.
+
 ## Calculators
 
 Calculators build Polars expressions from input columns and resolved parameters.

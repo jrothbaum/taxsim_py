@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -126,6 +127,7 @@ def compute_ga_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     # Social Security benefits are exempt from 1988.
     if effective_year >= 1988:
         df = df.with_columns(ga_agi=pl.col("ga_agi") - pl.col("taxable_social_security"))
+    df = run_functions(df, Point.STATE_AGI, "ga_agi")
 
     # --- Exemptions ---
     taxpayers = pl.col("ga_taxpayers")
@@ -192,6 +194,7 @@ def compute_ga_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
     df = df.with_columns(ga_deduc=pl.max_horizontal(pl.col("ga_xitded"), pl.col("ga_stded")))
     df = df.with_columns(ga_taxinc=(pl.col("ga_agi") - pl.col("ga_deduc") - pl.col("ga_exemp")).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "ga_taxinc")
 
     # --- Tax ---
     if p.in_effect("flat_rate"):

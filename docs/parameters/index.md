@@ -34,6 +34,9 @@ parameters = {year: {name: 3000} for year in (2024, 2025, 2026)}
 
 What a new value means is up to you: nothing checks that a changed law is sensible.
 
+For a change that no value can express, such as a new deduction or credit, write
+[your own function](../functions.md).
+
 ## Finding a parameter
 
 A name is the file, then the place in it: `national/...` for federal law, `states/xx` for a

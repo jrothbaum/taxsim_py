@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_on
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -63,6 +64,8 @@ def compute_vt_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
     # --- Taxable income and tax ---
     detail_agi = fed_agi
+    if y <= 2017:
+        df, detail_agi = run_functions_on(df, Point.STATE_AGI, vt_agi=detail_agi)
     detail_exemp = pl.lit(0.0)
     detail_stded = pl.lit(0.0)
     if p.in_effect("federal_tax_share"):
@@ -133,6 +136,7 @@ def compute_vt_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                     points = points.round(0, mode="half_away_from_zero")
                 exssb = points / 100.0 * ss
             agi = fed_agi - dedg - exssb
+            df, agi = run_functions_on(df, Point.STATE_AGI, vt_agi=agi)
             # The federal exemption count is deflated in projected years.
             exemps = federal_exemption_count(y) / flate
             amounts = p.value("standard_deduction")
@@ -154,6 +158,7 @@ def compute_vt_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             detail_exemp = exemps * exemption_amount
             detail_stded = stded
         df, (taxinc,) = checkpoint(df, vt_taxinc=taxinc)
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "vt_taxinc")
         tables = p.value("brackets")
         index = p.num("bracket_index")
         if p.in_effect("taxsim_bracket_inflation") and not behavior.use_vermont_published_brackets:

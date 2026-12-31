@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -37,6 +38,7 @@ def compute_hi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     # set. Hawaii exempts pensions; `pensions` is treated as the exempt kind.
     if behavior.exclude_hawaii_pensions:
         df = df.with_columns(hi_agi=pl.col("hi_agi") - pl.col("pensions").clip(0, None))
+    df = run_functions(df, Point.STATE_AGI, "hi_agi")
 
     # --- Exemptions ---
     xmp = p.num("personal_exemption")
@@ -149,6 +151,7 @@ def compute_hi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     df = df.with_columns(hi_deduc=pl.max_horizontal(pl.col("hi_xitded"), pl.col("hi_stded")))
 
     df = df.with_columns(hi_taxinc=(pl.col("hi_agi") - pl.col("hi_exemp") - pl.col("hi_deduc")).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "hi_taxinc")
 
     # --- Tax --- Heads of household have their own schedule; joint returns
     # use the single schedule on half their income, doubled.

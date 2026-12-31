@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_on
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import is_dependent_filer, aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -194,6 +195,7 @@ def compute_nj_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     else:
         nj_agi = agi - capgn + fullcg
     df, (agi, capgn) = checkpoint(df, nj_agi=nj_agi, nj_capgn=capgn)
+    df = run_functions(df, Point.STATE_AGI, "nj_agi")
 
     if not behavior.compute_new_jersey_tax_per_statute:
         return _taxsim_tax(df, y, flate, p, behavior, agi, nj_agi_expr=None)
@@ -232,6 +234,7 @@ def compute_nj_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             NJ_PARAMS["property_tax_excess_credit_rate"] * (pded + rded - taxinc).clip(0, None)
         ).otherwise(0.0)
         taxinc = pl.when(applies).then((taxinc - pded - rded).clip(0, None)).otherwise(taxinc)
+    df, taxinc = run_functions_on(df, Point.STATE_TAXABLE_INCOME, nj_taxinc_final=taxinc)
     statax = _schedule_tax(taxinc, uses_married, y, taxsim_schedule)
     rate = pl.when(no_tax).then(0.0).otherwise(_schedule_rate(taxinc, uses_married, y, taxsim_schedule))
     reported_exemp = pl.when(no_tax).then(0.0).otherwise(exemp)
@@ -355,6 +358,7 @@ def _taxsim_tax(df: pl.DataFrame, y: int, flate: float, p: YearParams, behavior:
 
     exemp = (txp + aged) * p.num("exemption_per_taxpayer") + depx * p.num("exemption_per_dependent")
     taxic = (agi - exemp).clip(0, None)
+    df, taxic = run_functions_on(df, Point.STATE_TAXABLE_INCOME, nj_taxinc_final=taxic)
 
     # No-tax status.
     if y >= 2021:

@@ -4,9 +4,10 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, has_functions, run_functions_on
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
-from taxsim_py.engine.state import unemployment_total, with_state_detail
+from taxsim_py.engine.state import checkpoint, unemployment_total, with_state_detail
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.engine.state_extrapolation import deflate_for_extrapolation, resolve_state_year
 
@@ -326,6 +327,14 @@ def compute_ma_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     cinc = pl.col("_ma_cinc")
 
     taxbin = tbinc2 + tbinc3
+    if has_functions(Point.STATE_TAXABLE_INCOME):
+        # A change to total taxable income is taxed as Part B income.
+        total = tbinc2 + tbinc3 + ainc + cinc
+        df, taxable_income = run_functions_on(df, Point.STATE_TAXABLE_INCOME, ma_taxinc=total)
+        df, (change,) = checkpoint(df, _ma_taxinc_change=taxable_income - total)
+        taxbin = taxbin + change
+        if y == 1989:
+            b1_1989 = b1_1989 + change
     rate_b = p.num("part_b_rate")
     if p.in_effect("part_b_rate_first_part"):
         statxb = p.num("part_b_rate_first_part") * b2_1989 + rate_b * b1_1989.clip(0, None)
@@ -355,7 +364,7 @@ def compute_ma_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     ma_agi = (binc_for_agi + pl.col("nonprop") + binc1 + stcg + ltcg + pl.min_horizontal(intrec, p.num("interest_exclusion_per_taxpayer") * n_tp)).clip(0, None)
     df = df.with_columns(_ma_pretax=pretax, _ma_agi=ma_agi)
     pretax = pl.col("_ma_pretax")
-    ma_agi = pl.col("_ma_agi")
+    df, ma_agi = run_functions_on(df, Point.STATE_AGI, ma_agi=pl.col("_ma_agi"))
     ntscr = pl.lit(0.0)
     txcr = pl.lit(0.0)
     scred = pl.lit(0.0)

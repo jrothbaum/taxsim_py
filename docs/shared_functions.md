@@ -50,6 +50,19 @@ Do not create state-local versions named `_with_default`, `_by_status`,
 `_tablki`, or `_table_lookup`. Extend `engine/state.py` when a generally useful
 state expression is missing.
 
+## Points for a Caller's Functions
+
+Import these from `taxsim_py.engine.functions`. Without functions at the point, each returns what
+it was given.
+
+| Function | Use it for |
+| --- | --- |
+| `run_functions(df, point, column)` | Running the caller's functions right after `column` is calculated. |
+| `run_functions_on(df, point, name=expression)` | The same for a value not stored as a column; returns the frame and the value to use from there on. |
+| `run_functions_with_change(df, point, column)` | The same, also returning how much `column` changed, for states that tax each spouse's own income. |
+| `share_change(df, change, first, second)`, `share_change_between(df, change, "first", "second")` | Dividing that change between the spouses in proportion to their incomes, given as expressions or as columns. |
+| `has_functions(point)` | Skipping work needed only when functions run. |
+
 ## Parameters
 
 Import these from `taxsim_py.engine.schema`.

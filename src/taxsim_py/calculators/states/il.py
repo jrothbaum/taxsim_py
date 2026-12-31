@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.inputs import aged_count, files_joint, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.state import dividend_exclusion_addback, with_state_detail
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -43,6 +44,7 @@ def compute_il_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             - pl.col("pensions") - pl.col("taxable_social_security")
         ) / flate
     )
+    df = run_functions(df, Point.STATE_AGI, "il_agi")
     exemption = exemption_amount * pl.col("il_exemps")
     if p.in_effect("aged_exemption"):
         exemption = exemption + p.num("aged_exemption") * aged_count()
@@ -66,6 +68,7 @@ def compute_il_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     else:
         df = df.with_columns(il_ptax_deduction=pl.lit(0.0))
     df = df.with_columns(il_taxinc=(pl.col("il_agi") - pl.col("il_exemption") - pl.col("il_ptax_deduction")).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "il_taxinc")
     df = df.with_columns(il_tax_before_credits=pl.col("il_taxinc") * rate)
 
     if p.in_effect("property_tax_credit_rate"):

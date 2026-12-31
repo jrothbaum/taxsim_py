@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -53,6 +54,7 @@ def compute_va_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if y >= 1984:
         agi = agi - pl.col("taxable_social_security")
     df, (agi,) = checkpoint(df, va_agi=agi)
+    df = run_functions(df, Point.STATE_AGI, "va_agi")
     detail_agi = agi
 
     # No return below the filing minimum.
@@ -250,6 +252,7 @@ def compute_va_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     df, (taxinc, xitded, stded) = checkpoint(
         df, va_taxinc=(agi - deduc - exemp).clip(0, None), va_xitded=xitded, va_stded=stded
     )
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "va_taxinc")
 
     # --- Tax ---
     brackets = p.value("brackets")

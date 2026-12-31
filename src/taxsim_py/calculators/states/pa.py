@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions_on
 from taxsim_py.engine.inputs import aged_count, files_joint, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
 from taxsim_py.engine.payroll_tax import payroll_wages
@@ -63,7 +64,9 @@ def compute_pa_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if not behavior.count_nonproperty_income_once:
         # TAXSIM's variable for other non-property income (`d(23)`) is part of Pennsylvania income.
         income = income + pl.col("nonprop")
+    df, income = run_functions_on(df, Point.STATE_AGI, pa_income=income)
     taxinc = income.clip(0, None)
+    df, taxinc = run_functions_on(df, Point.STATE_TAXABLE_INCOME, pa_taxinc=taxinc)
     statax = taxinc * p.num("rate")
 
     # --- Tax forgiveness ---

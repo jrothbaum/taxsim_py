@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_joint, files_separate, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -168,6 +169,7 @@ def compute_co_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         # Pensions and taxable Social Security excluded, for returns with a
         # taxpayer 65 or older.
         df = df.with_columns(co_agi=pl.col("co_agi_1") - pl.col("co_pension_exclusion"))
+        df = run_functions(df, Point.STATE_AGI, "co_agi")
         df = df.with_columns(co_ag=pl.col("co_agi").clip(0, None))
 
         # Federal tax after credits is deducted, scaled by Colorado AGI over
@@ -228,6 +230,7 @@ def compute_co_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         df = df.with_columns(
             co_taxinc=(pl.col("co_agi") - pl.col("co_deduc") - pl.col("co_exemp") - pl.col("co_fedded")).clip(0, None)
         )
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "co_taxinc")
 
         # --- Bracket tax ---
         brackets = p.value("brackets")
@@ -267,6 +270,7 @@ def compute_co_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     else:
         # --- 1987+: flat rate on federal taxable income ---
         df = df.with_columns(co_agi=pl.col("agi"))
+        df = run_functions(df, Point.STATE_AGI, "co_agi")
         taxinc = pl.col("taxable_income")
         if effective_year == 2020:
             # 2020: unemployment compensation excluded federally is taxable.
@@ -344,6 +348,7 @@ def compute_co_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 (taxinc - p.num("aged_marriage_subtraction") * aged_count()).clip(0, None)
             ).otherwise(taxinc)
         df = df.with_columns(co_taxinc=taxinc)
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "co_taxinc")
 
         rate = p.num("flat_rate")
         df = df.with_columns(co_statax=pl.col("co_taxinc") * rate)

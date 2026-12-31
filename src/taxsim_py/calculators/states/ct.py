@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -176,6 +177,7 @@ def compute_ct_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         # TAXSIM's 2024 on routine starts from household income, which includes transfers.
         agi = agi + pl.col("transfers")
     df = df.with_columns(ct_agi=agi)
+    df = run_functions(df, Point.STATE_AGI, "ct_agi")
 
     # --- Exemption ---
     if p.in_effect("exemption_per_person"):
@@ -230,6 +232,7 @@ def compute_ct_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         )
     else:
         df = df.with_columns(ct_taxinc=(pl.col("ct_agi") - pl.col("ct_exemp")).clip(0, None))
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "ct_taxinc")
         if p.in_effect("flat_rate"):
             rate = p.num("flat_rate")
             df = df.with_columns(ct_xtax=pl.col("ct_taxinc") * rate, ct_divtax=pl.lit(0.0), ct_cgtax=pl.lit(0.0))

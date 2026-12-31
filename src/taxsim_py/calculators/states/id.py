@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.calculators.federal_pre1987 import PRE1987_PARAMS
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, separate_divisor, taxpayer_count
@@ -40,6 +41,7 @@ def compute_id_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         df = df.with_columns(
             id_agi=pl.col("id_agi") + ui_total - pl.col("taxable_unemployment")
         )
+    df = run_functions(df, Point.STATE_AGI, "id_agi")
 
     # --- Itemized deduction --- Federal itemized deductions less the state
     # tax share. Before 1987 they are rebuilt from the inputs.
@@ -174,6 +176,7 @@ def compute_id_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if effective_year >= 2025:
         # Idaho conforms to the federal senior deduction (H.B. 559, 2026 session).
         df = df.with_columns(id_taxinc=(pl.col("id_taxinc") - pl.col("senior_deduction")).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "id_taxinc")
 
     # --- Tax ---
     brackets = p.value("brackets")

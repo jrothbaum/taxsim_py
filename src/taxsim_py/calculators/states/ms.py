@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_with_change, share_change
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_joint, files_separate, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -87,6 +88,7 @@ def compute_ms_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         )
 
     df, (agi,) = checkpoint(df, ms_agi=agi)
+    df = run_functions(df, Point.STATE_AGI, "ms_agi")
 
     # --- Exemptions ---
     exemp = (
@@ -151,6 +153,7 @@ def compute_ms_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         ms_exemp=exemp,
     )
     df, (taxinc,) = checkpoint(df, ms_taxinc=(agi - deduc - exemp).clip(0, None))
+    df, change = run_functions_with_change(df, Point.STATE_TAXABLE_INCOME, "ms_taxinc")
     brackets = p.value("brackets")
     df, (statax,) = checkpoint(df, ms_table_tax=bracket_tax(taxinc, brackets))
 
@@ -164,11 +167,10 @@ def compute_ms_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     taxyw1 = (agiw - exempw).clip(0, None)
     deducw = pl.min_horizontal(taxyw1, deduc * agiw / agi)
     deduch = deduc - deducw
-    split_tax = bracket_tax((taxyh1 - deduch).clip(0, None), brackets) + bracket_tax(
-        (taxyw1 - deducw).clip(0, None), brackets
-    )
+    df, own_h, own_w = share_change(df, change, (taxyh1 - deduch).clip(0, None), (taxyw1 - deducw).clip(0, None))
+    split_tax = bracket_tax(own_h, brackets) + bracket_tax(own_w, brackets)
     rate_expr = pl.when(is_joint & (agi > 0)).then(
-        bracket_rate((taxyw1 - deducw).clip(0, None), brackets)
+        bracket_rate(own_w, brackets)
     ).otherwise(bracket_rate(taxinc, brackets))
     if not behavior.split_mississippi_joint_returns_per_statute:
         # TAXSIM splits AGI as `splitagi` does and gives the exemptions and deduction to whichever spouse has more
@@ -187,9 +189,8 @@ def compute_ms_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         )
         allocated_h = pl.when(amount <= 0).then(0.0).otherwise(allocated_h)
         allocated_w = pl.when(amount <= 0).then(0.0).otherwise(allocated_w)
-        split_tax = bracket_tax((agit - allocated_h).clip(0, None), brackets) + bracket_tax(
-            (agis - allocated_w).clip(0, None), brackets
-        )
+        df, own_h, own_w = share_change(df, change, (agit - allocated_h).clip(0, None), (agis - allocated_w).clip(0, None))
+        split_tax = bracket_tax(own_h, brackets) + bracket_tax(own_w, brackets)
     statax = pl.when(is_joint & (agi > 0)).then(pl.min_horizontal(statax, split_tax)).otherwise(statax)
 
     return with_state_detail(

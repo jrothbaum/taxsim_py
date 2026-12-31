@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_on
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, eitc_schedule, federal_eitc
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
@@ -90,6 +91,7 @@ def compute_ok_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         # Unemployment compensation is taxed in full.
         agi = agi - pl.col("taxable_unemployment") + pl.col("ok_ui")
     df, (agi,) = checkpoint(df, ok_agi=agi)
+    df = run_functions(df, Point.STATE_AGI, "ok_agi")
 
     exemp = (txp + depx) * p.num("exemption_amount")
     if not p.in_effect("aged_exemption_agi_limit"):
@@ -137,6 +139,7 @@ def compute_ok_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             fedtax = pl.col("fiitax").clip(0, None)
         deduc = pl.max_horizontal(xitded_federal, stded)
         taxya = (agi - (deduc + exemp)).clip(0, None)
+        df, taxya = run_functions_on(df, Point.STATE_TAXABLE_INCOME, ok_taxya=taxya)
         perc2 = pl.when(fed_agi > 0).then((agi / fed_agi).clip(0, 1)).otherwise(1.0)
         df, (taxya, perc2) = checkpoint(df, ok_taxya=taxya, ok_perc2=perc2)
         df, (taxyb,) = checkpoint(df, ok_taxyb=(taxya - perc2 * fedtax).clip(0, None))
@@ -191,6 +194,7 @@ def compute_ok_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             detail_xitded = pl.when(fed_itemizes & (deducp > 0)).then(xitded).otherwise(detail_xitded)
         taxinc = pl.when(fed_agi > 0).then((agi - deduc - exemp).clip(0, None)).otherwise(0.0)
         df, (taxinc,) = checkpoint(df, ok_taxinc=taxinc)
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "ok_taxinc")
         tables = p.value("brackets")
         if p.in_effect("taxsim_joint_top_bracket_start") and not behavior.start_oklahoma_joint_top_bracket_per_statute:
             # TAXSIM keeps the 4.75% joint bracket starting at $12,200 from 2024.

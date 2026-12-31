@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.engine.inputs import aged_count, files_joint, files_separate, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -107,6 +108,7 @@ def compute_oh_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         agi = agi - busded
         busded = pl.lit(0.0)
     df, (agi, businc) = checkpoint(df, oh_agi=agi, oh_businc=businc)
+    df = run_functions(df, Point.STATE_AGI, "oh_agi")
 
     # --- Exemptions ---
     amount = p.num("exemption")
@@ -132,6 +134,7 @@ def compute_oh_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         df, (taxinc,) = checkpoint(df, oh_taxinc=(agi - busded - exemp - businc).clip(0, None))
     else:
         df, (taxinc,) = checkpoint(df, oh_taxinc=(agi - busded - businc - exemp).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "oh_taxinc")
 
     # --- Child care credit (share of the federal credit before its tax limit) ---
     chcrbc = pl.col("ccc_uncapped") / flate

@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_on
 from taxsim_py.calculators.federal_pre1987 import PRE1987_PARAMS
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, is_dependent_filer, taxpayer_count
@@ -51,7 +52,7 @@ def compute_mo_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     depx = pl.col("depx")
     salt_ded = pl.col("state_sales_or_income_tax_ded")
     setax = pl.col("mo_setax")
-    agi = pl.col("agi")
+    df, agi = run_functions_on(df, Point.STATE_AGI, mo_agi=pl.col("agi"))
     wages_total = pl.col("pwages").clip(0, None) + pl.col("swages").clip(0, None)
     split_share = p.num("joint_split_other_income_share")
     agih = pl.max_horizontal(pl.col("pwages"), pl.col("swages")) + split_share * (agi - wages_total)
@@ -68,9 +69,9 @@ def compute_mo_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     else:
         fed_itemizes = pl.col("itemizes")
         fed_zbr = federal_zero_bracket()
-        agix = agi.clip(0, None)
+        agix = pl.col("agi").clip(0, None)
         alim50 = pl.lit(1.0e20) if y in (2020, 2021) else 0.5 * agix
-        fed_char = pl.when(agi < 0).then(0.0).otherwise(pl.min_horizontal(pl.col("charity_cash"), alim50)).clip(0, None)
+        fed_char = pl.when(pl.col("agi") < 0).then(0.0).otherwise(pl.min_horizontal(pl.col("charity_cash"), alim50)).clip(0, None)
         if y <= 2017:
             deducp = (local_taxes() + pl.col("otheritem") + salt_ded).clip(0, None) + pl.col("mortgage") + fed_char
         else:
@@ -255,6 +256,7 @@ def compute_mo_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     df, (taxinc,) = checkpoint(
         df, mo_taxinc=(agi - deduc - fedtax - exemp - cg_subtraction - pended - extra_taxsim_subtraction).clip(0, None)
     )
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "mo_taxinc")
     aif = p.num("bracket_inflation")
     brackets = scale_brackets(p.value("brackets"), aif)
     if p.in_effect("taxsim_brackets") and not behavior.deduct_missouri_federal_tax_from_2022:

@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -94,6 +95,7 @@ def compute_nd_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 agi = agi - pl.col("taxable_social_security")
             agi = agi - pl.min_horizontal(pl.col("intrec"), p.num("interest_exclusion_per_taxpayer") * txp)
         df, (agi,) = checkpoint(df, nd_agi=agi)
+        df = run_functions(df, Point.STATE_AGI, "nd_agi")
 
         # --- Federal itemized deduction and zero bracket ---
         gross, fed_itemizes, zbr = pre1987_federal_itemizing(y)
@@ -110,6 +112,7 @@ def compute_nd_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         deduc = pl.when(fed_itemizes).then(xitded).otherwise(pl.max_horizontal(stded, xitded)) + fded
         exemp = exemps * p.num("exemption_amount") + addex
         df, (taxinc,) = checkpoint(df, nd_taxinc=(agi - deduc - exemp).clip(0, None))
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "nd_taxinc")
         brackets = p.value("brackets")
         statax = bracket_tax(taxinc, brackets)
         rate = bracket_rate(taxinc, brackets)
@@ -121,6 +124,7 @@ def compute_nd_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             addback = pl.when(pl.col("itemizes")).then(addback).otherwise(0.0)
         taxinc = (pl.col("taxable_income") + addback - fded - addex).clip(0, None)
         df, (taxinc,) = checkpoint(df, nd_taxinc=taxinc)
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "nd_taxinc")
         statax = bracket_tax(taxinc, p.value("brackets"))
         rate = bracket_rate(taxinc, p.value("brackets"))
     else:
@@ -144,6 +148,7 @@ def compute_nd_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 ).otherwise(0.0)
             taxinc = (taxinc - ss_taxable).clip(0, None)
         df, (taxinc,) = checkpoint(df, nd_taxinc=taxinc)
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "nd_taxinc")
         factor = p.num("bracket_inflation")
         tables = {k: _scaled(v, factor) for k, v in p.value("brackets").items()}
         if y >= 2024 and not behavior.use_published_north_dakota_brackets_from_2024:

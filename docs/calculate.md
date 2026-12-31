@@ -124,6 +124,23 @@ calculate_taxes(df, parameters={2025: {"national/credits.child_tax_credit.amount
 An unknown name, a parameter not used in that year and a value of the wrong kind are errors.
 See [Changing the law](parameters/index.md) for the names and how to find them.
 
+### Your own functions: `functions`
+
+`functions` runs your own functions inside the calculation, for changes no parameter can express.
+Each runs right after federal or state AGI, taxable income or tax is calculated, and can change
+that number or add new ones:
+
+```python
+from taxsim_py import Point
+
+def surtax(df, year, parameters, context):
+    return {"fiitax": pl.col("fiitax") + 0.01 * (pl.col("agi") - 500_000).clip(0, None)}
+
+calculate_taxes(df, functions={Point.FEDERAL_TAX: surtax}, engine="python")
+```
+
+It needs `engine="python"`. See [Your own functions](functions.md).
+
 ### Calculation mode
 
 | `calculation_mode` | Behavior |

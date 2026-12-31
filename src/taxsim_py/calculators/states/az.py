@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.eitc import trapezoid_credit
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, is_dependent_filer, separate_divisor, taxpayer_count
@@ -104,6 +105,7 @@ def compute_az_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         df = df.with_columns(az_agi=(pl.col("az_agi_1") - pl.col("az_fedtax")))
     else:
         df = df.with_columns(az_agi=pl.col("az_agi_1"))
+    df = run_functions(df, Point.STATE_AGI, "az_agi")
     df = df.with_columns(az_ag=pl.col("az_agi").clip(0, None))
 
     # --- Exemptions ---
@@ -199,6 +201,7 @@ def compute_az_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
     df = df.with_columns(az_deduc=pl.max_horizontal(pl.col("az_stded"), pl.col("az_xitded")))
     df = df.with_columns(az_taxinc=(pl.col("az_agi") - pl.col("az_deduc") - pl.col("az_exemp")).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "az_taxinc")
 
     # --- Tax ---
     brackets = p.value("brackets")

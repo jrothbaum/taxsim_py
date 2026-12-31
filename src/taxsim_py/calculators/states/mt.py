@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_on, run_functions_with_change, share_change
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.eitc import eitc_age_eligible, eitc_filer_eligible, eitc_schedule, federal_eitc
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, taxpayer_count
@@ -38,7 +39,7 @@ def _brackets(y: int) -> list[list[float]]:
 def _compute_taxsim_2024(df: pl.DataFrame, p: YearParams, flate: float) -> pl.DataFrame:
     """TAXSIM's 2024 on routine: federal AGI less the larger federal deduction, the aged exemption, and
     a two-rate schedule with a lower rate on long-term gains below the first-rate limit; no subtractions."""
-    agi = pl.col("agi")
+    df, agi = run_functions_on(df, Point.STATE_AGI, mt_agi=pl.col("agi"))
     stded = pl.col("standard_deduction")
     xitded = pl.col("itemized_deduction")
     exemp = aged_count() * p.num("taxsim_exemption")
@@ -49,6 +50,7 @@ def _compute_taxsim_2024(df: pl.DataFrame, p: YearParams, flate: float) -> pl.Da
     taxinc = (
         agi - pl.max_horizontal(stded, xitded) - exemp - pl.col("senior_deduction") + state_tax_added_back
     ).clip(0, None)
+    df, taxinc = run_functions_on(df, Point.STATE_TAXABLE_INCOME, mt_taxinc=taxinc)
     schedule = p.value("taxsim_two_rate_schedule")
     group = pl.when(files_joint()).then(pl.lit("married_joint")).when(files_head_of_household()).then(
         pl.lit("head_of_household")
@@ -200,6 +202,7 @@ def compute_mt_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     agi = agi - pl.col("taxable_social_security") + ssagi
 
     df, (agi, capgn) = checkpoint(df, mt_agi=agi, mt_capgn=capgn)
+    df = run_functions(df, Point.STATE_AGI, "mt_agi")
 
     # --- Standard deduction ---
     pct = p.num("standard_deduction_pct")
@@ -276,6 +279,7 @@ def compute_mt_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     # 2025 on: Montana lets filers subtract the federal senior deduction (like the federal return).
     federal_schedule_1a = pl.col("senior_deduction") if y >= 2025 else pl.lit(0.0)
     df, (taxinc,) = checkpoint(df, mt_taxinc=(agi - deduc - exemp - federal_schedule_1a).clip(0, None))
+    df, change = run_functions_with_change(df, Point.STATE_TAXABLE_INCOME, "mt_taxinc")
     two_rate = p.in_effect("two_rate_schedule")
     brackets = [[0.0, 0.0]] if two_rate else _brackets(y)
     if two_rate:
@@ -327,6 +331,14 @@ def compute_mt_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         exempd = (federal_exemption_count(y) - ntp) * xmp
         dependent_h, dependent_w = optimal_split(exempd, (agih - dedh).clip(0, None), (agiw - dedw).clip(0, None))
         exemph, exempw = exemph + dependent_h, exempw + dependent_w
+    if change is not None:
+        # A function's change to taxable income moves each spouse's exemptions the other way.
+        df, (before_h, before_w, exemph, exempw) = checkpoint(
+            df, _mt_before_h=(agih - dedh - exemph).clip(0, None), _mt_before_w=(agiw - dedw - exempw).clip(0, None),
+            _mt_exemph=exemph, _mt_exempw=exempw,
+        )
+        df, after_h, after_w = share_change(df, change, before_h, before_w)
+        exemph, exempw = exemph - (after_h - before_h), exempw - (after_w - before_w)
     split_tax = bracket_tax((agih - dedh - exemph).clip(0, None), brackets) + bracket_tax(
         (agiw - dedw - exempw).clip(0, None), brackets
     )

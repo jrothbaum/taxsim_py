@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_on
 from taxsim_py.calculators.federal_pre1987 import PRE1987_PARAMS
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, is_dependent_filer, taxpayer_count
@@ -717,6 +718,7 @@ def compute_mn_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             agi = agi - penexc
 
     df, (agi, fed_agi) = checkpoint(df, mn_agi=agi, mn_fed_agi=fed_agi)
+    df = run_functions(df, Point.STATE_AGI, "mn_agi")
 
     # --- Deduction for federal income tax (through 1986) ---
     fedtax = pl.lit(0.0)
@@ -996,6 +998,7 @@ def compute_mn_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     df, (taxinc,) = checkpoint(df, mn_taxinc=taxinc.clip(0, None))
     if y <= 1986:
         taxinc = (agi - deduc - exemp).clip(0, None)
+    df, taxinc = run_functions_on(df, Point.STATE_TAXABLE_INCOME, mn_taxinc=taxinc)
     df, (statax,) = checkpoint(df, mn_regular_tax=_schedule_tax(
         taxinc, fedtax, status, y, behavior.double_minnesota_separate_returns, behavior.use_minnesota_published_brackets_from_2022
     ))

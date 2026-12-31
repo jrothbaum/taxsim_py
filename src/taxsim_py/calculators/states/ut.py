@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_on
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, is_dependent_filer, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -27,7 +28,7 @@ def compute_ut_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     sep = pl.when(files_separate()).then(2.0).otherwise(1.0)
     txp = taxpayer_count()
     aged = aged_count()
-    agi = pl.col("agi")
+    df, agi = run_functions_on(df, Point.STATE_AGI, ut_agi=pl.col("agi"))
     single_phase = files_single()
     phases = p["retirement_phaseout_start"]
     phase = pl.when(single_phase).then(float(phases["single"])).otherwise(float(phases["other"]) / sep)
@@ -97,6 +98,7 @@ def compute_ut_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             ).clip(0, None)
         taxinc = (agi - retded - fedtax - exemp - deduc + tx).clip(0, None)
         df, (taxinc,) = checkpoint(df, ut_taxinc=taxinc)
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "ut_taxinc")
 
         schedule = p.value("brackets")
         statax = pl.when(married_table).then(bracket_tax(taxinc, schedule["married"])).otherwise(
@@ -118,6 +120,7 @@ def compute_ut_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         detail = {"standard_deduction": stded, "itemized_deductions": xitded}
     else:
         taxinc = agi.clip(0, None)
+        df, taxinc = run_functions_on(df, Point.STATE_TAXABLE_INCOME, ut_taxinc=taxinc)
         statax = p.num("flat_rate") * taxinc
         rate = pl.lit(p.num("flat_rate"))
         detail = {}

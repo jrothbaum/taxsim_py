@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -109,6 +110,7 @@ def compute_wv_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if not taxsim_senior_subtraction:
         agi = (agi - oldded).clip(0, None)
     df, (agi,) = checkpoint(df, wv_agi=agi)
+    df = run_functions(df, Point.STATE_AGI, "wv_agi")
 
     # --- Deductions (none from 1987) ---
     if p.in_effect("standard_deduction_share"):
@@ -133,6 +135,7 @@ def compute_wv_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             (taxinc - pl.min_horizontal(limit, pl.col("federal_earned_income"))).clip(0, None)
         ).otherwise(taxinc)
     df, (taxinc,) = checkpoint(df, wv_taxinc=taxinc)
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "wv_taxinc")
 
     # --- Tax ---
     tables = p.value("brackets")

@@ -6,6 +6,7 @@ import math
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -103,6 +104,7 @@ def compute_ca_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 ).otherwise(float(holiday["flat"]))
             )
         df = df.with_columns(ca_agi=pl.col("agi") - pl.col("ca_subtra"))
+    df = run_functions(df, Point.STATE_AGI, "ca_agi")
 
     # --- Standard deduction ---
     per_taxpayer = float(p["standard_deduction_per_taxpayer"])
@@ -167,6 +169,7 @@ def compute_ca_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     else:
         df = df.with_columns(ca_deduc=pl.max_horizontal(pl.col("ca_stded"), pl.col("ca_xitded")))
     df = df.with_columns(ca_taxinc=(pl.col("ca_agi") - pl.col("ca_deduc")).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "ca_taxinc")
 
     # --- Tax: joint returns use the single schedule on half their income,
     # doubled; heads of household have their own schedule. ---

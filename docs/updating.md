@@ -627,6 +627,18 @@ given report 0. The compiled state ends the same way, filling a `Detail` and
 recording it into the trace it is passed (`Detail { agi, ..Default::default() }.record(t)`). Name working columns with the state prefix (`il_`) so they do not
 collide with federal ones.
 
+A calculator runs the caller's functions (see [Your own functions](functions.md)) right after
+its AGI and right after its taxable income, before either is used:
+
+```python
+df = run_functions(df, Point.STATE_AGI, "il_agi")
+...
+df = run_functions(df, Point.STATE_TAXABLE_INCOME, "il_taxinc")
+```
+
+`tests/test_user_functions.py` checks that a change at each reaches the tax in every state and
+year. Where the law does not use the number, list the state and years in `docs/functions.md`.
+
 **12. Projected years.** Past the last coded year, `resolve_state_year` returns
 that year and an inflation factor `flate`. Dollar inputs are divided by it, the
 old law runs, and the tax is multiplied back. Through the last coded year

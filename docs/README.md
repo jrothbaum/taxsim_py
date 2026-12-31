@@ -4,6 +4,7 @@
 - [TAXSIM errors and corrections](statutory_corrections.md): every apparent TAXSIM error, how it is handled, and where the default mode departs from compiled TAXSIM
 - [PolicyEngine comparison](policyengine_recent_state_comparison.md): remaining differences from PolicyEngine-US
 - [Changing the law](parameters/index.md): changing any parameter for a calculation, and the list of parameters
+- [Your own functions](functions.md): running Python functions inside a calculation
 - [Architecture](architecture.md): calculators, parameters, and the public API
 - [Shared functions](shared_functions.md): reusable calculation helpers
 - [Performance](performance.md): benchmarks and memory

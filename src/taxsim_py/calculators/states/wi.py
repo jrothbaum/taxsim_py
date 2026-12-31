@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -156,6 +157,7 @@ def compute_wi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 pass
         agi = agi - pl.when(in_range).then(exclusion).otherwise(0.0)
     df, (agi,) = checkpoint(df, wi_agi=agi)
+    df = run_functions(df, Point.STATE_AGI, "wi_agi")
 
     # --- Standard deduction ---
     depadd = interpolate_table(agi, p.value("dependent_addition")) if p.in_effect("dependent_addition") else pl.lit(0.0)
@@ -253,6 +255,7 @@ def compute_wi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             p.num("exemption") * people + p.num("exemption_aged") * aged
         )
     df, (taxinc,) = checkpoint(df, wi_taxinc=(taxinc - exemp).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "wi_taxinc")
 
     # --- Tax ---
     schedules = p.value("brackets")

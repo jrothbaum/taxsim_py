@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.calculators.federal_pre1987 import PRE1987_PARAMS
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.calculators.federal import FEDERAL_CREDITS_PARAMS
@@ -419,6 +420,7 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     # Intermediate results are stored as columns so later formulas refer to
     # them instead of repeating their full expressions.
     df = df.with_columns(ny_agi=agi, ny_agieic=agieic, ny_fed_agi=fed_agi, ny_capgn=capgn)
+    df = run_functions(df, Point.STATE_AGI, "ny_agi")
     agi, agieic, fed_agi, capgn = (pl.col(c) for c in ("ny_agi", "ny_agieic", "ny_fed_agi", "ny_capgn"))
 
     # --- Standard deduction ---
@@ -544,6 +546,7 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         reald = pl.when(aged > 0).then(reald).otherwise(0.0)
         taxinc = (taxinc - reald).clip(0, None)
     df = df.with_columns(ny_taxinc=taxinc, ny_taxy=taxy, ny_famded=famded, ny_reald=reald)
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "ny_taxinc")
     taxinc, taxy, famded = pl.col("ny_taxinc"), pl.col("ny_taxy"), pl.col("ny_famded")
 
     # --- Tax ---

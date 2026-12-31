@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_on
 from taxsim_py.engine.inputs import aged_count, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
 from taxsim_py.engine.state import with_state_detail, dividend_input_adjustment
@@ -18,9 +19,11 @@ def compute_nh_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     dividend_adjustment = dividend_input_adjustment()
     df = df.with_columns(nh_income=pl.col("dividends") + dividend_adjustment + pl.col("intrec"))
     df = deflate_for_extrapolation(df, flate, extra=("nh_income",))
+    df = run_functions(df, Point.STATE_AGI, "nh_income")
 
     exemption = taxpayer_count() * p.num("exemption_per_taxpayer") + aged_count() * p.num("exemption_per_aged_taxpayer")
     taxinc = (pl.col("nh_income") - exemption).clip(0, None)
+    df, taxinc = run_functions_on(df, Point.STATE_TAXABLE_INCOME, nh_taxinc=taxinc)
     rate = p.num("rate")
     return with_state_detail(
         df.with_columns(siitax=rate * taxinc * flate),

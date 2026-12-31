@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, has_functions, run_functions, run_functions_on, run_functions_with_change, share_change_between
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -92,7 +93,6 @@ def _pre1989(
     df, (taxyh, taxyw) = checkpoint(
         df, nc_taxyh=(yh - dedh - eh).clip(0, None), nc_taxyw=(yw - dedw - ew).clip(0, None)
     )
-    df, (staxh, staxw) = checkpoint(df, nc_staxh=_look_1977(taxyh), nc_staxw=_look_1977(taxyw))
 
     # Other returns.
     if p.in_effect("interest_exclusion"):
@@ -101,6 +101,12 @@ def _pre1989(
     exemp = xmp + aged * xmp2 + depx * xmpc
     single_taxinc = (agi - pl.max_horizontal(stded, xitded) - exemp).clip(0, None)
     df, (single_agi, single_taxinc) = checkpoint(df, nc_single_agi=agi, nc_single_taxinc=single_taxinc)
+    if has_functions(Point.STATE_TAXABLE_INCOME):
+        df = df.with_columns(nc_taxinc=pl.when(is_joint).then(taxyh + taxyw).otherwise(single_taxinc))
+        df, change = run_functions_with_change(df, Point.STATE_TAXABLE_INCOME, "nc_taxinc")
+        single_taxinc = pl.col("nc_taxinc")
+        df = share_change_between(df, change, "nc_taxyh", "nc_taxyw")
+    df, (staxh, staxw) = checkpoint(df, nc_staxh=_look_1977(taxyh), nc_staxw=_look_1977(taxyw))
     single_tax = _look_1977(single_taxinc)
 
     # Low income credit 1986-1988.
@@ -183,6 +189,7 @@ def compute_nc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     df, (agi,) = checkpoint(df, nc_agi=agi)
 
     if y <= 1988:
+        df = run_functions(df, Point.STATE_AGI, "nc_agi")
         df, staxh, staxw = _pre1989(df, y, agi, behavior)
     else:
         # --- Standard deduction ---
@@ -258,6 +265,7 @@ def compute_nc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             detail_agi = detail_agi + pl.col("nc_ui") - pl.col("taxable_unemployment") + pl.when(fed_itemizes).then(
                 0.0
             ).otherwise(pl.col("charity_cash").clip(None, p.num("charity_nonitemizer_addback")))
+        df, detail_agi = run_functions_on(df, Point.STATE_AGI, nc_agi=detail_agi)
         if y <= 2011:
             detail_xitded = pl.when(fed_itemizes).then(deduc - exemp).otherwise(0.0)
             detail_exemp = pl.col("personal_exemptions") - exemp
@@ -279,14 +287,10 @@ def compute_nc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                     txp * p.num("business_income_deduction"),
                     (pl.col("psemp") + pl.col("ssemp")).clip(0, None),
                 )
-            nc_agi = fed_agi - ss_taxable - pension_deduction
+            nc_agi = detail_agi
             if y <= 2013 and not behavior.count_nonproperty_income_once:
                 # TAXSIM's federal AGI counts `nonprop` twice; North Carolina takes it out once.
                 nc_agi = nc_agi - pl.col("nonprop")
-            if p.in_effect("charity_nonitemizer_addback"):
-                nc_agi = nc_agi + pl.col("nc_ui") - pl.col("taxable_unemployment") + pl.when(fed_itemizes).then(0.0).otherwise(
-                    pl.col("charity_cash").clip(None, p.num("charity_nonitemizer_addback"))
-                )
             taxinc = (nc_agi - adjbus - deduc).clip(0, None)
         taxsim_steps = p.in_effect("taxsim_child_deduction") and not behavior.read_north_carolina_child_deduction_per_statute
         if p.in_effect("child_deduction") or p.in_effect("child_deduction_steps"):
@@ -308,6 +312,7 @@ def compute_nc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             children = pl.col("dep17") if behavior.read_north_carolina_child_deduction_per_statute else pl.col("dep18")
             taxinc = (taxinc - per_child * children).clip(0, None)
         df, (taxinc,) = checkpoint(df, nc_taxinc=taxinc)
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "nc_taxinc")
 
         # --- Tax ---
         if not p.in_effect("brackets"):

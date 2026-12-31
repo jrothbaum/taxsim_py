@@ -87,7 +87,7 @@ class Requested:
 
 
 def requested_outputs(outputs: Sequence[str], already: Sequence[str]) -> Requested:
-    """Sort `outputs` by source, warning about names nothing calculates.
+    """Sort `outputs` by source.
 
     Names in `already` (inputs and default outputs) are dropped: they are returned anyway.
     """
@@ -106,11 +106,15 @@ def requested_outputs(outputs: Sequence[str], already: Sequence[str]) -> Request
             calculated.append(name)
         else:
             unknown.append(name)
-    if unknown:
+    columns = tuple(name for name in dict.fromkeys(outputs) if name not in already)
+    return Requested(tuple(calculated), detail, tuple(unknown), columns)
+
+
+def warn_unknown(names: Sequence[str]) -> None:
+    """Warn about requested outputs that nothing calculates."""
+    if names:
         warnings.warn(
-            f"No calculation sets {unknown}; returned as 0. The names available are in "
+            f"No calculation sets {list(names)}; returned as 0. The names available are in "
             "taxsim_py/variables.yaml and on the Calculated values page.",
             stacklevel=3,
         )
-    columns = tuple(name for name in dict.fromkeys(outputs) if name not in already)
-    return Requested(tuple(calculated), detail, tuple(unknown), columns)

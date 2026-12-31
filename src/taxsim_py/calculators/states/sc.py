@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, running
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -45,9 +46,10 @@ def compute_sc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             c for c in (*TAXSIM_INPUTS, *OPTIONAL_DOLLAR_INPUTS, FORCE_ITEMIZE, "state_sales_or_income_tax_ded") if c in names
         ]
         df = df.with_row_index("__sc_row")
-        fed_1980 = compute_federal_income_tax_pre1987(df.select("__sc_row", *inputs), 1980, behavior).select(
-            "__sc_row", sc_federal_tax_1980=pl.col("fiitax")
-        )
+        with running(None, 1980):
+            fed_1980 = compute_federal_income_tax_pre1987(df.select("__sc_row", *inputs), 1980, behavior).select(
+                "__sc_row", sc_federal_tax_1980=pl.col("fiitax")
+            )
         df = df.join(fed_1980, on="__sc_row", how="left", maintain_order="left").drop("__sc_row")
     # Self-employment tax (`comnew(175)`) is not deflated in projected years.
     df = deflate_for_extrapolation(df, flate, extra=("sc_ui",))
@@ -123,6 +125,7 @@ def compute_sc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if y >= 1984:
         agi = agi - pl.col("taxable_social_security")
     df, (agi,) = checkpoint(df, sc_agi=agi)
+    df = run_functions(df, Point.STATE_AGI, "sc_agi")
 
     if y <= 1984:
         index = p.num("bracket_index")
@@ -152,6 +155,7 @@ def compute_sc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         amount = p.num("exemption_amount")
         exemp = exemps * index * amount + pl.when(is_hoh).then(index * amount).otherwise(0.0)
         df, (taxinc,) = checkpoint(df, sc_taxinc=(agi - deduc - exemp).clip(0, None))
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "sc_taxinc")
         table = scale_brackets(p.value("brackets"), index)
         statax = bracket_tax(taxinc, table)
         values = {
@@ -265,6 +269,7 @@ def compute_sc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     else:
         taxinc = (agi + tx - dedgan + add - exemp - adjust).clip(0, None)
     df, (taxinc,) = checkpoint(df, sc_taxinc=taxinc)
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "sc_taxinc")
 
     # --- Tax ---
     brackets = p.value("brackets")

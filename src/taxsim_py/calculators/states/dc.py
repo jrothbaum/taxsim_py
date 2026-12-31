@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_with_change, share_change_between
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_head_of_household, files_joint, files_single, is_dependent_filer, separate_divisor, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -60,6 +61,7 @@ def compute_dc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     elif effective_year >= 2021:
         # TAXSIM removes the federally taxable part, and only from 2021 (1981 and earlier years do it above).
         df = df.with_columns(dc_agi=pl.col("dc_agi") - pl.col("taxable_unemployment"))
+    df = run_functions(df, Point.STATE_AGI, "dc_agi")
 
     # --- Standard deduction ---
     if p.in_effect("standard_deduction_percent"):
@@ -213,6 +215,7 @@ def compute_dc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         df = df.with_columns(dc_exemp=pl.col("dc_exemp") * (1.0 - ratio))
 
     df = df.with_columns(dc_taxinc=(pl.col("dc_agi") - pl.col("dc_deduc") - pl.col("dc_exemp")).clip(0, None))
+    df, change = run_functions_with_change(df, Point.STATE_TAXABLE_INCOME, "dc_taxinc")
 
     # --- Tax ---
     brackets = p.value("brackets")
@@ -257,6 +260,7 @@ def compute_dc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         df = df.with_columns(
             dc_taxyh=(agit - ded_h).clip(0, None), dc_taxyw=(agis - ded_w).clip(0, None),
         )
+    df = share_change_between(df, change, "dc_taxyh", "dc_taxyw")
     dc_taxbc = bracket_tax(pl.col("dc_taxyh"), split_brackets) + bracket_tax(pl.col("dc_taxyw"), split_brackets)
     df = df.with_columns(
         dc_statax=pl.when(is_joint_relief).then(pl.min_horizontal(pl.col("dc_statax"), dc_taxbc)).otherwise(pl.col("dc_statax"))

@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
@@ -113,6 +114,7 @@ def compute_ri_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         # Unemployment compensation is taxed in full.
         agi = agi - pl.col("taxable_unemployment") + pl.col("ri_ui")
     df, (agi,) = checkpoint(df, ri_agi=agi)
+    df = run_functions(df, Point.STATE_AGI, "ri_agi")
     # Net long-term gain; TAXSIM uses all net gain, short-term included.
     if behavior.use_net_long_term_gain_in_rhode_island:
         ltg = pl.min_horizontal(pl.col("ltcg"), pl.col("stcg") + pl.col("ltcg")).clip(0, None)
@@ -163,6 +165,7 @@ def compute_ri_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             detail_xitded = pl.col("itemized_deduction").clip(0, None)
             taxinc = (agi - deduc - pl.col("personal_exemptions")).clip(0, None)
         df, (taxinc,) = checkpoint(df, ri_taxinc=taxinc)
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "ri_taxinc")
         statax = _schedule_tax(taxinc, p, is_single, is_hoh, sep)
         rate = _schedule_tax(taxinc, p, is_single, is_hoh, sep, rate=True)
         detail_taxinc = taxinc
@@ -221,6 +224,7 @@ def compute_ri_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             factor = (1 - float(d["share_per_step"]) * steps).clip(0, 1)
         taxinc = (agi - stded * factor / sep - exemp * factor).clip(0, None)
         df, (taxinc,) = checkpoint(df, ri_taxinc=taxinc)
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "ri_taxinc")
         table = scale_brackets(base_table, index)
         statax = bracket_tax(taxinc, table)
         rate = bracket_rate(taxinc, table)

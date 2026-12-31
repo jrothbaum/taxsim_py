@@ -71,6 +71,13 @@ STATE_CALCULATOR_PATHS: dict[int, tuple[str, str]] = {
     51: _NO_INCOME_TAX,  # Wyoming
 }
 
+_POSTAL = (
+    "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO "
+    "MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY"
+)
+# Postal abbreviations by TAXSIM state code.
+TAXSIM_TO_POSTAL = dict(enumerate(_POSTAL.split(), start=1))
+
 # FIPS 0 stands for no state, as TAXSIM state 0 does.
 FIPS_TO_TAXSIM = {
     0: 0, 1: 1, 2: 2, 4: 3, 5: 4, 6: 5, 8: 6, 9: 7, 10: 8, 11: 9,

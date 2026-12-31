@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -119,6 +120,7 @@ def compute_me_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
                 pension_deduction = pension_deduction * (1.0 - frac)
         me_agi = me_agi - pension_deduction
     df = df.with_columns(me_agi=me_agi)
+    df = run_functions(df, Point.STATE_AGI, "me_agi")
 
     # --- Standard deduction ---
     if p.in_effect("standard_deduction_percent"):
@@ -245,6 +247,7 @@ def compute_me_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
 
     df = df.with_columns(me_exemp=exemp)
     df = df.with_columns(me_taxinc=(pl.col("me_agi") - pl.col("me_deduc") - pl.col("me_exemp")).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "me_taxinc")
 
     # --- Tax ---
     table = p.value("brackets")

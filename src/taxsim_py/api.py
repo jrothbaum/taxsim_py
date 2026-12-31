@@ -2,7 +2,7 @@
 
 
 from __future__ import annotations
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, Sequence, Set
 from concurrent.futures import ThreadPoolExecutor
 from enum import IntEnum
 from functools import lru_cache
@@ -26,10 +26,11 @@ from taxsim_py.engine.detail import (
 )
 from taxsim_py.engine import rust_backend
 from taxsim_py.engine.federal_state import StateCalculator, resolve_federal_and_state
+from taxsim_py.engine.functions import Point, UserFunction, UserFunctions, running
 from taxsim_py.engine.inputs import SUPPORTED_MSTAT, with_input_defaults
 from taxsim_py.engine.parameters import ParameterOverrides
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, overridden
-from taxsim_py.engine.variables import Requested, reported, requested_outputs
+from taxsim_py.engine.variables import Requested, reported, requested_outputs, warn_unknown
 
 StateIdType = Literal["taxsim", "fips"]
 
@@ -204,6 +205,7 @@ def _resolve(
     result_columns: tuple[str, ...] | None = None,
     *,
     overrides: ParameterOverrides,
+    functions: UserFunctions,
 ) -> pl.DataFrame:
     """Resolve state/year partitions in batches, several batches at a time.
 
@@ -240,7 +242,7 @@ def _resolve(
 
     def resolve_batch(task: tuple[int, StateCalculator | dict[int, StateCalculator], pl.DataFrame]) -> pl.DataFrame:
         batch_year, calculator, batch = task
-        with overridden(overrides.entries(batch_year)):
+        with overridden(overrides.entries(batch_year)), running(functions, batch_year):
             return resolve_federal_and_state(
                 batch,
                 batch_year,
@@ -384,6 +386,7 @@ def calculate_taxes(
     taxsim_names: bool = False,
     outputs: Sequence[str] = (),
     parameters: Mapping[int, Mapping[str, Any]] | None = None,
+    functions: Mapping[str | Point, UserFunction | list[UserFunction]] | None = None,
     calculation_mode: str | CalculationMode = CalculationMode.STATUTORY,
     engine: str | None = None,
 ) -> pl.DataFrame | pl.LazyFrame:
@@ -432,6 +435,15 @@ def calculate_taxes(
     applies to that tax year and no other. A name that is unknown or not in effect that year,
     or a value unlike the current one, raises an error.
 
+    ``functions`` runs your own functions inside the calculation (Python engine only):
+    ``{point: function}`` or ``{point: [function, ...]}``, run in order right after the number
+    the ``Point`` is named for is calculated. Each is called as
+    ``function(df, year, parameters, context)``: the calculation so far as a ``LazyFrame``, the
+    tax year, that year's parameters by name (with your changes) and a ``Context``. It returns
+    ``{column: Polars expression or constant}``, columns to change or add, or ``None`` for no
+    change. Columns it adds are passed on to later functions and can be named in ``outputs``
+    (null on rows where none set them).
+
     ``calculation_mode="statutory"`` is the default and applies the canonical
     parameter tables plus independently verified corrections recorded in
     ``docs/statutory_corrections.md``. ``calculation_mode="taxsim"`` preserves
@@ -454,6 +466,9 @@ def calculate_taxes(
     """
     behavior = resolve_behavior(calculation_mode)
     overrides = ParameterOverrides(parameters, behavior)
+    user_functions = UserFunctions(functions, overrides, behavior.mode.value)
+    if user_functions and rust_backend.engine(engine) == "rust":
+        raise ValueError("functions run in the Python engine only; pass engine='python'")
     if rust_backend.engine(engine) == "rust":
         return _calculate_taxes_rust(
             df, year=year, year_column=year_column, state_column=state_column, state_id_type=state_id_type,
@@ -476,6 +491,8 @@ def calculate_taxes(
     years = [int(year)] if year is not None else frame.get_column(year_column).cast(pl.Int64).unique().to_list()
     year_outputs = _year_outputs(years)
     requested = requested_outputs(outputs, (*columns, *OUTPUT_COLUMNS, *MARGINAL_RATE_LABELS, *year_outputs))
+    # The caller's functions may add the names no calculation sets.
+    by_name = (*requested.calculated, *(requested.unknown if user_functions else ()))
     want_detail = 2 in detail_levels or bool(requested.detail)
 
     normalized_states = _normalized_states(frame.get_column(state_column), state_id_type)
@@ -499,7 +516,7 @@ def calculate_taxes(
             internal = tuple(c for c in rows.columns if c.startswith("__taxsim_py_"))
             # Requested values are masked by state and year, so those stay too.
             masking = ("state", *(() if year is not None else (year_column,))) if requested.calculated else ()
-            wanted = (*OUTPUT_COLUMNS, *year_outputs.values(), *requested.calculated, *masking)
+            wanted = (*OUTPUT_COLUMNS, *year_outputs.values(), *by_name, *masking)
             result_columns = (*internal, *dict.fromkeys(wanted))
         return _resolve(
             rows,
@@ -510,9 +527,10 @@ def calculate_taxes(
             batch_rows,
             keep_intermediate,
             behavior,
-            keep_columns=tuple(dict.fromkeys((*(STATE_DETAIL_SOURCES.values() if want_detail else ()), *requested.calculated))),
+            keep_columns=tuple(dict.fromkeys((*(STATE_DETAIL_SOURCES.values() if want_detail else ()), *by_name))),
             result_columns=result_columns,
             overrides=overrides,
+            functions=user_functions,
         ).sort(row_column)
 
     marginal_input = None if mtr is None else _as_marginal_input(mtr)
@@ -578,7 +596,8 @@ def calculate_taxes(
             detail_columns = tuple(DETAIL_NAME_TO_TAXSIM[c] for c in detail_columns)
         result = result.with_columns(_requested_detail(requested, taxsim_names))
     result = result.with_columns(pl.col(column).alias(name) for name, column in year_outputs.items())
-    result = result.with_columns(_requested_values(requested, result.columns, year_expr))
+    result = result.with_columns(_requested_values(requested, result.columns, year_expr, user_functions.added))
+    warn_unknown([name for name in requested.unknown if name not in user_functions.added])
     # Inputs come back exactly as supplied; only new columns are added.
     if keep_intermediate:
         added = [c for c in result.columns if c not in columns and not c.startswith("__taxsim_py_")]
@@ -604,15 +623,21 @@ def _requested_detail(requested: Requested, taxsim_names: bool) -> list[pl.Expr]
     ]
 
 
-def _requested_values(requested: Requested, present: Sequence[str], year: pl.Expr) -> list[pl.Expr]:
-    """The calculated values asked for (0 where the row's calculation does not set them), and 0 for unknown names."""
+def _requested_values(
+    requested: Requested, present: Sequence[str], year: pl.Expr, added: Set[str],
+) -> list[pl.Expr]:
+    """The calculated values asked for (0 where the row's calculation does not set them), and 0 for unknown names.
+
+    Those in `added`, columns of the caller's functions, stay as they are.
+    """
     state = pl.col("state")
     return [
         *(
             reported(name, pl.col(name) if name in present else pl.lit(0.0), year, state)
             for name in requested.calculated
+            if name not in added
         ),
-        *(pl.lit(0.0).alias(name) for name in requested.unknown),
+        *(pl.lit(0.0).alias(name) for name in requested.unknown if name not in added),
     ]
 
 
@@ -701,6 +726,7 @@ def _calculate_taxes_rust(
         years = list(range(FIRST_YEAR_FOR_OUTPUTS, LAST_SUPPORTED_YEAR + 1))
     year_outputs = _year_outputs(years)
     requested = requested_outputs(outputs, (*columns, *OUTPUT_COLUMNS, *MARGINAL_RATE_LABELS, *year_outputs))
+    warn_unknown(requested.unknown)
     plan = rust_backend.lazy_taxes(
         lf, year=year, year_column=year_column, state_expr=state_expr, marginal=marginal,
         marginal_values=marginal_values, year_outputs=year_outputs, output_columns=OUTPUT_COLUMNS,

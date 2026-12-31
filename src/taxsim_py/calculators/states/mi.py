@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions_on
 from taxsim_py.engine.inputs import aged_count, files_joint, files_separate, is_dependent_filer, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
 from taxsim_py.engine.state import (
@@ -58,6 +59,7 @@ def compute_mi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if y >= 2017 and not behavior.leave_out_michigan_schedule_r_income_subtraction_per_statute:
         # TAXSIM subtracts the income behind the federal credit for the elderly (the credit over its 15% rate).
         agi = agi - pl.col("federal_elder") / 0.15
+    df, agi = run_functions_on(df, Point.STATE_AGI, mi_agi=agi)
 
     # --- Retirement subtraction for taxpayers 65 or older ---
     pensions = pl.col("pensions")
@@ -194,6 +196,7 @@ def compute_mi_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     )
     detail_xitded = federal_itemized if y <= 2020 else pl.lit(0.0)
     taxinc = (agi - pens - exemp).clip(0, None)
+    df, taxinc = run_functions_on(df, Point.STATE_TAXABLE_INCOME, mi_taxinc=taxinc)
     regtax = p.num("rate") * taxinc
     regtax = pl.when(is_dependent_filer() & (agi < dependent_exemption)).then(0.0).otherwise(regtax)
 

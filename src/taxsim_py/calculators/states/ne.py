@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_on
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax, scale_brackets
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_joint, files_separate, files_single, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -52,6 +53,8 @@ def compute_ne_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         ne_agi = ne_agi - pl.when(fed_agi <= limit).then(pl.col("taxable_social_security")).otherwise(
             above * pl.col("taxable_social_security")
         )
+    if y >= 1987:
+        df, ne_agi = run_functions_on(df, Point.STATE_AGI, ne_agi=ne_agi)
     salt_ded = pl.col("state_sales_or_income_tax_ded")
     itemizes = pl.col("itemizes")
 
@@ -140,6 +143,7 @@ def compute_ne_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             deduc = pl.max_horizontal(xitded, stded)
         exemp = federal_exemption_count(y) * p.num("exemption") if y <= 1992 else pl.lit(0.0)
         df, (taxinc,) = checkpoint(df, ne_taxinc=(ne_agi - exemp - deduc).clip(0, None))
+        df = run_functions(df, Point.STATE_TAXABLE_INCOME, "ne_taxinc")
 
         # --- Tax ---
         if y <= 1992:

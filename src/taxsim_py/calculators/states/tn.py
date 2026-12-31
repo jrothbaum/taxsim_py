@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions_on
 from taxsim_py.engine.inputs import aged_count, files_joint, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml
 from taxsim_py.engine.state import household_income, with_state_detail, dividend_input_adjustment
@@ -23,13 +24,15 @@ def compute_tn_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     rate = p.num("rate")
     taxpayers = taxpayer_count()
     income = pl.col("dividends") + dividend_adjustment + pl.col("intrec")
+    df, income = run_functions_on(df, Point.STATE_AGI, tn_income=income)
     exemp = pl.lit(0.0)
     if p.in_effect("minimum_income_per_taxpayer"):
-        taxinc = income
-        statax = pl.when(income <= p.num("minimum_income_per_taxpayer") * taxpayers).then(0.0).otherwise(rate * income)
+        df, taxinc = run_functions_on(df, Point.STATE_TAXABLE_INCOME, tn_taxinc=income)
+        statax = pl.when(income <= p.num("minimum_income_per_taxpayer") * taxpayers).then(0.0).otherwise(rate * taxinc)
     elif p.in_effect("exemption"):
         exemp = p.num("exemption") * taxpayers
         taxinc = (income - exemp).clip(0, None)
+        df, taxinc = run_functions_on(df, Point.STATE_TAXABLE_INCOME, tn_taxinc=taxinc)
         statax = rate * taxinc
     else:
         # The tax is repealed; TAXSIM leaves the worksheet unset.

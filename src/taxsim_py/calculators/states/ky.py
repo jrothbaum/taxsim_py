@@ -2,6 +2,7 @@
 
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions, run_functions_with_change, share_change_between
 from taxsim_py.calculators.federal_pre1987 import PRE1987_PARAMS
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, files_joint, separate_divisor, taxpayer_count
@@ -90,6 +91,7 @@ def compute_ky_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         agi = pl.when(capgn > 0).then(agi - ltcg_rate * pl.col("ltcg").clip(0, None)).otherwise(agi)
 
     df = df.with_columns(ky_agi=agi)
+    df = run_functions(df, Point.STATE_AGI, "ky_agi")
 
     # --- Standard deduction ---
     ded_pf = p.num("standard_deduction")
@@ -145,6 +147,7 @@ def compute_ky_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     df = df.with_columns(ky_xitded=xitded)
     df = df.with_columns(ky_deduc=pl.max_horizontal(pl.col("ky_stded"), pl.col("ky_xitded")))
     df = df.with_columns(ky_taxinc=(pl.col("ky_agi") - pl.col("ky_deduc")).clip(0, None))
+    df, change = run_functions_with_change(df, Point.STATE_TAXABLE_INCOME, "ky_taxinc")
 
     # --- Married filing combined: each spouse on their own share, with the
     # full standard deduction each (through 2017 and from 2022) ---
@@ -175,6 +178,7 @@ def compute_ky_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         taxinh = pl.when(is_mfc).then((agih - exclude_h * (effective_year >= 2022) - shared_deduction).clip(0, None)).otherwise(pl.lit(0.0))
         taxinw = pl.when(is_mfc).then((agiw - exclude_w * (effective_year >= 2022) - shared_deduction).clip(0, None)).otherwise(pl.lit(0.0))
     df = df.with_columns(ky_taxinh=taxinh, ky_taxinw=taxinw)
+    df = share_change_between(df, change, "ky_taxinh", "ky_taxinw")
 
     # --- Tax ---
     if p.in_effect("brackets"):

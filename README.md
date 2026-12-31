@@ -64,6 +64,20 @@ calculate_taxes(households, parameters={2021: {"national/credits.child_tax_credi
 `list_parameters(2021, state="federal", search="child tax credit")` finds names, with their values,
 descriptions and sources; the documentation lists them all.
 
+`functions={point: function}` runs your own Python function right after federal or state AGI,
+taxable income or tax is calculated, for changes no parameter can express (with
+`engine="python"`):
+
+```python
+import polars as pl
+from taxsim_py import Point
+
+def surtax(df, year, parameters, context):
+    return {"fiitax": pl.col("fiitax") + 0.01 * (pl.col("agi") - 500_000).clip(0, None)}
+
+calculate_taxes(households, functions={Point.FEDERAL_TAX: surtax}, engine="python")
+```
+
 ## Calculation modes
 
 `statutory` (default) follows the tax law, correcting known TAXSIM errors, so it can

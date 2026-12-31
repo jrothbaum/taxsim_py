@@ -4,6 +4,7 @@
 from __future__ import annotations
 import polars as pl
 
+from taxsim_py.engine.functions import Point, run_functions
 from taxsim_py.engine.brackets import bracket_rate, bracket_tax
 from taxsim_py.engine.inputs import aged_count, federal_exemption_count, files_head_of_household, files_joint, files_separate, files_single, taxpayer_count
 from taxsim_py.engine.schema import PARAMETERS_ROOT, YearParams, load_yaml, resolve_year
@@ -68,6 +69,7 @@ def compute_or_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     if y >= 1984:
         agi = agi - pl.col("taxable_social_security")
     df, (agi,) = checkpoint(df, or_agi=agi.clip(0, None))
+    df = run_functions(df, Point.STATE_AGI, "or_agi")
 
     # --- Federal values ---
     if y <= 1986:
@@ -167,6 +169,7 @@ def compute_or_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     deduc = pl.max_horizontal(stded, xitded)
     exemp = exemps * p.num("exemption_amount") if p.in_effect("exemption_amount") else pl.lit(0.0)
     df, (taxinc,) = checkpoint(df, or_taxinc=(agi - deduc - exemp - fedtax).clip(0, None))
+    df = run_functions(df, Point.STATE_TAXABLE_INCOME, "or_taxinc")
 
     # --- Tax ---
     schedule = p.value("brackets")

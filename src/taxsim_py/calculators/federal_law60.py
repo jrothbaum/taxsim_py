@@ -6,6 +6,7 @@ import polars as pl
 
 from taxsim_py.behavior import BehaviorProfile, TAXSIM_BEHAVIOR
 from taxsim_py.calculators.federal_pre1987 import child_care_earnings
+from taxsim_py.engine.functions import Point, added_columns, run_functions
 from taxsim_py.engine.brackets import bracket_tax_by_status
 from taxsim_py.engine.eitc import trapezoid_credit
 from taxsim_py.engine.inputs import aged_count, files_separate, filing_status, is_dependent_filer, taxpayer_count
@@ -104,6 +105,7 @@ def compute_federal_income_tax_law60(
         + pl.col("pensions") + pl.col("otherprop") + scorp
     )
     df = df.with_columns(agi=pl.col("ti") + pl.col("nonprop"))
+    df = run_functions(df, Point.FEDERAL_AGI, "agi")
 
     # Itemized deduction: property and other taxes and mortgage interest,
     # plus child care as an uncapped itemized deduction in 1971-1975.
@@ -192,6 +194,7 @@ def compute_federal_income_tax_law60(
             pl.col("agi") - pl.when(pl.col("itemizes")).then(pl.col("deduc")).otherwise(pl.col("zbr")) - pl.col("amex")
         ).clip(0, None)
     )
+    df = run_functions(df, Point.FEDERAL_TAXABLE_INCOME, "taxable_income")
 
     df = df.with_columns(regtax=bracket_tax_by_status(pl.col("taxable_income"), brackets_by_status))
 
@@ -406,4 +409,4 @@ def compute_federal_income_tax_law60(
         "pre1987_alminy",
         "pre1987_taxinc",
     ]
-    return df.select([*original_columns, *result_columns])
+    return df.select(list(dict.fromkeys([*original_columns, *result_columns, *added_columns(df)])))
