@@ -38,19 +38,28 @@ CHANGES = [
     ("payroll tax rate and wage base", {2025: {"national/payroll_tax.oasdi_wage_base": 50_000}}, dict(state=0), {2024: (0, 0, 0), 2025: (0, 0, -4960)}),
     ("two years", {2024: {CTC: 2100}, 2025: {CTC: 2400}}, {}, {2024: (-200, 0, 0), 2025: (-400, 0, 0), 2026: (0, 0, 0)}),
     ("an age limit", {2025: {"national/dependent_ages.child_tax_credit_age": 9}}, dict(age1=6, age2=12, dep13=None, dep17=None, dep18=None, state=0), {2024: (0, 0, 0), 2025: (1700, 0, 0)}),
+    # Without the phaseout, the $40,000 cap applies in full: $30,000 more deducted at 35%.
+    ("a phaseout rate of zero", {2025: {"national/itemized.salt_phaseout.rate": 0}}, dict(pwages=700_000.0, proptax=40_000.0, mortgage=30_000.0, state=0), {2024: (0, 0, 0), 2025: (-10_500, 0, 0)}),
+]
+# TAXSIM leaves the employer's payroll tax uncapped, and counts child credit children with its own age limit.
+STATUTORY_ONLY = {"payroll tax rate and wage base", "an age limit"}
+RUNS = [
+    pytest.param(*case, engine, mode, id=f"{name}-{engine}-{mode}")
+    for name, *case in CHANGES
+    for engine, mode in (("python", "statutory"), ("rust", "statutory"), ("python", "taxsim"))
+    if mode == "statutory" or name not in STATUTORY_ONLY
 ]
 
 
-@pytest.mark.parametrize("engine", ["python", "rust"])
-@pytest.mark.parametrize(("changes", "household", "expected"), [c[1:] for c in CHANGES], ids=[c[0] for c in CHANGES])
-def test_a_change_affects_its_own_year_only(changes, household, expected, engine) -> None:
+@pytest.mark.parametrize(("changes", "household", "expected", "engine", "mode"), RUNS)
+def test_a_change_affects_its_own_year_only(changes, household, expected, engine, mode) -> None:
     frame = _households(expected, **household)
     frame = frame.drop([c for c, v in household.items() if v is None])
-    found = calculate_taxes(frame, parameters=changes, engine=engine)
-    base = calculate_taxes(frame, engine=engine)
+    found = calculate_taxes(frame, parameters=changes, engine=engine, calculation_mode=mode)
+    base = calculate_taxes(frame, engine=engine, calculation_mode=mode)
     for (year, change), before, after in zip(expected.items(), base.to_dicts(), found.to_dicts()):
         assert [after[c] - before[c] for c in TAXES] == pytest.approx(list(change), abs=0.01), year
-    assert_frame_equal(calculate_taxes(frame, engine=engine), base)
+    assert_frame_equal(calculate_taxes(frame, engine=engine, calculation_mode=mode), base)
 
 
 def test_tables_can_be_edited_and_lengthened() -> None:

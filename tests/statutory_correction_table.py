@@ -250,6 +250,12 @@ CASES = [
         "DC-005", "DC 2010 dependent filer", "dc_ycr",
         65.0, 52.0, year=2010, state=9, mstat=8, pwages=5_000,
     ),
+    # The reported rate is that of DC taxable income ($12,500: 6%), not of
+    # the dependent filer's credit, which TAXSIM looks up last (5%).
+    _case(
+        "DC-006", "DC 2010 dependent filer's reported rate", "state_marginal_rate_percent",
+        5.0, 6.0, year=2010, state=9, mstat=8, pwages=4_500, ltcg=12_000,
+    ),
     # Iowa 1980: 5% of the $400 federal credit. New York 1985: 20% of $480.
     _case(
         "STATE-CCC-001", "Iowa 1980 child care", "state_child_and_dependent_care_credit",

@@ -356,6 +356,7 @@ class BehaviorProfile:
     read_federal_child_care_credit_before_1987: bool = True
     use_current_rates_in_dc_earner_split: bool = True
     use_current_rates_in_dc_low_income_credit: bool = True
+    report_district_of_columbia_rate_on_taxable_income: bool = True
     apply_iowa_eitc_caps_as_in_2010_law: bool = True
     subtract_illinois_property_credit_once_in_eitc_limit: bool = True
     suspend_kentucky_itemized_limitation_through_2012: bool = True

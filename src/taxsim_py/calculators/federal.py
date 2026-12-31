@@ -677,8 +677,8 @@ def _deductions(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorPr
             else:
                 # TAXSIM phases the whole-return cap down over the unhalved range, then halves it.
                 base_cap = itemized_p.num("taxsim_salt_cap" if taxsim_cap else "salt_cap")
-                width = (base_cap - float(phaseout["floor"])) / phaseout["rate"]
-                reduction = phaseout["rate"] * (pl.col("agi") - phaseout["threshold"]).clip(0, width)
+                largest_reduction = base_cap - float(phaseout["floor"])
+                reduction = (phaseout["rate"] * (pl.col("agi") - phaseout["threshold"]).clip(0, None)).clip(None, largest_reduction)
                 salt_cap_expr = (base_cap - reduction) / sepret_expr
         salt_capped = salt_uncapped_expr.clip(0, None).clip(None, salt_cap_expr)
     else:

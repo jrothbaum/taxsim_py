@@ -19,6 +19,11 @@ Parameter differences between TAXSIM generations are in
 - **Publish reproducible benchmark and parity artifacts** as compact machine-readable results.
 - **`opt1/opt1v/opt2/opt2v`.** Accepted but ignored; decide whether to implement the eight documented switches, and warn or
   reject nonzero values until then.
+  The compiled program's own options have two errors to leave out: options 23 and 24 (second earner deduction) have no
+  effect from 2024, because the newer federal routine never applies them (line 42543 is in the older routine); and
+  option 8 (SALT cap) changes the federal deduction but leaves the tax over the cap (`sttaxr`, lines 39249 and 42285)
+  measured from the statutory cap, which misstates Maryland's itemized deduction from 2022. Maryland's 2018-2021 code
+  (line 14084) has its own $10,000 cap, which option 8 does not reach.
 - **Dataframe adapters.** Consider more only once the Polars API and output names are stable.
 
 ## Other open items
@@ -238,6 +243,10 @@ exemption phaseout rate stays 25% (the law: 50% from 2026). TAXSIM mode keeps th
 (`index_salt_cap_from_2026`, `phase_out_amt_exemption_at_half_rate_from_2026`). Its 0% capital gains threshold is the 2023
 amount carried by its price index (about $450 above the published one in 2026).
 
+Its 2025 AMT exemption is the 2024 one carried by the same index (lines 39393-39394): $88,271 for a head of household,
+against the published $88,100 that both modes use. The 2025 tax of a household that pays AMT is $44 lower in the compiled
+program.
+
 ## 2026 state law not yet modeled or not confirmed
 
 See `docs/state_2026_parameters.md` for the full verification table. Open items:
@@ -264,6 +273,10 @@ See `docs/state_2026_parameters.md` for the full verification table. Open items:
 - **Georgia retirement exclusion, earned income.** Georgia Comp. R. & Regs. 560-7-4-.02 counts net business income (self-employment) as earned income for the capped earned-income part of the exclusion. The statutory side counts wages only in every year. TAXSIM counts self-employment from 2024 only. Statutory mode should add self-employment earnings (and the Georgia-source proration) for all years from 1989; not changed yet because the statute's treatment of each business item has not been checked against Form 500 Schedule 1.
 
 - **New York 2025 and 2026, single filers with dependents and high income.** In the full CPS check the compiled program standard-deducts where we itemize (our federal itemize choice picks itemizing because New York's tax falls more than the federal tax rises; the compiled program picks the standard deduction), a gap of about $800 for AGI above 150,000. Not traced to the Fortran rule yet.
+- **New York when more than $10,000 of state and local tax is deducted federally (2025 on, or a raised `salt_cap`).** In
+  taxsim mode 15 of 40 random high-income households with large property taxes differ from the compiled program in 2025,
+  by up to $746. Some differ in the itemized deduction, others in the tax on the same taxable income. The number of
+  federal-state passes is not the cause. Not traced.
 - **District of Columbia 2026, joint returns with unemployment compensation.** About 12 to 30 dollars: the compiled program's split of income leaves the total unemployment input (`d(82)`) undeflated in a projected year. A first attempt to carry that through `split_agi` made it worse and was reverted.
 
 - **Minnesota 2026, spouse self-employment.** Nine CPS households with large spouse self-employment income still differ by 3 to 51 dollars in 2026; the cause is not traced.
@@ -279,6 +292,7 @@ Statutory mode differs from TAXSIM on these, read from TAXSIM's source, but no r
 - **1990 on 25312-25324 → 42874-42886** The AMT exemption cap for young filers (under 14; 18 in 2006-2007; 24 in 2008-2017) applies to anyone that age Statutory side: Statutory, FED-INCOME-008: dependent filers only; IRC 59(j) covers children subject to the kiddie tax. `cap_amt_exemption_for_dependents_only`
 - **AL 1982 on 2026: 425-644** The itemized payroll tax deduction is the taxpayer's own payroll taxes (`c(190)`), not half of the reported total Statutory side: Statutory: half of FICA. `deduct_half_of_fica_in_alabama_itemized_deduction`
 - **DC 2000 on dctax** The dependent-filer low-income credit's table chain tests the 2000 table first, so every year uses the 2000 rates Statutory side: Statutory, DC-005: the year's rates (2000-2017). `use_current_rates_in_dc_low_income_credit`
+- **DC 1987-2017 2026: 7016-7580** The reported state rate (`v41`) of a dependent filer owing no federal tax is that of the low income credit lookup, not of taxable income Statutory side: Statutory, DC-006: the rate on DC taxable income. `report_district_of_columbia_rate_on_taxable_income`
 - **DC 2007 2026: 7016-7580** The married-couple split uses the 2006 rates Statutory side: Statutory, DC-004: 2007 rates. `use_current_rates_in_dc_earner_split`
 - **KS 2021 on 2026: 11164-11668, 11680-11827** Itemizing is no longer allowed Statutory side: Statutory, KS-001: itemizing follows the federal choice in every year (K-40 Schedule A). `allow_kansas_itemizing_after_2020`
 - **MN 1998 9937-9940 → 18443-18446** Three statements overwrite each other in the childless Working Family Credit, so $4,000 of earnings gets $70.20, above the $51 maximum Statutory side: Statutory, MN-003: phase-in, plateau and phaseout in order. `order_minnesota_1998_working_family_credit`

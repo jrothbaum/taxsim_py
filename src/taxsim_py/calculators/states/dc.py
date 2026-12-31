@@ -384,14 +384,15 @@ def compute_dc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             no_tax & is_dependent_filer() & (gap > 0) & (pl.col("agi") <= federal_std)
         ).then(bracket_tax(gap.clip(0, None), brackets)).otherwise(0.0)
         ycr = ycr + dependent_ycr
-        # The dependent-filer lookup overwrites the reported rate; joint
-        # returns end on the higher earner's share.
-        dependent_y = pl.when(files_joint()).then(
-            higher_earner_share(gap)
-        ).otherwise(gap)
-        rate_expr = pl.when(no_tax & is_dependent_filer() & (gap > 0)).then(
-            bracket_rate(dependent_y, brackets)
-        ).otherwise(rate_expr)
+        if not behavior.report_district_of_columbia_rate_on_taxable_income:
+            # TAXSIM's dependent-filer lookup overwrites the reported rate; joint
+            # returns end on the higher earner's share.
+            dependent_y = pl.when(files_joint()).then(
+                higher_earner_share(gap)
+            ).otherwise(gap)
+            rate_expr = pl.when(no_tax & is_dependent_filer() & (gap > 0)).then(
+                bracket_rate(dependent_y, brackets)
+            ).otherwise(rate_expr)
     else:
         ycr = pl.lit(0.0)
     df = df.with_columns(dc_ycr=ycr)
