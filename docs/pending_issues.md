@@ -121,7 +121,7 @@ out, so taxsim mode and existing callers are unchanged.
 `scripts/cps_full_state_check.py` runs all 84,121 CPS ASEC tax units (the 2011 file, aged to each year) through the
 compiled TAXSIM and taxsim mode for each state and every year 1977-2026: 4,206,050 state-year households
 (`docs/data/cps_full_state_check/summary.csv`, with the differing households in `gaps_<year>.parquet`).
-**1,864 differ by more than $1 in state tax** (99.96% agree) and 1,838 in federal tax.
+**1,825 differ by more than $1 in state tax** (99.96% agree) and 1,832 in federal tax.
 
 **1977-2021 (not traced):** 1,647 households differ in state tax, 10 to 104 a year from 1990 on and 59 to
 89 a year in 1977-1982. 32 of the 51 jurisdictions have some. The largest clusters are California (274; 77 of them in
@@ -130,14 +130,13 @@ compiled TAXSIM and taxsim mode for each state and every year 1977-2026: 4,206,0
 on 93 to 166 households a year in 1977-1986 and up to 61 a year after (61 in 2008). No cause has been identified for any of
 these.
 
-**2022-2026:** **217** households differ by more than $1 in state tax (2022: 27, 2023: 12, 2024: 28,
-2025: 47, 2026: 103), and 31 of the 51 jurisdictions have none in any year. Federal tax differs on 57 (2026: 40, most of
+**2022-2026:** **178** households differ by more than $1 in state tax (2022: 27, 2023: 12, 2024: 28,
+2025: 30, 2026: 81), and 32 of the 51 jurisdictions have none in any year. Federal tax differs on 51 (2026: 37, most of
 them the 2026 build's unindexed values listed below). What remains, by state (households, largest gap):
 
 | State | Years | Households | What it is |
 |:--|:--|:--|:--|
-| CA | 2022, 2025-26 | 6; 33-39 | $1-3 differences; not traced |
-| NY | 2025-26 | 3-4, about $800 | single filers with dependents and high income (listed below) |
+| CA | 2022, 2025-26 | 6; 20-22 | $1-2 differences; not traced |
 | DC | 2023-26 | 1-11, up to $416 | joint returns with unemployment compensation (listed below) |
 | MN | 2023, 2026 | 1; 9 | one 2023 household (up to $295); 2026 spouse self-employment, $3-51 |
 | NJ | 2026 | 21, $2-4 | low-wage single filers; not traced |
@@ -202,6 +201,12 @@ Python's federal AMT for a 2005 married separate return with $350,000 of wages, 
 ## Virginia, remaining differences
 
 Virginia 2022-2023 low-income returns (the Form 760ADJ choice between the low-income credit and the earned income credit, the $250 rebate), the aged couple case of 1989-1999 and married separate itemizers in 2019-2022 still differ by small amounts. Virginia's `x14` (age deduction for 2021) is never set in other years; the oracle build should set it to 0.
+
+## New York child care credit without a qualifying child (patched in the oracle build)
+
+`nytax22` (2022 on) sets the expense limit `chcrlim` only when there is a child under 13 (lines 26700-26711). Without one, a
+household with care expenses is paid a credit on the limit left by the previous record, so its tax depends on the order of the
+file. `scripts/build_oracle.sh` sets the limit to 0 first.
 
 ## North Carolina child care expense table overwritten (patched in the oracle build)
 
@@ -272,11 +277,14 @@ See `docs/state_2026_parameters.md` for the full verification table. Open items:
 
 - **Georgia retirement exclusion, earned income.** Georgia Comp. R. & Regs. 560-7-4-.02 counts net business income (self-employment) as earned income for the capped earned-income part of the exclusion. The statutory side counts wages only in every year. TAXSIM counts self-employment from 2024 only. Statutory mode should add self-employment earnings (and the Georgia-source proration) for all years from 1989; not changed yet because the statute's treatment of each business item has not been checked against Form 500 Schedule 1.
 
-- **New York 2025 and 2026, single filers with dependents and high income.** In the full CPS check the compiled program standard-deducts where we itemize (our federal itemize choice picks itemizing because New York's tax falls more than the federal tax rises; the compiled program picks the standard deduction), a gap of about $800 for AGI above 150,000. Not traced to the Fortran rule yet.
-- **New York when more than $10,000 of state and local tax is deducted federally (2025 on, or a raised `salt_cap`).** In
-  taxsim mode 15 of 40 random high-income households with large property taxes differ from the compiled program in 2025,
-  by up to $746. Some differ in the itemized deduction, others in the tax on the same taxable income. The number of
-  federal-state passes is not the cause. Not traced.
+- **Net investment income tax, state tax allowance (statutory mode, 2025 on).** The state and local tax that can be set against
+  investment income is limited to $10,000 ($5,000 married separate) in every year from 2018. The limit in law is Schedule A's
+  (IRC 164(b)(6), Form 8960 instructions, line 9b), which is $40,000 for 2025, less the high-income phaseout. The general
+  sales tax estimate is also allowed, though the instructions exclude sales tax. The low limit overstates the tax and the
+  sales tax allowance understates it, for itemizers with investment income and AGI over the threshold only.
+- **Federal differences in taxsim mode, unusual inputs.** Random households with `pbusinc` or `sbusinc` pay net investment
+  income tax on it in taxsim mode from 2024, but not in the compiled program (line 39970). In 2025 the compiled program also
+  gives the senior deduction to separate returns, which taxsim mode does not. No household in the CPS check has either.
 - **District of Columbia 2026, joint returns with unemployment compensation.** About 12 to 30 dollars: the compiled program's split of income leaves the total unemployment input (`d(82)`) undeflated in a projected year. A first attempt to carry that through `split_agi` made it worse and was reverted.
 
 - **Minnesota 2026, spouse self-employment.** Nine CPS households with large spouse self-employment income still differ by 3 to 51 dollars in 2026; the cause is not traced.

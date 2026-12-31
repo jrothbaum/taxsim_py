@@ -9,7 +9,7 @@ def net_investment_income_tax(
     threshold: pl.Expr,
     rate: float,
     state_tax_deduction_claimed: pl.Expr,
-    expense_cap: float,
+    expense_cap: pl.Expr,
 ) -> pl.Expr:
     investment_share = pl.when(agi > 0).then((net_investment_income / agi).clip(0, 1)).otherwise(0.0)
     expense = state_tax_deduction_claimed.clip(0, expense_cap) * investment_share

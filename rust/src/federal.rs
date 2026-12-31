@@ -1390,7 +1390,7 @@ pub fn federal(i: &Inp, ded: f64, itemizes: bool, p: &FedParams) -> Fed {
     let n = &p.niit;
     let nii = (i.intrec + div_f + capgn + i.otherprop).max(0.0);
     let investment_share = if agi > 0.0 { clip(nii / agi, 0.0, 1.0) } else { 0.0 };
-    let expense = if itemizes { clip(ded, 0.0, n.expense_cap) * investment_share } else { 0.0 };
+    let expense = if itemizes { clip(ded, 0.0, n.expense_cap / sepret) * investment_share } else { 0.0 };
     let net_after = (nii - expense).max(0.0);
     let excess = (agi - n.threshold[fsi]).max(0.0);
     let niit = if agi > n.threshold[fsi] { n.rate * net_after.min(excess) } else { 0.0 };

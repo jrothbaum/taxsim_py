@@ -132,4 +132,14 @@ PY
 for pattern in 'isgn=1,int(extnd(54))' 'povert(1,2016)+isize' 'gcred+xmp(law)' 'chld=min(statax,chld)' 'tab22(1,1,mq)' 'TRACE state' 'rtmaxt=rtmax(law)' 'exemp=xmp23(2,law)+d(8)' 'xl14 = 0d0' '82.89d0'; do
   grep -q "$pattern" "$PATCHED" || { echo "patch did not apply: $pattern" >&2; exit 1; }
 done
+# New York child care credit, 2022 on: with no child under 13 the expense limit `chcrlim` is never set, so a household with
+# care expenses is paid on the limit the previous record left. No qualifying child means no credit.
+python3 - "$PATCHED" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+old = "      num=numlt(13,d)\n      if(num.eq.1) then \n         chcrlim=3000\n"
+assert text.count(old) == 1, "new york child care limit patch did not apply"
+open(path, "w").write(text.replace(old, "      chcrlim=0\n" + old))
+PY
 gfortran -O2 -std=legacy -o taxsim2026_mtr.exe "$PATCHED"

@@ -13,5 +13,5 @@ threshold:
   married_joint: {1987: 250000}
 # The state and local tax deduction attributable to investment income (its share
 # of AGI) is subtracted from net investment income; from 2018 capped at this per
-# return.
+# return (halved for married separate, IRC 164(b)(6)).
 expense_cap: {2018: 10000}

@@ -438,3 +438,13 @@ def test_2025_federal_obbba_provisions() -> None:
     assert abs((no_child_tax - result["fiitax"][2]) - 0.12 * 6_000 - 0.12 * 2_000) < 5
     # SALT cap: $40,000 less 30% of AGI over $500,000, but never below $10,000.
     assert result["salt_capped"][3] == 10_000.0
+
+
+@pytest.mark.parametrize(("engine", "mode"), [("python", "statutory"), ("rust", "statutory"), ("python", "taxsim")])
+@pytest.mark.parametrize(("mstat", "allowance", "threshold"), [(6, 5_000.0, 125_000.0), (1, 10_000.0, 200_000.0)])
+def test_state_tax_against_investment_income_is_limited_by_schedule_a(mstat, allowance, threshold, engine, mode) -> None:
+    """IRC 164(b)(6): $10,000 of state and local tax, $5,000 on a separate return, shared out by income (Form 8960, line 9b)."""
+    household = pl.DataFrame([dict(year=2023, state=33, mstat=mstat, page=40, pwages=300_000.0, intrec=50_000.0, mortgage=30_000.0)])
+    result = calculate_taxes(household, calculation_mode=mode, engine=engine, idtl=2)
+    income = 50_000.0 - allowance * 50_000.0 / 350_000.0
+    assert result["federal_net_investment_income_tax"][0] == pytest.approx(0.038 * min(income, 350_000.0 - threshold), abs=0.01)

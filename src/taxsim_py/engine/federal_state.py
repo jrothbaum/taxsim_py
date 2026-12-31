@@ -39,7 +39,7 @@ _PRE1987_ONLY = (
 _LAW87_ONLY = (
     "actc", "amt", "amt_income", "niit", "cares", "economic_stimulus_rebate", "ccc", "ccc_uncapped", "charity_cash", "eitc", "eitc_before_age_test", "eitc_before_filer_test", "eitc_age_tested_before_filer_test", "eitc_investment_disqualified", "eitc_investment_income",
     "federal_elder", "itemized_before_limit", "nonrefundable_credits", "reported_nonrefundable_credits", "itemized_deduction", "ltg", "making_work_pay", "odc",
-    "personal_exemptions", "qbi_deduction", "salt_capped", "schedule_tax", "se_adjustment", "setax",
+    "personal_exemptions", "qbi_deduction", "salt_capped", "salt_over_cap", "schedule_tax", "se_adjustment", "setax",
     "standard_deduction", "tax_before_credits",
 )
 _LAW60_MISSING = (
@@ -212,7 +212,11 @@ def _resolve_federal_and_state(
         current = stacked.drop(_DEDUCTION).join(
             first.select(*_KEYS, pl.col("__first_sales_tax").alias(_DEDUCTION)), on=_KEYS, how="left"
         )
-    for _ in range(ITERATIONS - 1):
+    for iteration in range(ITERATIONS - 1):
+        federal = _federal(current, year, behavior)
+        if iteration == 0 and year >= 2018 and not behavior.pass_first_sales_tax_to_state_calculation:
+            # TAXSIM's first state calculation sees no state tax, though the federal one deducted the sales tax.
+            federal = federal.with_columns(pl.lit(0.0).alias(_DEDUCTION))
         # TAXSIM deducts the larger of state income tax and its estimated
         # general sales tax federally.
         deduction = pl.concat(
@@ -221,7 +225,7 @@ def _resolve_federal_and_state(
                     *_KEYS,
                     pl.max_horizontal(pl.col("siitax").clip(0, None), _SALES_TAX).alias(_DEDUCTION),
                 )
-                for plan in _state_plans(_federal(current, year, behavior), year, compute_state_tax_fn, behavior, only_state=only_state)],
+                for plan in _state_plans(federal, year, compute_state_tax_fn, behavior, only_state=only_state)],
                 state_executor,
             )
         )

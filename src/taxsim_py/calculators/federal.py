@@ -683,6 +683,7 @@ def _deductions(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorPr
         salt_capped = salt_uncapped_expr.clip(0, None).clip(None, salt_cap_expr)
     else:
         salt_capped = salt_uncapped_expr.clip(0, None)
+    salt_over_cap = salt_uncapped_expr.clip(0, None) - salt_capped
     salt_capped = salt_capped + pl.col("otheritem")
 
     # The cash-contribution AGI cap is suspended for 2020 and 2021.
@@ -723,6 +724,7 @@ def _deductions(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorPr
     )
     df = df.with_columns(
         salt_capped=salt_capped,
+        salt_over_cap=salt_over_cap,
         itemized_deduction=itemized_deduction,
         itemized_before_limit=itemized_before_limit,
         deduction_phaseout=pease_reduction,
@@ -1498,7 +1500,7 @@ def _net_tax(df: pl.DataFrame | pl.LazyFrame, year: int, behavior: BehaviorProfi
         threshold=niit_threshold_expr,
         rate=niit_p.num("rate"),
         state_tax_deduction_claimed=pl.when(pl.col("itemizes")).then(pl.col("state_sales_or_income_tax_ded")).otherwise(0.0),
-        expense_cap=niit_expense_cap,
+        expense_cap=pl.lit(niit_expense_cap) / _sepret(),
     )
     df = df.with_columns(niit=niit)
     # The elderly credit can reduce tax (including NIIT) to zero but no further.

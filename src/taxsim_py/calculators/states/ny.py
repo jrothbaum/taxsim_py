@@ -358,6 +358,11 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     is_sep = files_separate()
     is_hoh = files_head_of_household()
     sep = pl.when(is_sep).then(2.0).otherwise(1.0)
+    # The divisor for the itemized deduction limits and the household credit.
+    limit_sep = sep
+    if y >= 2022 and not behavior.halve_new_york_amounts_for_separate_returns_only:
+        # TAXSIM turns filing codes 6 and 66 with dependents into heads of household but keeps their divisor of 2.
+        limit_sep = pl.when(pl.col("mstat").is_in([6, 66])).then(2.0).otherwise(1.0)
     txp = taxpayer_count()
     aged = aged_count()
     dependent_filer = is_dependent_filer()
@@ -455,13 +460,13 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         if p.in_effect("salt_cap") or (p.in_effect("taxsim_salt_cap") and not behavior.cap_new_york_state_tax_deduction_per_statute):
             # TAXSIM keeps the ten-thousand-dollar cap after the federal cap rises.
             cap_key = "salt_cap" if p.in_effect("salt_cap") else "taxsim_salt_cap"
-            sttax = pl.min_horizontal(p.num(cap_key) / sep, local_taxes() + salt_ded)
+            sttax = pl.min_horizontal(p.num(cap_key) / limit_sep, local_taxes() + salt_ded)
         else:
             sttax = pl.col("salt_capped") - pl.col("otheritem")
         xitded = deducp + local_taxes() - sttax
         phase = (
             pl.when(is_single).then(p.num("itemized_limit_threshold", "single"))
-            .when(is_hoh).then(p.num("itemized_limit_threshold", "head_of_household"))
+            .when(is_hoh).then(p.num("itemized_limit_threshold", "head_of_household") / limit_sep)
             .when(is_sep & pl.lit(y >= 2022 and not behavior.halve_new_york_married_itemized_limit_for_separate_per_statute)).then(
                 p.num("itemized_limit_threshold", "single") / sep
             )
@@ -489,7 +494,13 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
     rng = float(p["itemized_reduction_range"])
     upper_start = float(p["itemized_reduction_upper_start"])
     upper_end = float(p["itemized_reduction_upper_end"])
-    phasit = by_filing_status(p["itemized_adjustment_threshold"])
+    adjustment_threshold = dict(p["itemized_adjustment_threshold"])
+    if y >= 2022 and not behavior.use_new_york_itemized_adjustment_threshold_by_status_from_2022:
+        # TAXSIM looks the threshold up with the wrong filing code, which swaps these two statuses.
+        adjustment_threshold["head_of_household"], adjustment_threshold["married_separate"] = (
+            adjustment_threshold["married_separate"], adjustment_threshold["head_of_household"]
+        )
+    phasit = by_filing_status(adjustment_threshold)
     rate = float(p["itemized_adjustment_rate"])
     adjust = (
         pl.when((agi > p["itemized_reduction_start"]) & (agi <= upper_start))
@@ -515,6 +526,9 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
         # TAXSIM takes the (deflated, in a projected year) federal exemption count less the taxpayers, so a
         # projected year gives a small negative exemption.
         exemp = (exemps / flate - taxpayer_count()) * xmp
+        if y not in (2022, 2023):
+            # It counts the dependents a dependent filer reports, except in these years.
+            exemp = pl.when(dependent_filer).then(depx / flate * xmp).otherwise(exemp)
     taxinc = (agi - deduc - exemp).clip(0, None)
     taxy = taxinc
     df = df.with_columns(ny_exemp=exemp)
@@ -612,7 +626,7 @@ def compute_ny_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             if y >= 2022:
                 married_credit = pl.when(fed_agi > float(steps[-1][0])).then(0.0).otherwise(married_credit)
         hcred = pl.when(is_single).then(interpolate_table(fed_agi, household["single"])).otherwise(
-            (married_credit + extra_people * extra_credit) / sep
+            married_credit / limit_sep + extra_people * extra_credit / sep
         )
     if 1990 <= y <= 2016 and not behavior.use_new_york_household_credit_table_1990_2016:
         # TAXSIM's closed form: $15 for a single filer, $30 per exemption otherwise, less

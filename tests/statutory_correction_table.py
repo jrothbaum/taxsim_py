@@ -469,6 +469,28 @@ CASES = [
         "NY-006", "New York 2015 single at $230,000", "siitax",
         15_213.85, 14_964.04, year=2015, state=33, pwages=230_000,
     ),
+    # The 25% itemized deduction adjustment phases in over $50,000 above $150,000 for a head of household and
+    # $100,000 for a separate return; TAXSIM swaps the two.
+    _case(
+        "NY-008", "New York 2023 head of household over the itemized adjustment threshold", "siitax",
+        7_740.00, 7_260.13, year=2023, state=33, depx=1, dep13=1, dep17=1, dep18=1, pwages=160_000,
+        proptax=20_000, mortgage=20_000,
+    ),
+    _case(
+        "NY-008", "New York 2023 separate return over the itemized adjustment threshold", "siitax",
+        7_325.81, 7_799.75, year=2023, state=33, mstat=6, pwages=160_000, proptax=20_000, mortgage=20_000,
+    ),
+    _case(
+        "NY-009", "New York 2024 separate return with a dependent", "siitax",
+        2_171.37, 2_530.00, year=2024, state=33, mstat=6, depx=1, dep13=1, dep17=1, dep18=1, page=40,
+        pwages=90_000, proptax=20_000, mortgage=20_000,
+    ),
+    # New York deducts its own tax over $10,000, so the taxsim value depends on what the first pass deducts (by $0.17).
+    # Most of the difference between the modes is New York's own limit on the deduction from 2025.
+    _case(
+        "STATE-PASS-001", "New York 2025 single with a state tax over the limit", "fiitax",
+        44_342.55, 44_174.51, year=2025, state=33, page=40, pwages=250_000, proptax=5_000, mortgage=20_000,
+    ),
     # Ohio: before 1989 only joint returns get the joint filing credit; in
     # 1983-1988 the exemption credit is subtracted once.
     _case(

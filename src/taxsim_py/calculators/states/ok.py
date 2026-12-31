@@ -188,8 +188,7 @@ def compute_ok_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             if y >= 2022 and not behavior.compute_oklahoma_itemized_deduction_from_2022_per_statute:
                 # TAXSIM: the federal total less the state and local tax above the cap, limited to the
                 # itemized maximum, with the charitable deduction then added again.
-                excess_salt = (local_taxes() + salt - (pl.col("salt_capped") - pl.col("otheritem"))).clip(0, None)
-                xitded = pl.min_horizontal(pl.lit(p.num("itemized_cap")), pl.col("itemized_deduction") - excess_salt) + pl.col("charity_cash")
+                xitded = pl.min_horizontal(pl.lit(p.num("itemized_cap")), pl.col("itemized_deduction") - pl.col("salt_over_cap")) + pl.col("charity_cash")
             deduc = pl.when(fed_itemizes & (deducp > 0)).then(xitded).otherwise(stded)
             detail_xitded = pl.when(fed_itemizes & (deducp > 0)).then(xitded).otherwise(detail_xitded)
         taxinc = pl.when(fed_agi > 0).then((agi - deduc - exemp).clip(0, None)).otherwise(0.0)

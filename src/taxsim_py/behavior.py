@@ -189,6 +189,9 @@ class BehaviorProfile:
     use_massachusetts_2020_part_c_rate_per_statute: bool = True
     use_massachusetts_2001_rent_cap_per_statute: bool = True
     halve_new_york_married_itemized_limit_for_separate_per_statute: bool = True
+    use_new_york_itemized_adjustment_threshold_by_status_from_2022: bool = True
+    halve_new_york_amounts_for_separate_returns_only: bool = True
+    pass_first_sales_tax_to_state_calculation: bool = True
     compute_new_york_property_credit_per_statute: bool = True
     compute_new_york_earned_income_credit_base_per_statute: bool = True
     offset_massachusetts_dividends_only_by_losses_per_statute: bool = True

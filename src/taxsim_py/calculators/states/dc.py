@@ -159,10 +159,7 @@ def compute_dc_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             )
             if effective_year >= 2024 and not behavior.cap_district_of_columbia_state_tax_deduction_from_2024:
                 # TAXSIM's 2024 on routine adds back the state and local tax above the federal cap.
-                over_cap = (
-                    local_taxes() + pl.col("state_sales_or_income_tax_ded") - (pl.col("salt_capped") - pl.col("otheritem"))
-                ).clip(0, None)
-                df = df.with_columns(dc_xitded=pl.col("itemized_deduction") + over_cap)
+                df = df.with_columns(dc_xitded=pl.col("itemized_deduction") + pl.col("salt_over_cap"))
         else:
             sttax = pl.min_horizontal(
                 sttax_cap, local_taxes() + pl.col("state_sales_or_income_tax_ded") + pl.col("otheritem")

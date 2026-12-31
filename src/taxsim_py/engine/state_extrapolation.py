@@ -54,7 +54,7 @@ PROJECTED_YEAR_DEFLATED_COLUMNS = (
     "reported_nonrefundable_credits",
     "odc", "otheritem", "othersalt", "otherprop", "pensions", "personal_exemptions", "pre1987_amex", "pre1987_capgn",
     "pre1987_chcr", "pre1987_deduc", "pre1987_pref", "pdeferral", "proptax", "psemp", "pui", "pwages", "qbi_deduction", "regular_tax", "senior_deduction",
-    "rentpaid", "salt_capped", "schedule_tax", "se_adjustment", "ssemp", "standard_deduction",
+    "rentpaid", "salt_capped", "salt_over_cap", "schedule_tax", "se_adjustment", "ssemp", "standard_deduction",
     "sdeferral", "state_sales_or_income_tax_ded", "stcg", "sui", "swages", "taxable_income",
     "taxable_social_security", "taxable_unemployment", "transfers", "ui", "wages",
 )

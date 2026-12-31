@@ -202,9 +202,7 @@ def compute_md_tax(df: pl.DataFrame, year: int, behavior: BehaviorProfile = TAXS
             itemizing_gate = pl.col("itemizes") & (pl.col("itemized_deduction") > 0)
         if effective_year >= 2022 and not behavior.compute_maryland_itemized_deduction_from_2018_per_statute:
             # TAXSIM (2022 on): the federal total less the state and local tax above the cap.
-            salt_cap = FEDERAL_ITEMIZED.num("salt_cap") / pl.col("md_sep")
-            excess_salt = (local_taxes() + pl.col("state_sales_or_income_tax_ded") - salt_cap).clip(0, None)
-            xitded_base = (pl.col("itemized_deduction") - excess_salt).clip(0, None)
+            xitded_base = (pl.col("itemized_deduction") - pl.col("salt_over_cap")).clip(0, None)
             itemizing_gate = pl.col("itemizes")
         if effective_year <= 2017 and not behavior.floor_maryland_itemized_deduction_at_zero:
             # TAXSIM floors it at the federal zero bracket amount (the standard deduction on the pass that
